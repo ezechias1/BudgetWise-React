@@ -32,21 +32,6 @@ import { reportWriteFailure } from '@/lib/db';
 import { isPendingTripReview } from '@/lib/trip-review';
 import { TripExpenseReviewPrompt } from '@/components/TripExpenseReviewPrompt';
 
-/** Greeting based on current hour (ported from vanilla welcome banner). */
-function greeting(): string {
-  const h = new Date().getHours();
-  if (h < 12) return 'Good morning';
-  if (h < 18) return 'Good afternoon';
-  return 'Good evening';
-}
-
-/** First word of the user's name — matches vanilla `updateWelcomeGreeting()`. */
-function firstName(fullName: string | undefined, email: string | undefined): string {
-  if (fullName && fullName.trim()) return fullName.trim().split(/\s+/)[0];
-  if (email) return email.split('@')[0];
-  return 'there';
-}
-
 /**
  * Ports #page-overview from dashboard.html (lines 397-618) plus the
  * compute/render logic from renderOverview() (js/app.js line 2254).
@@ -73,19 +58,13 @@ export default function OverviewPage() {
   } = useLinkedAccounts();
   // Household income per partner. No-ops outside Family mode.
   const familyIncome = useFamilyIncome();
-  const userFirstName = firstName(
-    user?.user_metadata?.full_name as string | undefined,
-    user?.email,
-  );
-
-  // Mode-specific display name for the welcome banner. Business uses
-  // company_name, family uses family_name, personal uses the user's first name.
-  const displayName =
+  // Business and Family show which books are open next to the month.
+  const contextName =
     mode === 'business'
-      ? companyName?.trim() || userFirstName
+      ? companyName?.trim()
       : mode === 'family'
-        ? familyName?.trim() || userFirstName
-        : userFirstName;
+        ? familyName?.trim()
+        : undefined;
   const [modalOpen, setModalOpen] = useState(false);
   const [transferOpen, setTransferOpen] = useState(false);
   const [moveTargetId, setMoveTargetId] = useState<string | null>(null);
@@ -226,59 +205,25 @@ export default function OverviewPage() {
     <>
       {stats.loading && <OverviewSkeleton />}
       <section className="page active" id="page-overview" style={stats.loading ? { display: 'none' } : undefined}>
-        <div className="welcome-banner">
-          <div className="welcome-left">
-            <h2>
-              {greeting()}, {displayName}!
-            </h2>
-            <p>
-              {mode === 'business'
-                ? "Let's review your business performance"
-                : mode === 'family'
-                  ? "Here's your family budget snapshot"
-                  : 'Your budget overview awaits'}
-            </p>
-          </div>
-        </div>
         <GlobalSearch />
 
         {/* Month Comparison banner — vanilla shows this BEFORE the page header */}
         {stats.monthCompareText && !comparisonDismissed && (
-          <div
-            className="monthly-summary"
-            id="monthlySummary"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 12,
-              padding: '12px 16px',
-              marginBottom: 16,
-              background: 'rgba(99,102,241,0.08)',
-              border: '1px solid rgba(99,102,241,0.15)',
-              borderRadius: 12,
-              fontSize: '0.88rem',
-            }}
-          >
-            <span className="summary-icon" style={{ fontSize: '1.2rem' }}>📊</span>
-            <p style={{ flex: 1, margin: 0, color: 'inherit' }}>
-              {stats.monthCompareText}
-            </p>
+          <div className="month-compare" id="monthlySummary">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3 3v18h18" />
+              <path d="M7 15l4-4 3 3 5-6" />
+            </svg>
+            <p style={{ flex: 1, margin: 0 }}>{stats.monthCompareText}</p>
             <button
               type="button"
               className="summary-dismiss"
               onClick={() => setComparisonDismissed(true)}
               aria-label="Dismiss"
-              style={{
-                background: 'transparent',
-                border: 'none',
-                color: 'inherit',
-                opacity: 0.4,
-                cursor: 'pointer',
-                fontSize: '1.2rem',
-                padding: 0,
-              }}
             >
-              ×
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
             </button>
           </div>
         )}
@@ -292,7 +237,10 @@ export default function OverviewPage() {
         <div className="page-header">
           <div>
             <h1>Overview</h1>
-            <p className="page-subtitle">{monthLabel}</p>
+            <p className="page-subtitle">
+              {monthLabel}
+              {contextName ? ` · ${contextName}` : ''}
+            </p>
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             {/* Scan Receipt button — port of #scanReceiptBtn in dashboard.html:432.
@@ -361,39 +309,25 @@ export default function OverviewPage() {
           ) : (
             <StatCard
               label={
-                mode === 'business' ? 'Monthly Revenue' : 'Monthly Income'
+                mode === 'business' ? 'Revenue this month' : 'Income this month'
               }
               value={formatCurrency(stats.income, stats.currency)}
-              iconClass="stat-green"
-              icon={
-                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
-              }
             />
           )}
           <StatCard
-            label={mode === 'business' ? 'Total Expenses' : 'Total Spent'}
+            label={mode === 'business' ? 'Expenses' : 'Spent'}
             value={formatCurrency(stats.totalSpent, stats.currency)}
-            iconClass="stat-red"
-            icon={<path d="M18 15l-6-6-6 6" />}
           />
           <StatCard
-            label={mode === 'business' ? 'Net Profit' : 'Balance'}
+            label={mode === 'business' ? 'Net profit' : 'Left this month'}
             value={formatCurrency(stats.balance, stats.currency)}
-            iconClass="stat-blue"
-            icon={
-              <>
-                <path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16" />
-                <path d="M9 7h6m-6 4h6m-6 4h4" />
-              </>
-            }
+            isKey
           />
           <StatCard
             label={
-              mode === 'business' ? 'Budget Surplus' : 'Saved This Month'
+              mode === 'business' ? 'Budget surplus' : 'Saved this month'
             }
             value={formatCurrency(stats.saved, stats.currency)}
-            iconClass="stat-purple"
-            icon={<path d="M22 12h-4l-3 9L9 3l-3 9H2" />}
           />
         </div>
 
@@ -411,8 +345,8 @@ export default function OverviewPage() {
                 marginBottom: 10,
               }}
             >
-              <h3 style={{ margin: 0, fontSize: '0.88rem', fontWeight: 700 }}>
-                My Accounts
+              <h3 style={{ margin: 0, fontSize: '0.9375rem', fontWeight: 500 }}>
+                My accounts
               </h3>
               <span
                 style={{
@@ -435,10 +369,10 @@ export default function OverviewPage() {
                       gap: 10,
                       padding: '8px 12px',
                       background: isPrimary
-                        ? 'rgba(16,185,129,0.08)'
+                        ? 'var(--bw-raised)'
                         : 'rgba(128,128,128,0.06)',
                       border: isPrimary
-                        ? '1px solid rgba(16,185,129,0.2)'
+                        ? '1px solid var(--bw-line)'
                         : '1px solid transparent',
                       borderRadius: 10,
                     }}
@@ -448,13 +382,14 @@ export default function OverviewPage() {
                         width: 32,
                         height: 32,
                         borderRadius: 8,
-                        background: 'rgba(99,102,241,0.15)',
+                        background: 'var(--bw-raised)',
+                        border: '1px solid var(--bw-line)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        fontWeight: 800,
-                        fontSize: '0.7rem',
-                        color: '#6366f1',
+                        fontWeight: 500,
+                        fontSize: '0.75rem',
+                        color: 'var(--bw-text-2)',
                         flexShrink: 0,
                       }}
                     >
@@ -484,12 +419,9 @@ export default function OverviewPage() {
                         {isPrimary && (
                           <span
                             style={{
-                              fontSize: '0.6rem',
-                              fontWeight: 700,
-                              background: 'rgba(16,185,129,0.2)',
-                              color: '#10b981',
-                              padding: '1px 6px',
-                              borderRadius: 4,
+                              fontSize: '0.75rem',
+                              fontWeight: 400,
+                              color: 'var(--bw-text-3)',
                             }}
                           >
                             Main
@@ -505,7 +437,7 @@ export default function OverviewPage() {
                         {acc.account_subtype || acc.account_type || 'Account'}
                       </div>
                     </div>
-                    <div style={{ fontWeight: 700, fontSize: '0.88rem', flexShrink: 0 }}>
+                    <div className="fig" style={{ fontSize: '0.875rem', flexShrink: 0 }}>
                       {formatCurrency(acc.balance_current ?? 0, userCurrency)}
                     </div>
                   </div>
@@ -522,10 +454,10 @@ export default function OverviewPage() {
           style={{
             margin: '-4px 0 10px',
             padding: '8px 16px',
-            background: 'rgba(16,185,129,0.08)',
-            border: '1px solid rgba(16,185,129,0.15)',
+            background: 'var(--bw-card)',
+            border: '1px solid var(--bw-line)',
             borderRadius: 10,
-            color: '#10b981',
+            color: 'var(--bw-text)',
             fontSize: '0.8rem',
             fontWeight: 600,
             cursor: 'pointer',
@@ -679,21 +611,9 @@ export default function OverviewPage() {
           const prevLabel = stats.trend[stats.trend.length - 2].label;
           if (prev === 0) {
             return (
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 10,
-                  padding: '10px 14px',
-                  marginBottom: 16,
-                  background: 'rgba(99,102,241,0.06)',
-                  border: '1px solid rgba(99,102,241,0.12)',
-                  borderRadius: 10,
-                  fontSize: '0.85rem',
-                }}
-              >
-                <span style={{ fontSize: '1.1rem' }}>📈</span>
-                <span>New activity this month vs {prevLabel}.</span>
+              <div className="month-compare">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 3v18h18" /><path d="M7 15l4-4 3 3 5-6" /></svg>
+                <span>New activity this month vs {prevLabel}</span>
               </div>
             );
           }
@@ -702,17 +622,15 @@ export default function OverviewPage() {
           const same = Math.abs(diffPct) < 1;
           return (
             <div
-              className={`month-comparison ${same ? 'same' : down ? 'down' : 'up'}`}
+              className={`month-compare month-comparison ${same ? 'same' : down ? 'down' : 'up'}`}
             >
-              <span style={{ fontSize: '1.1rem' }}>
-                {same ? '➖' : down ? '📉' : '📈'}
-              </span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 3v18h18" /><path d="M7 15l4-4 3 3 5-6" /></svg>
               <span>
                 {same
-                  ? `Same spending as ${prevLabel}.`
+                  ? `Same spending as ${prevLabel}`
                   : down
-                    ? `Spending is down ${Math.abs(diffPct)}% vs ${prevLabel}.`
-                    : `Spending is up ${diffPct}% vs ${prevLabel}.`}
+                    ? `Spending is down ${Math.abs(diffPct)}% vs ${prevLabel}`
+                    : `Spending is up ${diffPct}% vs ${prevLabel}`}
               </span>
             </div>
           );
@@ -720,7 +638,7 @@ export default function OverviewPage() {
 
         {/* Recent transactions */}
         <div className="chart-card full-width">
-          <h3>Recent Expenses</h3>
+          <h3>Recent expenses</h3>
           <div className="table-wrap">
             {stats.recent.length === 0 ? (
               <div className="empty-state empty-state-action">
@@ -913,7 +831,7 @@ export default function OverviewPage() {
               width: 56,
               height: 56,
               border: '4px solid rgba(128,128,128,0.2)',
-              borderTopColor: '#10b981',
+              borderTopColor: 'var(--accent)',
               borderRadius: '50%',
               animation: 'receipt-scan-spin 0.9s linear infinite',
             }}
@@ -1008,11 +926,11 @@ export default function OverviewPage() {
 interface StatCardProps {
   label: string;
   value: string;
-  iconClass: string;
-  icon: React.ReactNode;
+  /** The one figure on the row that gets the accent */
+  isKey?: boolean;
 }
 
-function StatCard({ label, value, iconClass, icon }: StatCardProps) {
+function StatCard({ label, value, isKey }: StatCardProps) {
   // Animate the number counting up from 0
   const [display, setDisplay] = useState(value);
   const prevValue = useRef(value);
@@ -1051,19 +969,7 @@ function StatCard({ label, value, iconClass, icon }: StatCardProps) {
   }, [value]);
 
   return (
-    <div className="stat-card">
-      <div className={`stat-icon ${iconClass}`}>
-        <svg
-          viewBox="0 0 24 24"
-          width="22"
-          height="22"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          {icon}
-        </svg>
-      </div>
+    <div className={isKey ? 'stat-card is-key' : 'stat-card'}>
       <div className="stat-info">
         <span className="stat-label">{label}</span>
         <span className="stat-value">{display}</span>

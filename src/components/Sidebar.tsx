@@ -31,7 +31,7 @@ const NAV: NavEntry[] = [
     fallback: 'Overview',
     label: { personal: 'Overview', business: 'Dashboard', family: 'Home' },
     icon: (
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5">
         <rect x="3" y="3" width="7" height="7" rx="1" />
         <rect x="14" y="3" width="7" height="7" rx="1" />
         <rect x="3" y="14" width="7" height="7" rx="1" />
@@ -44,7 +44,7 @@ const NAV: NavEntry[] = [
     fallback: 'Expenses',
     label: { personal: 'Expenses', business: 'Transactions', family: 'Spending' },
     icon: (
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5">
         <path d="M21 4H3v16h18V4zM3 10h18" />
         <path d="M7 15h4" />
       </svg>
@@ -56,7 +56,7 @@ const NAV: NavEntry[] = [
     label: { personal: 'Savings', family: 'Family Savings' },
     hideIn: ['business'],
     icon: (
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5">
         <path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0H5m14 0h2m-16 0H3" />
         <path d="M9 7h6m-6 4h6m-6 4h4" />
       </svg>
@@ -68,7 +68,7 @@ const NAV: NavEntry[] = [
     label: { personal: 'Currency', business: 'FX Rates' },
     hideIn: ['family'],
     icon: (
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5">
         <circle cx="12" cy="12" r="10" />
         <path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z" />
       </svg>
@@ -79,7 +79,7 @@ const NAV: NavEntry[] = [
     fallback: 'Advice',
     label: { personal: 'Advice', business: 'Insights', family: 'Tips' },
     icon: (
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5">
         <path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z" />
       </svg>
     ),
@@ -91,7 +91,7 @@ const NAV: NavEntry[] = [
     label: {},
     onlyIn: ['business'],
     icon: (
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5">
         <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
         <path d="M14 2v6h6M16 13H8m8 4H8m2-8H8" />
       </svg>
@@ -103,7 +103,7 @@ const NAV: NavEntry[] = [
     label: {},
     onlyIn: ['business'],
     icon: (
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5">
         <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
         <circle cx="9" cy="7" r="4" />
         <path d="M23 21v-2a4 4 0 00-3-3.87m-4-12a4 4 0 010 7.75" />
@@ -116,7 +116,7 @@ const NAV: NavEntry[] = [
     label: {},
     onlyIn: ['business'],
     icon: (
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5">
         <path d="M18 20V10m-6 10V4M6 20v-6" />
       </svg>
     ),
@@ -127,7 +127,7 @@ const NAV: NavEntry[] = [
     label: {},
     onlyIn: ['business'],
     icon: (
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5">
         <rect x="2" y="3" width="20" height="18" rx="2" />
         <path d="M8 7v4m8-4v4M6 15h4m4 0h4" />
       </svg>
@@ -140,7 +140,7 @@ const NAV: NavEntry[] = [
     onlyIn: ['business'],
     beta: true,
     icon: (
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5">
         <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
         <circle cx="9" cy="7" r="4" />
         <path d="M23 21v-2a4 4 0 00-3-3.87m-4-12a4 4 0 010 7.75" />
@@ -154,7 +154,7 @@ const NAV: NavEntry[] = [
     label: {},
     onlyIn: ['family'],
     icon: (
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5">
         <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
         <circle cx="9" cy="7" r="4" />
         <path d="M23 21v-2a4 4 0 00-3-3.87m-4-12a4 4 0 010 7.75" />
@@ -167,7 +167,7 @@ const NAV: NavEntry[] = [
     label: {},
     onlyIn: ['family'],
     icon: (
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5">
         <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
         <circle cx="12" cy="7" r="4" />
       </svg>
@@ -179,7 +179,7 @@ const NAV: NavEntry[] = [
     label: {},
     onlyIn: ['family'],
     icon: (
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5">
         <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
       </svg>
     ),
@@ -190,7 +190,7 @@ const NAV: NavEntry[] = [
     label: {},
     onlyIn: ['family'],
     icon: (
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5">
         <path d="M9 11l3 3L22 4" />
         <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
       </svg>
@@ -202,7 +202,7 @@ const NAV: NavEntry[] = [
     label: {},
     onlyIn: ['family'],
     icon: (
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5">
         <circle cx="12" cy="12" r="10" />
         <circle cx="12" cy="12" r="6" />
         <circle cx="12" cy="12" r="2" />
@@ -216,7 +216,7 @@ const NAV: NavEntry[] = [
     onlyIn: ['family'],
     beta: true,
     icon: (
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5">
         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
         <circle cx="12" cy="12" r="3" />
       </svg>
@@ -229,7 +229,7 @@ const NAV: NavEntry[] = [
     label: {},
     hideIn: ['business'],
     icon: (
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5">
         <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
       </svg>
     ),
@@ -240,7 +240,7 @@ const NAV: NavEntry[] = [
     label: {},
     hideIn: ['business', 'family'],
     icon: (
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5">
         <circle cx="12" cy="12" r="10" />
         <path d="M12 6v6l4 2" />
       </svg>
@@ -257,7 +257,7 @@ const NAV: NavEntry[] = [
     label: { personal: 'Bank', business: 'Banking', family: 'Bank' },
     beta: true,
     icon: (
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5">
         <path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11m16-11v11M8 14v3m4-3v3m4-3v3" />
       </svg>
     ),
@@ -267,7 +267,7 @@ const NAV: NavEntry[] = [
     fallback: 'How to Use',
     label: {},
     icon: (
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5">
         <circle cx="12" cy="12" r="10" />
         <path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3" />
         <line x1="12" y1="17" x2="12.01" y2="17" />
@@ -279,7 +279,7 @@ const NAV: NavEntry[] = [
     fallback: 'Admin',
     label: {},
     icon: (
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5">
         <path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
       </svg>
     ),
@@ -289,7 +289,7 @@ const NAV: NavEntry[] = [
     fallback: 'Account',
     label: { personal: 'Account', business: 'Settings', family: 'Account' },
     icon: (
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.5">
         <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
         <circle cx="12" cy="7" r="4" />
       </svg>
@@ -393,24 +393,7 @@ export function Sidebar({ mobileOpen = false }: SidebarProps) {
           onClick={() => setDropdownOpen((o) => !o)}
         >
           <div className="mode-dropdown-selected">
-            {mode === 'personal' && (
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
-                <circle cx="12" cy="7" r="4" />
-              </svg>
-            )}
-            {mode === 'business' && (
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M3 21h18M9 8h1m4 0h1M9 12h1m4 0h1M9 16h1m4 0h1M5 21V5a2 2 0 012-2h10a2 2 0 012 2v16" />
-              </svg>
-            )}
-            {mode === 'family' && (
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
-                <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
-                <circle cx="9" cy="7" r="4" />
-                <path d="M23 21v-2a4 4 0 00-3-3.87m-4-12a4 4 0 010 7.75" />
-              </svg>
-            )}
+            <span className={`mode-dot ${mode}`} aria-hidden="true" />
             <span>{modeLabel}</span>
           </div>
           <svg
@@ -420,7 +403,7 @@ export function Sidebar({ mobileOpen = false }: SidebarProps) {
             height="14"
             fill="none"
             stroke="currentColor"
-            strokeWidth="2"
+            strokeWidth="1.5"
           >
             <path d="M6 9l6 6 6-6" />
           </svg>
@@ -446,9 +429,10 @@ export function Sidebar({ mobileOpen = false }: SidebarProps) {
                 aria-disabled={!open}
                 title={open ? undefined : BUSINESS_SOON_NOTE}
               >
+                <span className={`mode-dot ${opt.id}`} aria-hidden="true" />
                 <span>{opt.text}</span>
-                {open && opt.pro && <span className="pro-mode-tag">PRO</span>}
-                {!open && <span className="soon-tag">SOON</span>}
+                {open && opt.pro && <span className="pro-mode-tag">Pro</span>}
+                {!open && <span className="soon-tag">Soon</span>}
                 {mode === opt.id && (
                   <svg
                     className="mode-check"
@@ -457,7 +441,7 @@ export function Sidebar({ mobileOpen = false }: SidebarProps) {
                     height="14"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="2"
+                    strokeWidth="1.5"
                   >
                     <path d="M20 6L9 17l-5-5" />
                   </svg>
@@ -510,7 +494,7 @@ export function Sidebar({ mobileOpen = false }: SidebarProps) {
             height="18"
             fill="none"
             stroke="currentColor"
-            strokeWidth="2"
+            strokeWidth="1.5"
           >
             <circle cx="12" cy="12" r="5" />
             <path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
@@ -522,7 +506,7 @@ export function Sidebar({ mobileOpen = false }: SidebarProps) {
             height="18"
             fill="none"
             stroke="currentColor"
-            strokeWidth="2"
+            strokeWidth="1.5"
           >
             <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
           </svg>
@@ -553,7 +537,7 @@ export function Sidebar({ mobileOpen = false }: SidebarProps) {
           onClick={handleLogout}
           aria-label="Log out"
         >
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5">
             <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4m7 14l5-5-5-5m5 5H9" />
           </svg>
         </button>
