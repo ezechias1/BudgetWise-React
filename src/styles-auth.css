@@ -49,17 +49,14 @@ body:has(.auth-container) #root {
     margin-top: 14px;
     padding: 14px;
     border-radius: 12px;
-    background: linear-gradient(135deg, #f59e0b, #ec4899);
+    background: #f59e0b;
     color: white;
-    font-weight: 700;
+    font-weight: 600;
     font-size: 0.95rem;
     text-decoration: none;
-    box-shadow: 0 6px 16px rgba(245, 158, 11, 0.3);
     transition: transform 0.15s ease, box-shadow 0.2s ease;
 }
 .btn-kid-signin:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 10px 24px rgba(245, 158, 11, 0.4);
 }
 .btn-kid-signin:active {
     transform: translateY(0);
@@ -116,7 +113,7 @@ body.light .auth-legal {
     left: 10%;
     width: 300px;
     height: 300px;
-    background: radial-gradient(circle, rgba(16,185,129,0.08), transparent 70%);
+    background: none;
     filter: blur(60px);
     pointer-events: none;
 }
@@ -132,7 +129,7 @@ body.light .auth-legal {
     width: 48px;
     height: 48px;
     border-radius: 14px;
-    background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+    background: var(--accent);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -140,23 +137,20 @@ body.light .auth-legal {
 
 .brand h1 {
     font-size: 1.4rem;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: -0.3px;
 }
 
 .auth-left h2 {
     font-size: 3.2rem;
-    font-weight: 800;
+    font-weight: 600;
     line-height: 1.15;
     letter-spacing: -1.5px;
     margin-bottom: 20px;
 }
 
 .gradient-text {
-    background: linear-gradient(135deg, var(--accent), var(--accent-alt));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    -webkit-text-fill-color: currentColor;
 }
 
 .hero-sub {
@@ -228,7 +222,7 @@ body.light .auth-legal {
     font-weight: 600;
     border-radius: 10px;
     cursor: pointer;
-    transition: all 0.3s;
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s, opacity 0.3s, box-shadow 0.3s, transform 0.3s;
 }
 
 .tab-btn.active {
@@ -254,8 +248,6 @@ body.light .auth-legal {
     color: rgba(255,255,255,0.4);
     margin-bottom: 6px;
     font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
 }
 
 .field input {
@@ -268,7 +260,7 @@ body.light .auth-legal {
     font-family: 'Inter', sans-serif;
     font-size: 0.9rem;
     outline: none;
-    transition: all 0.3s;
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s, opacity 0.3s, box-shadow 0.3s, transform 0.3s;
 }
 
 .field input::placeholder {
@@ -291,7 +283,7 @@ body.light .auth-legal {
     font-family: 'Inter', sans-serif;
     font-size: 0.9rem;
     outline: none;
-    transition: all 0.3s;
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s, opacity 0.3s, box-shadow 0.3s, transform 0.3s;
     appearance: none;
     cursor: pointer;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23888' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
@@ -306,7 +298,7 @@ body.light .auth-legal {
 .btn-primary {
     width: 100%;
     padding: 14px;
-    background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+    background: var(--accent);
     border: none;
     border-radius: 12px;
     color: #fff;
@@ -314,12 +306,11 @@ body.light .auth-legal {
     font-size: 0.95rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.3s;
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s, opacity 0.3s, box-shadow 0.3s, transform 0.3s;
     margin-top: 4px;
 }
 
 .btn-primary:hover:not(:disabled) {
-    transform: translateY(-2px);
     box-shadow: 0 8px 30px var(--accent-shadow);
 }
 
@@ -436,7 +427,7 @@ body.light .auth-legal {
     align-items: center;
     justify-content: center;
     gap: 10px;
-    transition: all 0.3s;
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s, opacity 0.3s, box-shadow 0.3s, transform 0.3s;
 }
 
 .btn-google:hover {
@@ -637,7 +628,7 @@ body.light .auth-legal {
     font-weight: 600;
     font-family: inherit;
     cursor: pointer;
-    transition: all 0.25s;
+    transition: background-color 0.25s, border-color 0.25s, color 0.25s, opacity 0.25s, box-shadow 0.25s, transform 0.25s;
 }
 
 .type-btn:hover {
@@ -645,10 +636,10 @@ body.light .auth-legal {
 }
 
 .pro-tag {
-    background: linear-gradient(135deg, #f59e0b, #d97706);
+    background: #f59e0b;
     color: #fff;
     font-size: 8px;
-    font-weight: 800;
+    font-weight: 600;
     padding: 2px 5px;
     border-radius: 4px;
     letter-spacing: 0.5px;
@@ -656,21 +647,18 @@ body.light .auth-legal {
 }
 
 .type-btn.active[data-type="personal"] {
-    background: linear-gradient(135deg, #10b981, #059669);
+    background: #10b981;
     color: #fff;
-    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
 }
 
 .type-btn.active[data-type="business"] {
-    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    background: #3b82f6;
     color: #fff;
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
 }
 
 .type-btn.active[data-type="family"] {
-    background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+    background: #8b5cf6;
     color: #fff;
-    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
 }
 
 .type-btn svg {
@@ -710,10 +698,10 @@ body.light .auth-legal {
     cursor: not-allowed;
 }
 .type-btn .soon-tag {
-    background: linear-gradient(135deg, #f59e0b, #d97706);
+    background: #f59e0b;
     color: #fff;
     font-size: 8px;
-    font-weight: 800;
+    font-weight: 600;
     padding: 2px 5px;
     border-radius: 4px;
     letter-spacing: 0.5px;

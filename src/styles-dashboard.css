@@ -37,7 +37,7 @@ body.family-mode {
    reload while the session check runs. Mirrors the light gradient used by the
    pre-React loader in index.html (html.light-early). */
 body.light .loading-overlay {
-    background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 30%, #f5f3ff 70%, #eff6ff 100%);
+    background: #f0fdf4;
 }
 
 .loading-overlay.hidden {
@@ -81,7 +81,7 @@ body {
 }
 
 html.light-early body {
-    background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 30%, #f5f3ff 70%, #eff6ff 100%);
+    background: #f0fdf4;
     color: #1a1a2e;
 }
 
@@ -93,7 +93,7 @@ body::before {
     right: -10%;
     width: 600px;
     height: 600px;
-    background: radial-gradient(circle, rgba(var(--accent-rgb),0.06), transparent 70%);
+    background: none;
     filter: blur(80px);
     pointer-events: none;
     z-index: 0;
@@ -106,7 +106,7 @@ body::after {
     left: 10%;
     width: 500px;
     height: 500px;
-    background: radial-gradient(circle, rgba(59,130,246,0.04), transparent 70%);
+    background: none;
     filter: blur(80px);
     pointer-events: none;
     z-index: 0;
@@ -171,7 +171,7 @@ body::after {
     padding: 0 14px;
     margin-bottom: 16px;
     color: var(--accent);
-    font-weight: 700;
+    font-weight: 600;
     font-size: 1.15rem;
     letter-spacing: -0.3px;
 }
@@ -196,7 +196,7 @@ body::after {
     font-weight: 600;
     font-family: inherit;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
 .mode-dropdown-btn:hover {
@@ -236,7 +236,7 @@ body::after {
     opacity: 0;
     transform: translateY(-8px);
     pointer-events: none;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
     box-shadow: 0 12px 40px rgba(0,0,0,0.5);
 }
 
@@ -260,7 +260,7 @@ body::after {
     font-weight: 500;
     font-family: inherit;
     cursor: pointer;
-    transition: all 0.15s;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s, box-shadow 0.15s, transform 0.15s;
 }
 
 .mode-option:hover {
@@ -284,9 +284,9 @@ body::after {
 
 .beta-badge {
     font-size: 9px;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0.5px;
-    background: linear-gradient(135deg, #f59e0b, #f97316);
+    background: #f59e0b;
     color: #fff;
     padding: 1px 6px;
     border-radius: 4px;
@@ -296,9 +296,9 @@ body::after {
 
 .pro-mode-tag {
     font-size: 8px;
-    font-weight: 800;
+    font-weight: 600;
     letter-spacing: 0.5px;
-    background: linear-gradient(135deg, #10b981, #06b6d4);
+    background: #10b981;
     color: #fff;
     padding: 1px 5px;
     border-radius: 3px;
@@ -361,11 +361,11 @@ body.light .mode-option.active { color: var(--accent); }
 }
 
 .mode-transition-icon.personal {
-    background: linear-gradient(135deg, #10b981, #059669);
+    background: #10b981;
 }
 
 .mode-transition-icon.business {
-    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    background: #3b82f6;
 }
 
 .mode-transition-icon svg {
@@ -377,8 +377,6 @@ body.light .mode-option.active { color: var(--accent); }
     font-size: 0.85rem;
     font-weight: 600;
     color: rgba(255,255,255,0.6);
-    letter-spacing: 1px;
-    text-transform: uppercase;
 }
 
 @keyframes modeTransPulse {
@@ -506,7 +504,7 @@ body.light .sidebar-nav::-webkit-scrollbar-thumb:hover {
     border-radius: 12px;
     color: rgba(255,255,255,0.5);
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
     font-size: 0.88rem;
     font-weight: 500;
     text-decoration: none;
@@ -543,12 +541,12 @@ body.light .sidebar-nav::-webkit-scrollbar-thumb:hover {
     width: 34px;
     height: 34px;
     border-radius: 10px;
-    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent), #000 20%));
+    background: var(--accent);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 0.82rem;
-    font-weight: 700;
+    font-weight: 600;
     flex-shrink: 0;
 }
 
@@ -567,7 +565,7 @@ body.light .sidebar-nav::-webkit-scrollbar-thumb:hover {
     cursor: pointer;
     padding: 8px;
     border-radius: 8px;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
 .btn-logout:hover {
@@ -603,7 +601,7 @@ body.light .sidebar-nav::-webkit-scrollbar-thumb:hover {
 }
 
 .mobile-brand {
-    font-weight: 700;
+    font-weight: 600;
     color: var(--accent);
 }
 
@@ -668,12 +666,9 @@ body.light .sidebar-nav::-webkit-scrollbar-thumb:hover {
 
 .page-header h1 {
     font-size: 2rem;
-    font-weight: 800;
+    font-weight: 600;
     letter-spacing: -0.8px;
-    background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.7) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    -webkit-text-fill-color: currentColor;
 }
 
 .page-subtitle {
@@ -695,7 +690,7 @@ body.light .sidebar-nav::-webkit-scrollbar-thumb:hover {
     align-items: center;
     gap: 8px;
     padding: 11px 22px;
-    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent), #000 20%));
+    background: var(--accent);
     border: none;
     border-radius: 12px;
     color: #fff;
@@ -703,10 +698,9 @@ body.light .sidebar-nav::-webkit-scrollbar-thumb:hover {
     font-size: 0.85rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.25s;
+    transition: background-color 0.25s, border-color 0.25s, color 0.25s, opacity 0.25s, box-shadow 0.25s, transform 0.25s;
     position: relative;
     overflow: hidden;
-    box-shadow: 0 4px 15px rgba(var(--accent-rgb),0.2);
 }
 
 .btn-add::before {
@@ -723,8 +717,6 @@ body.light .sidebar-nav::-webkit-scrollbar-thumb:hover {
 }
 
 .btn-add:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(var(--accent-rgb),0.35);
 }
 
 .btn-add:active {
@@ -768,7 +760,7 @@ body.light .sidebar-nav::-webkit-scrollbar-thumb:hover {
     display: flex;
     align-items: flex-start;
     gap: 16px;
-    transition: all 0.3s;
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s, opacity 0.3s, box-shadow 0.3s, transform 0.3s;
     position: relative;
     overflow: hidden;
 }
@@ -785,7 +777,6 @@ body.light .sidebar-nav::-webkit-scrollbar-thumb:hover {
 
 .stat-card:hover {
     border-color: rgba(255,255,255,0.1);
-    transform: translateY(-2px);
     box-shadow: 0 8px 30px rgba(0,0,0,0.3);
 }
 
@@ -799,10 +790,10 @@ body.light .sidebar-nav::-webkit-scrollbar-thumb:hover {
     flex-shrink: 0;
 }
 
-.stat-green { background: rgba(var(--accent-rgb),0.1); color: var(--accent); box-shadow: 0 0 20px rgba(var(--accent-rgb),0.08); }
-.stat-red { background: rgba(239,68,68,0.1); color: #ef4444; box-shadow: 0 0 20px rgba(239,68,68,0.08); }
-.stat-blue { background: rgba(59,130,246,0.1); color: #3b82f6; box-shadow: 0 0 20px rgba(59,130,246,0.08); }
-.stat-purple { background: rgba(139,92,246,0.1); color: #8b5cf6; box-shadow: 0 0 20px rgba(139,92,246,0.08); }
+.stat-green { background: rgba(var(--accent-rgb),0.1); color: var(--accent); }
+.stat-red { background: rgba(239,68,68,0.1); color: #ef4444; }
+.stat-blue { background: rgba(59,130,246,0.1); color: #3b82f6; }
+.stat-purple { background: rgba(139,92,246,0.1); color: #8b5cf6; }
 
 .stat-info {
     display: flex;
@@ -814,14 +805,12 @@ body.light .sidebar-nav::-webkit-scrollbar-thumb:hover {
 .stat-label {
     font-size: 0.72rem;
     color: rgba(255,255,255,0.5);
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
     font-weight: 600;
 }
 
 .stat-value {
     font-size: 1.35rem;
-    font-weight: 800;
+    font-weight: 600;
     letter-spacing: -0.5px;
     white-space: nowrap;
     overflow: hidden;
@@ -939,13 +928,12 @@ body.light .chart-empty {
 
 .progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, var(--accent), #06b6d4, #3b82f6);
+    background: var(--accent);
     background-size: 200%;
     border-radius: 7px;
     width: 0%;
     transition: width 1.8s cubic-bezier(0.4, 0, 0.2, 1);
     animation: progressShimmer 3s ease-in-out infinite;
-    box-shadow: 0 0 15px rgba(var(--accent-rgb),0.3);
 }
 
 @keyframes progressShimmer {
@@ -978,8 +966,6 @@ body.light .chart-empty {
     padding: 12px 16px;
     font-size: 0.72rem;
     color: rgba(255,255,255,0.5);
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
     border-bottom: 1px solid rgba(255,255,255,0.05);
     font-weight: 600;
 }
@@ -1015,7 +1001,7 @@ body.light .chart-empty {
     cursor: pointer;
     padding: 8px;
     border-radius: 8px;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
 .btn-delete:hover {
@@ -1090,7 +1076,7 @@ body.modal-open {
 
 .modal h2 {
     font-size: 1.3rem;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: -0.3px;
     margin-bottom: 8px;
 }
@@ -1115,7 +1101,7 @@ body.modal-open {
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
 .modal-close:hover {
@@ -1133,8 +1119,6 @@ body.modal-open {
     color: rgba(255,255,255,0.5);
     margin-bottom: 6px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
 }
 
 .modal .field input,
@@ -1148,7 +1132,7 @@ body.modal-open {
     font-family: 'Inter', sans-serif;
     font-size: 0.9rem;
     outline: none;
-    transition: all 0.3s;
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s, opacity 0.3s, box-shadow 0.3s, transform 0.3s;
 }
 
 .modal .field input::placeholder {
@@ -1170,7 +1154,7 @@ body.modal-open {
 .btn-primary {
     width: 100%;
     padding: 14px;
-    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent), #000 20%));
+    background: var(--accent);
     border: none;
     border-radius: 12px;
     color: #fff;
@@ -1178,14 +1162,11 @@ body.modal-open {
     font-size: 0.95rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.3s;
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s, opacity 0.3s, box-shadow 0.3s, transform 0.3s;
     margin-top: 8px;
-    box-shadow: 0 4px 15px rgba(var(--accent-rgb),0.2);
 }
 
 .btn-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 30px rgba(var(--accent-rgb),0.35);
 }
 
 /* Outlined secondary button — paired with .btn-primary for "cancel/dismiss"
@@ -1201,12 +1182,11 @@ body.modal-open {
     font-size: 0.95rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.3s;
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s, opacity 0.3s, box-shadow 0.3s, transform 0.3s;
 }
 
 .btn-secondary:hover:not(:disabled) {
     background: color-mix(in srgb, var(--accent), transparent 92%);
-    transform: translateY(-2px);
 }
 
 .btn-secondary:disabled {
@@ -1255,8 +1235,6 @@ body.modal-open {
     color: rgba(255,255,255,0.5);
     margin-bottom: 6px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
 }
 
 .inline-form .field {
@@ -1274,7 +1252,7 @@ body.modal-open {
     font-size: 0.85rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
     white-space: nowrap;
     align-self: flex-end;
 }
@@ -1323,8 +1301,6 @@ body.light .btn-danger:hover {
     font-size: 0.72rem;
     color: rgba(255,255,255,0.5);
     margin-bottom: 6px;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
     font-weight: 600;
 }
 
@@ -1339,7 +1315,7 @@ body.light .btn-danger:hover {
     font-family: 'Inter', sans-serif;
     font-size: 0.9rem;
     outline: none;
-    transition: all 0.3s;
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s, opacity 0.3s, box-shadow 0.3s, transform 0.3s;
 }
 
 .converter-side input:focus,
@@ -1359,7 +1335,7 @@ body.light .btn-danger:hover {
     background: rgba(var(--accent-rgb),0.06);
     border: 1px solid rgba(var(--accent-rgb),0.15);
     font-size: 1.15rem;
-    font-weight: 800;
+    font-weight: 600;
     color: var(--accent);
     letter-spacing: -0.3px;
 }
@@ -1438,7 +1414,7 @@ body.light .comfort-label {
 
 .comfort-value {
     font-size: 1.05rem;
-    font-weight: 700;
+    font-weight: 600;
     color: rgba(255,255,255,0.85);
 }
 
@@ -1473,7 +1449,7 @@ body.light .comfort-note {
 
 .account-name-top {
     font-size: 1.4rem;
-    font-weight: 700;
+    font-weight: 600;
     color: #fff;
     text-align: center;
 }
@@ -1502,12 +1478,12 @@ body.light .account-name-top {
     width: 130px;
     height: 130px;
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent), #000 20%));
+    background: var(--accent);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 2.4rem;
-    font-weight: 700;
+    font-weight: 600;
     color: #fff;
     overflow: hidden;
     background-size: cover;
@@ -1520,7 +1496,6 @@ body.light .account-name-top {
 }
 
 .account-avatar[role="button"]:hover {
-    transform: scale(1.05);
     box-shadow: 0 4px 16px rgba(0,0,0,0.3);
 }
 
@@ -1587,7 +1562,6 @@ body.light .avatar-upload {
 }
 
 .avatar-upload:hover {
-    transform: scale(1.1);
 }
 
 .avatar-upload svg {
@@ -1596,7 +1570,7 @@ body.light .avatar-upload {
 
 .account-info h2 {
     font-size: 1.3rem;
-    font-weight: 700;
+    font-weight: 600;
     margin-bottom: 6px;
 }
 
@@ -1607,8 +1581,6 @@ body.light .avatar-upload {
     border-radius: 20px;
     font-size: 0.7rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
     background: rgba(var(--accent-rgb),0.1);
     color: var(--accent);
     border: 1px solid rgba(var(--accent-rgb),0.2);
@@ -1623,13 +1595,13 @@ body.light .account-profile {
 /* Pro subscription card */
 .pro-card {
     margin-bottom: 20px;
-    background: linear-gradient(135deg, rgba(16,185,129,0.12), rgba(6,182,212,0.08));
+    background: rgba(16,185,129,0.12);
     border: 1px solid rgba(16,185,129,0.25);
     border-radius: 16px;
     padding: 24px;
 }
 .pro-card.is-pro {
-    background: linear-gradient(135deg, rgba(16,185,129,0.08), rgba(6,182,212,0.04));
+    background: rgba(16,185,129,0.08);
     border-color: rgba(16,185,129,0.15);
 }
 .pro-card-inner {
@@ -1647,14 +1619,14 @@ body.light .account-profile {
     background: rgba(255,255,255,0.08);
     color: #9ca3af;
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 600;
     padding: 6px 12px;
     border-radius: 8px;
     letter-spacing: 1px;
     white-space: nowrap;
 }
 .pro-plan-badge.badge-pro {
-    background: linear-gradient(135deg, #10b981, #06b6d4);
+    background: #10b981;
     color: #fff;
 }
 .pro-card-text h3 {
@@ -1669,7 +1641,7 @@ body.light .account-profile {
     margin: 0;
 }
 .btn-upgrade {
-    background: linear-gradient(135deg, #10b981, #06b6d4);
+    background: #10b981;
     color: #fff;
     border: none;
     padding: 10px 24px;
@@ -1681,8 +1653,6 @@ body.light .account-profile {
     transition: transform 0.2s, box-shadow 0.2s;
 }
 .btn-upgrade:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 16px rgba(16,185,129,0.3);
 }
 .btn-upgrade.btn-manage {
     background: rgba(255,255,255,0.08);
@@ -1696,10 +1666,10 @@ body.light .account-profile {
 
 /* Pro badge in sidebar */
 .pro-badge {
-    background: linear-gradient(135deg, #10b981, #06b6d4);
+    background: #10b981;
     color: #fff;
     font-size: 9px;
-    font-weight: 700;
+    font-weight: 600;
     padding: 2px 6px;
     border-radius: 4px;
     letter-spacing: 0.5px;
@@ -1739,7 +1709,7 @@ body.light .account-profile {
     background: #10b981;
     color: #fff;
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 600;
     padding: 3px 12px;
     border-radius: 20px;
     white-space: nowrap;
@@ -1755,7 +1725,7 @@ body.light .account-profile {
 }
 .plan-price {
     font-size: 36px;
-    font-weight: 800;
+    font-weight: 600;
     color: #f1f5f9;
     line-height: 1;
     margin-bottom: 4px;
@@ -1788,7 +1758,7 @@ body.light .account-profile {
 .plan-features li.included::before {
     content: '\2713';
     color: #10b981;
-    font-weight: 700;
+    font-weight: 600;
     font-size: 14px;
 }
 .plan-features li.excluded {
@@ -1811,36 +1781,32 @@ body.light .account-profile {
     font-weight: 600;
     font-size: 14px;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 .btn-plan:disabled {
     cursor: default;
     opacity: 0.5;
 }
 .btn-plan-pro {
-    background: linear-gradient(135deg, #10b981, #059669);
+    background: #10b981;
     color: #fff;
     border: none;
 }
 .btn-plan-pro:hover {
-    box-shadow: 0 4px 16px rgba(16,185,129,0.3);
-    transform: translateY(-1px);
 }
 .btn-plan-yearly {
-    background: linear-gradient(135deg, #f59e0b, #d97706);
+    background: #f59e0b;
     color: #fff;
     border: none;
 }
 .btn-plan-yearly:hover {
-    box-shadow: 0 4px 16px rgba(245,158,11,0.3);
-    transform: translateY(-1px);
 }
 /* Trial banner */
 .trial-banner {
     display: flex;
     align-items: center;
     gap: 14px;
-    background: linear-gradient(135deg, rgba(245,158,11,0.1), rgba(16,185,129,0.08));
+    background: rgba(245,158,11,0.1);
     border: 1px solid rgba(245,158,11,0.25);
     border-radius: 12px;
     padding: 16px 20px;
@@ -1864,7 +1830,7 @@ body.light .account-profile {
     color: #9ca3af;
 }
 .btn-trial {
-    background: linear-gradient(135deg, #f59e0b, #d97706);
+    background: #f59e0b;
     color: #fff;
     border: none;
     padding: 10px 20px;
@@ -1876,8 +1842,6 @@ body.light .account-profile {
     transition: transform 0.2s, box-shadow 0.2s;
 }
 .btn-trial:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 16px rgba(245,158,11,0.3);
 }
 
 .upgrade-modal .modal-header h2 {
@@ -1975,11 +1939,8 @@ body.light .upgrade-modal .modal-close:hover {
 }
 .pro-celebration-content h2 {
     font-size: 32px;
-    font-weight: 800;
-    background: linear-gradient(135deg, #10b981, #06b6d4, #8b5cf6);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    font-weight: 600;
+    -webkit-text-fill-color: currentColor;
     margin-bottom: 8px;
 }
 .pro-celebration-content p {
@@ -2021,10 +1982,10 @@ body.light .upgrade-modal .modal-close:hover {
     position: absolute;
     top: 8px;
     right: 8px;
-    background: linear-gradient(135deg, #10b981, #06b6d4);
+    background: #10b981;
     color: #fff;
     font-size: 9px;
-    font-weight: 700;
+    font-weight: 600;
     padding: 2px 8px;
     border-radius: 4px;
     letter-spacing: 0.5px;
@@ -2134,7 +2095,7 @@ body.light .upgrade-modal .modal-close:hover {
 /* Light theme */
 .light-early .pro-card,
 body.light .pro-card {
-    background: linear-gradient(135deg, rgba(16,185,129,0.08), rgba(6,182,212,0.05));
+    background: rgba(16,185,129,0.08);
 }
 .light-early .pro-card-text h3,
 body.light .pro-card-text h3 { color: #1e293b; }
@@ -2304,14 +2265,13 @@ body.light .account-value {
     border: 1px solid rgba(255,255,255,0.05);
     border-radius: 18px;
     padding: 26px;
-    transition: all 0.3s;
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s, opacity 0.3s, box-shadow 0.3s, transform 0.3s;
     position: relative;
     overflow: hidden;
 }
 
 .advice-card:hover {
     border-color: rgba(255,255,255,0.1);
-    transform: translateY(-2px);
 }
 
 .advice-card.warning {
@@ -2325,7 +2285,7 @@ body.light .account-value {
     left: 0;
     width: 100px;
     height: 100px;
-    background: radial-gradient(circle, rgba(245,158,11,0.06), transparent);
+    background: none;
     pointer-events: none;
 }
 
@@ -2340,7 +2300,7 @@ body.light .account-value {
     left: 0;
     width: 100px;
     height: 100px;
-    background: radial-gradient(circle, rgba(239,68,68,0.06), transparent);
+    background: none;
     pointer-events: none;
 }
 
@@ -2355,7 +2315,7 @@ body.light .account-value {
     left: 0;
     width: 100px;
     height: 100px;
-    background: radial-gradient(circle, rgba(var(--accent-rgb),0.06), transparent);
+    background: none;
     pointer-events: none;
 }
 
@@ -2370,7 +2330,7 @@ body.light .account-value {
     left: 0;
     width: 100px;
     height: 100px;
-    background: radial-gradient(circle, rgba(59,130,246,0.06), transparent);
+    background: none;
     pointer-events: none;
 }
 
@@ -2381,7 +2341,7 @@ body.light .account-value {
 
 .advice-card h3 {
     font-size: 0.95rem;
-    font-weight: 700;
+    font-weight: 600;
     margin-bottom: 10px;
     color: rgba(255,255,255,0.85);
     letter-spacing: -0.2px;
@@ -2822,8 +2782,6 @@ body.light .account-value {
     .account-label {
         width: 100%;
         font-size: 0.75rem;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
         margin-bottom: 2px;
     }
 
@@ -3195,7 +3153,7 @@ body.light .account-value {
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
     flex-shrink: 0;
 }
 
@@ -3214,28 +3172,28 @@ body.light .account-value {
 /* Light theme */
 body.light {
     --card-bg: #ffffff;
-    background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 25%, #f0f9ff 50%, #faf5ff 75%, #fdf2f8 100%);
+    background: #f0fdf4;
     background-attachment: fixed;
     color: #1a1a2e;
 }
 
 body.light::before {
-    background: radial-gradient(circle, rgba(var(--accent-rgb),0.12), transparent 70%);
+    background: none;
 }
 
 body.light::after {
-    background: radial-gradient(circle, rgba(139,92,246,0.08), transparent 70%);
+    background: none;
 }
 
 body.light .sidebar {
-    background: linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(240,253,244,0.95) 100%);
+    background: rgba(255,255,255,0.95);
     border-right: 1px solid rgba(var(--accent-rgb),0.12);
     backdrop-filter: blur(20px);
     box-shadow: 4px 0 20px rgba(0,0,0,0.03);
 }
 
 body.light .sidebar.open {
-    background: linear-gradient(180deg, #fff 0%, #f0fdf4 100%);
+    background: #fff;
 }
 
 body.light .sidebar-brand {
@@ -3252,7 +3210,7 @@ body.light .nav-item:hover {
 }
 
 body.light .nav-item.active {
-    background: linear-gradient(135deg, rgba(var(--accent-rgb),0.12), rgba(6,182,212,0.08));
+    background: rgba(var(--accent-rgb),0.12);
     color: #059669;
     box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb),0.2), 0 2px 8px rgba(var(--accent-rgb),0.08);
 }
@@ -3268,16 +3226,13 @@ body.light .nav-item.active {
     font-size: 0.88rem;
     font-weight: 600;
     cursor: pointer;
-    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent), #000 20%));
+    background: var(--accent);
     color: #fff;
     list-style: none;
-    transition: all 0.2s;
-    box-shadow: 0 4px 15px rgba(var(--accent-rgb),0.3);
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
 .nav-install:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 20px rgba(var(--accent-rgb),0.4);
 }
 
 .nav-install:active {
@@ -3297,7 +3252,7 @@ body.light .nav-item.active {
     right: 0;
     padding: 14px 16px;
     padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-    background: linear-gradient(135deg, rgba(6,6,10,0.97), rgba(16,16,26,0.97));
+    background: rgba(6,6,10,0.97);
     backdrop-filter: blur(16px);
     border-top: 1px solid rgba(var(--accent-rgb),0.15);
     z-index: 95;
@@ -3322,7 +3277,7 @@ body.light .nav-item.active {
 }
 
 body.light .mobile-install-banner {
-    background: linear-gradient(135deg, rgba(255,255,255,0.97), rgba(240,253,244,0.97));
+    background: rgba(255,255,255,0.97);
     border-top-color: rgba(var(--accent-rgb),0.2);
 }
 
@@ -3335,7 +3290,7 @@ body.light .mobile-install-banner {
 
 .install-banner-text strong {
     font-size: 0.88rem;
-    font-weight: 700;
+    font-weight: 600;
     color: #fff;
 }
 
@@ -3356,15 +3311,14 @@ body.light .install-banner-text span {
     padding: 10px 20px;
     border: none;
     border-radius: 10px;
-    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent), #000 20%));
+    background: var(--accent);
     color: #fff;
     font-family: 'Inter', sans-serif;
     font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
-    box-shadow: 0 4px 12px rgba(var(--accent-rgb),0.3);
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
 .install-banner-btn:active {
@@ -3403,7 +3357,7 @@ body.light .install-banner-dismiss {
 }
 
 body.light .nav-install {
-    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent), #000 20%));
+    background: var(--accent);
     color: #fff;
 }
 
@@ -3433,7 +3387,7 @@ body.light .nav-install {
 }
 
 .streak-count {
-    font-weight: 700;
+    font-weight: 600;
     color: #f59e0b;
     font-size: 1.1rem;
 }
@@ -3516,10 +3470,9 @@ body.light .summary-dismiss {
     width: 56px;
     height: 56px;
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent), #000 20%));
+    background: var(--accent);
     border: none;
     color: white;
-    box-shadow: 0 4px 20px rgba(var(--accent-rgb),0.4);
     cursor: pointer;
     z-index: 90;
     align-items: center;
@@ -3701,7 +3654,7 @@ body.light .limit-input {
     border: 1px solid rgba(255,255,255,0.04);
     opacity: 0.35;
     filter: grayscale(1);
-    transition: all 0.3s;
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s, opacity 0.3s, box-shadow 0.3s, transform 0.3s;
 }
 
 .achievement-card.unlocked {
@@ -3760,7 +3713,6 @@ body.light .user-info span {
 }
 
 body.light .user-avatar {
-    box-shadow: 0 2px 8px rgba(var(--accent-rgb),0.2);
 }
 
 body.light .btn-logout {
@@ -3773,7 +3725,7 @@ body.light .btn-logout:hover {
 }
 
 body.light .mobile-header {
-    background: linear-gradient(90deg, rgba(255,255,255,0.97), rgba(240,253,244,0.97));
+    background: rgba(255,255,255,0.97);
     border-bottom: 1px solid rgba(var(--accent-rgb),0.1);
     box-shadow: 0 2px 12px rgba(0,0,0,0.04);
 }
@@ -3787,25 +3739,21 @@ body.light .mobile-brand {
 }
 
 body.light .theme-toggle {
-    background: linear-gradient(135deg, rgba(245,158,11,0.1), rgba(251,191,36,0.15));
+    background: rgba(245,158,11,0.1);
     border-color: rgba(245,158,11,0.2);
     color: #f59e0b;
 }
 
 body.light .theme-toggle:hover {
-    background: linear-gradient(135deg, rgba(245,158,11,0.15), rgba(251,191,36,0.2));
+    background: rgba(245,158,11,0.15);
     color: #d97706;
-    box-shadow: 0 2px 8px rgba(245,158,11,0.15);
 }
 
 body.light .theme-toggle .icon-sun { display: block; }
 body.light .theme-toggle .icon-moon { display: none; }
 
 body.light .page-header h1 {
-    background: linear-gradient(135deg, #059669 0%, #0891b2 50%, #7c3aed 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    -webkit-text-fill-color: currentColor;
 }
 
 body.light .page-subtitle {
@@ -3813,7 +3761,7 @@ body.light .page-subtitle {
 }
 
 body.light .stat-card {
-    background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.7));
+    background: rgba(255,255,255,0.9);
     border: 1px solid rgba(255,255,255,0.8);
     box-shadow: 0 4px 16px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.8);
 }
@@ -3824,14 +3772,12 @@ body.light .stat-card::before {
 
 body.light .stat-card:hover {
     border-color: rgba(var(--accent-rgb),0.2);
-    box-shadow: 0 8px 30px rgba(var(--accent-rgb),0.1), 0 2px 6px rgba(0,0,0,0.05);
-    transform: translateY(-3px);
 }
 
-body.light .stat-green { background: linear-gradient(135deg, rgba(var(--accent-rgb),0.15), rgba(var(--accent-rgb),0.08)); box-shadow: 0 4px 12px rgba(var(--accent-rgb),0.12); }
-body.light .stat-red { background: linear-gradient(135deg, rgba(239,68,68,0.15), rgba(239,68,68,0.08)); box-shadow: 0 4px 12px rgba(239,68,68,0.12); }
-body.light .stat-blue { background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(59,130,246,0.08)); box-shadow: 0 4px 12px rgba(59,130,246,0.12); }
-body.light .stat-purple { background: linear-gradient(135deg, rgba(139,92,246,0.15), rgba(139,92,246,0.08)); box-shadow: 0 4px 12px rgba(139,92,246,0.12); }
+body.light .stat-green { background: rgba(var(--accent-rgb),0.15); }
+body.light .stat-red { background: rgba(239,68,68,0.15); }
+body.light .stat-blue { background: rgba(59,130,246,0.15); }
+body.light .stat-purple { background: rgba(139,92,246,0.15); }
 
 body.light .stat-label {
     color: rgba(0,0,0,0.6);
@@ -3842,7 +3788,7 @@ body.light .stat-value {
 }
 
 body.light .chart-card {
-    background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.7));
+    background: rgba(255,255,255,0.9);
     border: 1px solid rgba(255,255,255,0.8);
     box-shadow: 0 4px 16px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,0.8);
 }
@@ -3865,7 +3811,7 @@ body.light .chart-subtitle {
 }
 
 body.light .progress-track {
-    background: linear-gradient(90deg, rgba(0,0,0,0.04), rgba(0,0,0,0.06));
+    background: rgba(0,0,0,0.04);
     border-color: rgba(0,0,0,0.05);
 }
 
@@ -3901,19 +3847,15 @@ body.light .empty-state {
 }
 
 body.light .btn-add {
-    box-shadow: 0 4px 15px rgba(var(--accent-rgb),0.3);
 }
 
 body.light .btn-add:hover {
-    box-shadow: 0 8px 25px rgba(var(--accent-rgb),0.4);
 }
 
 body.light .btn-primary {
-    box-shadow: 0 4px 15px rgba(var(--accent-rgb),0.3);
 }
 
 body.light .btn-primary:hover {
-    box-shadow: 0 8px 25px rgba(var(--accent-rgb),0.4);
 }
 
 body.light .modal-overlay {
@@ -3922,7 +3864,7 @@ body.light .modal-overlay {
 }
 
 body.light .modal {
-    background: linear-gradient(135deg, #fff, #f0fdf4);
+    background: #fff;
     border: 1px solid rgba(var(--accent-rgb),0.1);
     box-shadow: 0 25px 60px rgba(0,0,0,0.12), 0 0 0 1px rgba(255,255,255,0.5);
 }
@@ -3988,9 +3930,8 @@ body.light .month-filter option {
 }
 
 body.light .convert-result {
-    background: linear-gradient(135deg, rgba(var(--accent-rgb),0.1), rgba(6,182,212,0.08));
+    background: rgba(var(--accent-rgb),0.1);
     border-color: rgba(var(--accent-rgb),0.25);
-    box-shadow: 0 2px 8px rgba(var(--accent-rgb),0.1);
 }
 
 body.light .converter-arrow {
@@ -4002,34 +3943,33 @@ body.light .rate-info {
 }
 
 body.light .advice-card {
-    background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.7));
+    background: rgba(255,255,255,0.9);
     border: 1px solid rgba(255,255,255,0.8);
     box-shadow: 0 4px 16px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,0.8);
 }
 
 body.light .advice-card:hover {
-    transform: translateY(-3px);
     box-shadow: 0 8px 24px rgba(0,0,0,0.08);
 }
 
 body.light .advice-card.warning {
     border-left: 3px solid #f59e0b;
-    background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(254,243,199,0.3));
+    background: rgba(255,255,255,0.9);
 }
 
 body.light .advice-card.danger {
     border-left: 3px solid #ef4444;
-    background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(254,226,226,0.3));
+    background: rgba(255,255,255,0.9);
 }
 
 body.light .advice-card.success {
     border-left: 3px solid var(--accent);
-    background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(209,250,229,0.3));
+    background: rgba(255,255,255,0.9);
 }
 
 body.light .advice-card.info {
     border-left: 3px solid #3b82f6;
-    background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(219,234,254,0.3));
+    background: rgba(255,255,255,0.9);
 }
 
 body.light .advice-card h3 {
@@ -4041,15 +3981,13 @@ body.light .advice-card p {
 }
 
 body.light .goal-card {
-    background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.7));
+    background: rgba(255,255,255,0.9);
     border: 1px solid rgba(255,255,255,0.8);
     box-shadow: 0 4px 16px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,0.8);
 }
 
 body.light .goal-card:hover {
     border-color: rgba(var(--accent-rgb),0.2);
-    box-shadow: 0 8px 24px rgba(var(--accent-rgb),0.08);
-    transform: translateY(-2px);
 }
 
 body.light .goal-card h4 {
@@ -4062,7 +4000,7 @@ body.light .goal-stats {
 
 body.light .goal-stats span:nth-child(2) {
     color: #059669;
-    font-weight: 700;
+    font-weight: 600;
 }
 
 body.light .goal-advice {
@@ -4071,14 +4009,12 @@ body.light .goal-advice {
 }
 
 body.light .btn-goal-add {
-    background: linear-gradient(135deg, rgba(var(--accent-rgb),0.12), rgba(var(--accent-rgb),0.08));
+    background: rgba(var(--accent-rgb),0.12);
     border-color: rgba(var(--accent-rgb),0.25);
-    box-shadow: 0 2px 6px rgba(var(--accent-rgb),0.1);
 }
 
 body.light .btn-goal-add:hover {
-    background: linear-gradient(135deg, rgba(var(--accent-rgb),0.2), rgba(var(--accent-rgb),0.15));
-    box-shadow: 0 4px 10px rgba(var(--accent-rgb),0.15);
+    background: rgba(var(--accent-rgb),0.2);
 }
 
 body.light .category-badge {
@@ -4094,7 +4030,7 @@ body.light .sidebar-overlay.active {
 .welcome-banner {
     margin-bottom: 24px;
     padding: 24px 28px;
-    background: linear-gradient(135deg, rgba(var(--accent-rgb),0.08), rgba(6,182,212,0.05));
+    background: rgba(var(--accent-rgb),0.08);
     border: 1px solid rgba(var(--accent-rgb),0.1);
     border-radius: 18px;
     position: relative;
@@ -4108,19 +4044,16 @@ body.light .sidebar-overlay.active {
     right: -20%;
     width: 300px;
     height: 300px;
-    background: radial-gradient(circle, rgba(var(--accent-rgb),0.08), transparent 70%);
+    background: none;
     pointer-events: none;
 }
 
 .welcome-banner h2 {
     font-size: 1.5rem;
-    font-weight: 800;
+    font-weight: 600;
     letter-spacing: -0.5px;
     margin-bottom: 4px;
-    background: linear-gradient(135deg, var(--accent), #06b6d4);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    -webkit-text-fill-color: currentColor;
 }
 
 .welcome-banner p {
@@ -4129,7 +4062,7 @@ body.light .sidebar-overlay.active {
 }
 
 body.light .welcome-banner {
-    background: linear-gradient(135deg, rgba(var(--accent-rgb),0.1), rgba(6,182,212,0.06));
+    background: rgba(var(--accent-rgb),0.1);
     border-color: rgba(var(--accent-rgb),0.15);
 }
 
@@ -4155,7 +4088,7 @@ body.light .welcome-banner p {
     border-radius: 12px;
     border: 1px solid rgba(255,255,255,0.08);
     background: rgba(255,255,255,0.03);
-    transition: all 0.3s;
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s, opacity 0.3s, box-shadow 0.3s, transform 0.3s;
 }
 
 .search-box:focus-within {
@@ -4240,7 +4173,7 @@ body.light .category-filter option {
     font-size: 0.82rem;
     font-weight: 500;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
     white-space: nowrap;
 }
 
@@ -4358,7 +4291,7 @@ body.light .drill-day-header strong {
 
 .drill-day-header span {
     font-size: 0.82rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--accent);
 }
 
@@ -4443,7 +4376,7 @@ body.light .drill-item .drill-amount {
     font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
 .btn-goal-add:hover {
@@ -4469,7 +4402,7 @@ body.light .drill-item .drill-amount {
 
 .goal-stats span:nth-child(2) {
     color: rgba(255,255,255,0.6);
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .goal-advice {
@@ -4496,7 +4429,7 @@ body.light .drill-item .drill-amount {
     right: -20%;
     width: 200px;
     height: 200px;
-    background: radial-gradient(circle, rgba(var(--accent-rgb),0.06), transparent 70%);
+    background: none;
     pointer-events: none;
 }
 
@@ -4510,8 +4443,6 @@ body.light .drill-item .drill-amount {
 .ai-badge {
     font-size: 0.7rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1px;
     padding: 4px 12px;
     border-radius: 20px;
     background: rgba(var(--accent-rgb),0.12);
@@ -4631,7 +4562,7 @@ body.light .ai-placeholder { color: rgba(0,0,0,0.6); }
 .shared-group-card .group-budget-fill {
     height: 100%;
     border-radius: 3px;
-    background: linear-gradient(90deg, var(--accent), #06b6d4);
+    background: var(--accent);
     transition: width 0.5s;
 }
 
@@ -4658,7 +4589,7 @@ body.light .ai-placeholder { color: rgba(0,0,0,0.6); }
     align-items: center;
     justify-content: center;
     font-size: 0.65rem;
-    font-weight: 700;
+    font-weight: 600;
     border: 2px solid #0d0d14;
     margin-left: -6px;
 }
@@ -4681,7 +4612,7 @@ body.light .ai-placeholder { color: rgba(0,0,0,0.6); }
     font-family: 'Inter', sans-serif;
     font-size: 0.78rem;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
 .group-actions button:hover {
@@ -4760,7 +4691,7 @@ body.light .empty-state { color: rgba(0,0,0,0.6); }
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: 700;
+    font-weight: 600;
     font-size: 0.85rem;
     flex-shrink: 0;
 }
@@ -4804,26 +4735,21 @@ body.light .bank-info-card { border-color: rgba(0,0,0,0.1); }
     left: 30%;
     width: 200px;
     height: 200px;
-    background: radial-gradient(circle, rgba(var(--accent-rgb),0.08), transparent 70%);
+    background: none;
     pointer-events: none;
 }
 
 .balance-label {
     font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 1.2px;
     color: rgba(255,255,255,0.5);
     margin-bottom: 8px;
 }
 
 .balance-amount {
     font-size: 2.4rem;
-    font-weight: 800;
+    font-weight: 600;
     letter-spacing: -1px;
-    background: linear-gradient(135deg, var(--accent), #06b6d4);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    -webkit-text-fill-color: currentColor;
     margin-bottom: 6px;
 }
 
@@ -4834,7 +4760,7 @@ body.light .bank-info-card { border-color: rgba(0,0,0,0.1); }
 
 body.light .bank-balance-banner { background: rgba(255,255,255,0.8); border-color: rgba(0,0,0,0.08); }
 body.light .balance-label { color: rgba(0,0,0,0.6); }
-body.light .balance-amount { -webkit-text-fill-color: transparent; }
+body.light .balance-amount { -webkit-text-fill-color: currentColor; }
 body.light .balance-sub { color: rgba(0,0,0,0.6); }
 
 /* Bank Cards Grid */
@@ -4997,7 +4923,7 @@ body.light .balance-sub { color: rgba(0,0,0,0.6); }
     font-family: 'Inter', sans-serif;
     font-size: 0.9rem;
     outline: none;
-    transition: all 0.3s;
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s, opacity 0.3s, box-shadow 0.3s, transform 0.3s;
 }
 
 .bank-search-wrap .input::placeholder {
@@ -5070,7 +4996,7 @@ body.light .bank-search-wrap .input:focus {
     text-align: left;
     cursor: pointer;
     font-family: 'Inter', sans-serif;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
     flex-shrink: 0;
 }
 
@@ -5093,8 +5019,6 @@ body.light .bank-search-wrap .input:focus {
     font-size: 0.72rem;
     color: var(--accent);
     font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
 }
 
 .region-banks {
@@ -5110,10 +5034,8 @@ body.light .region-banks { color: rgba(0,0,0,0.6); }
 /* Beta Badge (nav) */
 .beta-badge {
     font-size: 0.55rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    background: linear-gradient(135deg, #f59e0b, #ef4444);
+    font-weight: 600;
+    background: #f59e0b;
     color: #fff;
     padding: 1px 6px;
     border-radius: 8px;
@@ -5130,10 +5052,8 @@ body.light .region-banks { color: rgba(0,0,0,0.6); }
 /* Beta Tag (page header) */
 .beta-tag {
     font-size: 0.65rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    background: linear-gradient(135deg, #f59e0b, #ef4444);
+    font-weight: 600;
+    background: #f59e0b;
     color: #fff;
     padding: 3px 10px;
     border-radius: 10px;
@@ -5147,9 +5067,7 @@ body.light .region-banks { color: rgba(0,0,0,0.6); }
     top: 8px;
     right: 8px;
     font-size: 0.6rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    font-weight: 600;
     padding: 2px 8px;
     border-radius: 6px;
 }
@@ -5184,7 +5102,7 @@ body.light .region-banks { color: rgba(0,0,0,0.6); }
 
 body.light .region-status.ready { background: rgba(var(--accent-rgb), 0.08); }
 body.light .region-status.soon { background: rgba(245, 158, 11, 0.08); }
-body.light .beta-badge, body.light .beta-tag { background: linear-gradient(135deg, #f59e0b, #ef4444); }
+body.light .beta-badge, body.light .beta-tag { background: #f59e0b; }
 
 /* SA Bank Modal */
 .sa-bank-list {
@@ -5203,7 +5121,7 @@ body.light .beta-badge, body.light .beta-tag { background: linear-gradient(135de
     border-radius: 14px;
     color: rgba(255,255,255,0.85);
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
     text-align: left;
 }
 
@@ -5227,7 +5145,7 @@ body.light .beta-badge, body.light .beta-tag { background: linear-gradient(135de
     align-items: center;
     justify-content: center;
     font-size: 1.1rem;
-    font-weight: 800;
+    font-weight: 600;
     color: #fff;
     flex-shrink: 0;
     letter-spacing: -0.5px;
@@ -5262,8 +5180,6 @@ body.light .beta-badge, body.light .beta-tag { background: linear-gradient(135de
     font-size: 0.78rem;
     font-weight: 600;
     color: rgba(255,255,255,0.5);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
     margin-bottom: 6px;
 }
 
@@ -5320,8 +5236,6 @@ body.light #saBankForm select.input { background-image: url("data:image/svg+xml,
 .bank-providers-strip span {
     font-size: 0.72rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1px;
     color: rgba(255,255,255,0.5);
     padding: 4px 12px;
     border: 1px solid rgba(255,255,255,0.06);
@@ -5342,8 +5256,6 @@ body.light .bank-providers-strip span { color: rgba(0,0,0,0.6); border-color: rg
     border-radius: 20px;
     font-size: 0.72rem;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
 }
 
 .status-paid {
@@ -5371,7 +5283,7 @@ body.light .bank-providers-strip span { color: rgba(0,0,0,0.6); border-color: rg
     font-size: 0.72rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
 .btn-mark-paid:hover {
@@ -5406,12 +5318,12 @@ body.light .bank-providers-strip span { color: rgba(0,0,0,0.6); border-color: rg
     width: 44px;
     height: 44px;
     border-radius: 12px;
-    background: linear-gradient(135deg, rgba(var(--accent-rgb),0.2), rgba(var(--accent-rgb),0.1));
+    background: rgba(var(--accent-rgb),0.2);
     color: var(--accent);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: 700;
+    font-weight: 600;
     font-size: 0.85rem;
     flex-shrink: 0;
 }
@@ -5454,15 +5366,13 @@ body.light .bank-providers-strip span { color: rgba(0,0,0,0.6); border-color: rg
 
 .client-stat-val {
     font-size: 1rem;
-    font-weight: 700;
+    font-weight: 600;
     color: #fff;
 }
 
 .client-stat-lbl {
     font-size: 0.72rem;
     color: rgba(255,255,255,0.5);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
     margin-top: 2px;
 }
 
@@ -5559,7 +5469,7 @@ body.light .status-overdue { background: rgba(239,68,68,0.1); }
     font-size: 0.7rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
 .btn-change-inline:hover {
@@ -5591,7 +5501,6 @@ body.light .status-overdue { background: rgba(239,68,68,0.1); }
 }
 
 .member-card:hover {
-    transform: translateY(-2px);
     box-shadow: 0 8px 24px rgba(0,0,0,0.15);
 }
 
@@ -5609,7 +5518,7 @@ body.light .status-overdue { background: rgba(239,68,68,0.1); }
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: 700;
+    font-weight: 600;
     font-size: 1.1rem;
     color: #fff;
     flex-shrink: 0;
@@ -5627,8 +5536,6 @@ body.light .status-overdue { background: rgba(239,68,68,0.1); }
     padding: 2px 8px;
     border-radius: 4px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
 }
 
 .role-parent { background: rgba(139,92,246,0.15); color: #a78bfa; }
@@ -5649,7 +5556,7 @@ body.light .status-overdue { background: rgba(239,68,68,0.1); }
 
 .member-stat-val {
     display: block;
-    font-weight: 700;
+    font-weight: 600;
     font-size: 1rem;
     color: #fff;
 }
@@ -5657,8 +5564,6 @@ body.light .status-overdue { background: rgba(239,68,68,0.1); }
 .member-stat-lbl {
     font-size: 0.7rem;
     color: rgba(255,255,255,0.5);
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
 }
 
 .member-actions {
@@ -5677,7 +5582,7 @@ body.light .status-overdue { background: rgba(239,68,68,0.1); }
     font-size: 0.75rem;
     font-family: 'Inter', sans-serif;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
 .member-actions button:hover {
@@ -5726,7 +5631,7 @@ body.light .status-overdue { background: rgba(239,68,68,0.1); }
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: 700;
+    font-weight: 600;
     font-size: 0.85rem;
     color: #fff;
 }
@@ -5776,8 +5681,6 @@ body.light .status-overdue { background: rgba(239,68,68,0.1); }
 .allowance-log h5 {
     font-size: 0.75rem;
     color: rgba(255,255,255,0.5);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
     margin-bottom: 8px;
 }
 
@@ -5807,7 +5710,7 @@ body.light .status-overdue { background: rgba(239,68,68,0.1); }
     display: flex;
     align-items: center;
     gap: 16px;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
 .chore-card:hover {
@@ -5828,7 +5731,7 @@ body.light .status-overdue { background: rgba(239,68,68,0.1); }
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
 .chore-check:hover {
@@ -5844,7 +5747,7 @@ body.light .status-overdue { background: rgba(239,68,68,0.1); }
     content: '✓';
     color: #fff;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .chore-details {
@@ -5872,7 +5775,7 @@ body.light .status-overdue { background: rgba(239,68,68,0.1); }
     background: rgba(16,185,129,0.12);
     color: #10b981;
     border-radius: 6px;
-    font-weight: 700;
+    font-weight: 600;
     font-size: 0.85rem;
     white-space: nowrap;
 }
@@ -5889,7 +5792,7 @@ body.light .status-overdue { background: rgba(239,68,68,0.1); }
     color: rgba(255,255,255,0.5);
     cursor: pointer;
     border-radius: 4px;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
 .chore-actions button:hover {
@@ -5919,7 +5822,7 @@ body.light .status-overdue { background: rgba(239,68,68,0.1); }
 }
 
 .family-goal-name {
-    font-weight: 700;
+    font-weight: 600;
     font-size: 1.05rem;
     color: #fff;
 }
@@ -5943,7 +5846,7 @@ body.light .status-overdue { background: rgba(239,68,68,0.1); }
 
 .family-goal-bar-fill {
     height: 100%;
-    background: linear-gradient(90deg, var(--accent), rgba(var(--accent-rgb), 0.6));
+    background: var(--accent);
     border-radius: 5px;
     transition: width 0.5s ease;
 }
@@ -5954,7 +5857,7 @@ body.light .status-overdue { background: rgba(239,68,68,0.1); }
     font-size: 0.85rem;
 }
 
-.family-goal-saved { color: var(--accent); font-weight: 700; }
+.family-goal-saved { color: var(--accent); font-weight: 600; }
 .family-goal-target { color: rgba(255,255,255,0.5); }
 
 .family-goal-contributors {
@@ -5965,8 +5868,6 @@ body.light .status-overdue { background: rgba(239,68,68,0.1); }
 .family-goal-contributors h5 {
     font-size: 0.7rem;
     color: rgba(255,255,255,0.5);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
     margin-bottom: 8px;
 }
 
@@ -6011,7 +5912,7 @@ body.light .status-overdue { background: rgba(239,68,68,0.1); }
     font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
 .btn-contribute {
@@ -6046,11 +5947,10 @@ body.light .status-overdue { background: rgba(239,68,68,0.1); }
     border-radius: 50%;
     border: 3px solid transparent;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
 .color-dot:hover {
-    transform: scale(1.15);
 }
 
 .color-dot.active {
@@ -6083,7 +5983,7 @@ body.light .status-overdue { background: rgba(239,68,68,0.1); }
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: 700;
+    font-weight: 600;
     font-size: 0.75rem;
     color: #fff;
     flex-shrink: 0;
@@ -6113,7 +6013,7 @@ body.light .status-overdue { background: rgba(239,68,68,0.1); }
 }
 
 .family-spending-amount {
-    font-weight: 700;
+    font-weight: 600;
     font-size: 0.85rem;
     color: rgba(255,255,255,0.8);
     min-width: 70px;
@@ -6200,11 +6100,9 @@ body.light .family-spending-amount { color: #1a1a2e; }
     color: #fff;
     font-family: 'Inter', sans-serif;
     font-size: 0.82rem;
-    font-weight: 700;
+    font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
 .undo-btn:hover {
@@ -6292,20 +6190,17 @@ body.light .undo-message {
     padding: 10px 20px;
     border: none;
     border-radius: 10px;
-    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent), #000 20%));
+    background: var(--accent);
     color: #fff;
     font-family: 'Inter', sans-serif;
     font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
     white-space: nowrap;
-    box-shadow: 0 2px 10px rgba(var(--accent-rgb), 0.2);
 }
 
 .quick-add-btn:hover {
-    box-shadow: 0 4px 18px rgba(var(--accent-rgb), 0.35);
-    transform: translateY(-1px);
 }
 
 .quick-add-btn:active { transform: translateY(0); }
@@ -6402,13 +6297,11 @@ body.light .empty-state-action p {
     font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
 .empty-action-btn:hover {
     background: rgba(var(--accent-rgb), 0.18);
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(var(--accent-rgb), 0.15);
 }
 
 /* =============================================
@@ -6461,15 +6354,13 @@ body.light .budget-ring-bg {
 
 .budget-ring-pct {
     font-size: 1.5rem;
-    font-weight: 800;
+    font-weight: 600;
     letter-spacing: -0.5px;
 }
 
 .budget-ring-label {
     font-size: 0.65rem;
     color: rgba(255,255,255,0.5);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
 }
 
 body.light .budget-ring-label { color: rgba(0,0,0,0.6); }
@@ -6501,7 +6392,7 @@ body.light .budget-ring-label { color: rgba(0,0,0,0.6); }
 body.light .ring-detail-label { color: rgba(0,0,0,0.6); }
 
 .ring-detail-value {
-    font-weight: 700;
+    font-weight: 600;
     margin-left: auto;
 }
 
@@ -6548,7 +6439,7 @@ body.light .ring-detail-label { color: rgba(0,0,0,0.6); }
         0 0 28px 6px rgba(var(--accent-rgb), 0.35),
         0 0 0 9999px rgba(0,0,0,0.72);
     z-index: 801;
-    transition: all 0.4s ease;
+    transition: background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease, opacity 0.4s ease, box-shadow 0.4s ease, transform 0.4s ease;
     pointer-events: none;
 }
 
@@ -6580,7 +6471,7 @@ body.light .tour-tooltip {
 
 .tour-tooltip h3 {
     font-size: 1rem;
-    font-weight: 700;
+    font-weight: 600;
     margin-bottom: 6px;
     color: var(--accent);
 }
@@ -6630,7 +6521,7 @@ body.light .tour-dot { background: rgba(0,0,0,0.12); }
     font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
 .tour-next:hover { filter: brightness(1.15); }
@@ -6760,7 +6651,7 @@ body.light .hint-step {
     align-items: center;
     justify-content: center;
     font-size: 0.7rem;
-    font-weight: 800;
+    font-weight: 600;
     flex-shrink: 0;
 }
 
@@ -6798,7 +6689,7 @@ body.light .hint-dismiss-all {
 .help-section-title {
     grid-column: 1 / -1;
     font-size: 1.1rem;
-    font-weight: 800;
+    font-weight: 600;
     margin-bottom: 4px;
     padding-top: 8px;
     border-top: 1px solid rgba(255,255,255,0.06);
@@ -6813,7 +6704,7 @@ body.light .help-section-title {
     background: rgba(255,255,255,0.03);
     border: 1px solid rgba(255,255,255,0.06);
     border-radius: 16px;
-    transition: all 0.25s;
+    transition: background-color 0.25s, border-color 0.25s, color 0.25s, opacity 0.25s, box-shadow 0.25s, transform 0.25s;
 }
 
 .help-card:hover {
@@ -6852,7 +6743,7 @@ body.light .help-card-icon {
 
 .help-card h3 {
     font-size: 0.92rem;
-    font-weight: 700;
+    font-weight: 600;
     margin-bottom: 6px;
 }
 
@@ -6931,7 +6822,7 @@ body.light .help-card p {
     font-family: 'Inter', sans-serif;
     font-size: 0.82rem;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
     margin-bottom: 16px;
 }
 
@@ -7059,7 +6950,7 @@ body.light .search-result-item:hover {
 body.light .search-result-meta { color: rgba(0,0,0,0.6); }
 
 .search-result-amount {
-    font-weight: 700;
+    font-weight: 600;
     font-size: 0.85rem;
     flex-shrink: 0;
 }
@@ -7076,9 +6967,7 @@ body.light .search-no-results { color: rgba(0,0,0,0.6); }
 .search-result-group {
     padding: 8px 20px 4px;
     font-size: 0.7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
+    font-weight: 600;
     color: rgba(255,255,255,0.5);
 }
 
@@ -7138,7 +7027,7 @@ body.light .recurring-suggestion-text strong { color: #111; }
     font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
 .recurring-yes {
@@ -7179,7 +7068,7 @@ body.light .recurring-dismiss {
     background: rgba(255,255,255,0.03);
     text-align: center;
     cursor: pointer;
-    transition: all 0.25s;
+    transition: background-color 0.25s, border-color 0.25s, color 0.25s, opacity 0.25s, box-shadow 0.25s, transform 0.25s;
 }
 
 .template-card:hover {
@@ -7235,7 +7124,7 @@ body.light .template-card-desc { color: rgba(0,0,0,0.6); }
 
 .family-overview-title {
     font-size: 0.85rem;
-    font-weight: 700;
+    font-weight: 600;
     margin-bottom: 14px;
 }
 
@@ -7254,7 +7143,7 @@ body.light .template-card-desc { color: rgba(0,0,0,0.6); }
     align-items: center;
     justify-content: center;
     font-size: 0.7rem;
-    font-weight: 700;
+    font-weight: 600;
     color: #fff;
     flex-shrink: 0;
 }
@@ -7287,7 +7176,7 @@ body.light .family-bar-track { background: rgba(0,0,0,0.06); }
 
 .family-bar-amount {
     font-size: 0.78rem;
-    font-weight: 700;
+    font-weight: 600;
     min-width: 60px;
     text-align: right;
 }
@@ -7405,7 +7294,7 @@ body.light .wish-progress-mini { background: rgba(0,0,0,0.06); }
     font-weight: 600;
     font-family: 'Inter', sans-serif;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
 .btn-wish-save {
@@ -7445,7 +7334,7 @@ body.light .leaderboard-row { background: rgba(0,0,0,0.02); }
 
 .leaderboard-rank {
     font-size: 1.1rem;
-    font-weight: 800;
+    font-weight: 600;
     min-width: 26px;
 }
 
@@ -7461,7 +7350,7 @@ body.light .leaderboard-row { background: rgba(0,0,0,0.02); }
     align-items: center;
     justify-content: center;
     font-size: 0.7rem;
-    font-weight: 700;
+    font-weight: 600;
     color: #fff;
     flex-shrink: 0;
 }
@@ -7474,7 +7363,7 @@ body.light .leaderboard-row { background: rgba(0,0,0,0.02); }
 
 .leaderboard-amount {
     font-size: 0.85rem;
-    font-weight: 700;
+    font-weight: 600;
     color: #10b981;
 }
 
@@ -7508,7 +7397,7 @@ body.light .leaderboard-row { background: rgba(0,0,0,0.02); }
 
 .report-section h4 {
     font-size: 0.85rem;
-    font-weight: 700;
+    font-weight: 600;
     margin-bottom: 8px;
     color: var(--accent);
 }
@@ -7661,7 +7550,6 @@ body.light .expense-table tr:hover td {
     transition: transform 0.2s ease;
 }
 .category-badge:hover {
-    transform: scale(1.05);
 }
 
 /* Toast smoother entrance */
@@ -7771,7 +7659,7 @@ body.light #copyCodeBtn {
 }
 .stokvel-progress-bar {
     height: 100%;
-    background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent), #06b6d4 45%));
+    background: var(--accent);
     border-radius: 8px;
     transition: width 0.5s;
 }
@@ -8020,8 +7908,6 @@ body.light .stokvel-progress {
     align-items: center;
     gap: 5px;
     font-size: 0.65rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
     opacity: 0.5;
     flex-shrink: 0;
 }
@@ -8033,8 +7919,6 @@ body.light .stokvel-progress {
 }
 .sv-period {
     font-size: 0.65rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
     opacity: 0.45;
     white-space: nowrap;
     flex-shrink: 0;
@@ -8044,7 +7928,7 @@ body.light .stokvel-progress {
     line-height: 1.05;
     letter-spacing: -1.5px;
     font-size: 2.5rem;
-    font-weight: 700;
+    font-weight: 600;
 }
 /* The two branches that must not render a number at all: "paid up" and "we
    could not check". A big 2.5rem zero in either is the exact lie this card
@@ -8193,8 +8077,6 @@ body.light .stokvel-progress {
 }
 .sv-turn-label {
     font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
     opacity: 0.45;
 }
 .sv-turn-value {
@@ -8309,7 +8191,6 @@ body.light .stokvel-progress {
     justify-content: center;
     font-size: 0.75rem;
     font-weight: 600;
-    text-transform: uppercase;
     flex-shrink: 0;
 }
 .sv-member-name {
@@ -8383,8 +8264,6 @@ body.light .stokvel-progress {
 }
 .sv-mheading {
     font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
     opacity: 0.45;
     margin-bottom: 6px;
 }
@@ -8454,7 +8333,7 @@ body.light .stokvel-progress {
 .sv-note-amber { color: var(--sv-amber); }
 .sv-code {
     font-size: 1.1rem;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 2px;
     color: var(--accent);
 }
@@ -8853,7 +8732,7 @@ body.light .sms-coming-soon p {
     display: flex; align-items: center; justify-content: space-between;
     margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;
 }
-.admin-page .header h1 { font-size: 1.5rem; font-weight: 700; color: #fff; margin: 0; }
+.admin-page .header h1 { font-size: 1.5rem; font-weight: 600; color: #fff; margin: 0; }
 .admin-page .header h1 span { color: var(--accent, #10b981); }
 
 .admin-page .back-link { font-size: 0.875rem; color: rgba(255,255,255,0.55); }
@@ -8878,7 +8757,7 @@ body.light .sms-coming-soon p {
     border-radius: 12px; padding: 1.25rem;
     display: block;
 }
-.admin-page .stat-card .value { font-size: 2rem; font-weight: 700; color: #fff; }
+.admin-page .stat-card .value { font-size: 2rem; font-weight: 600; color: #fff; }
 .admin-page .stat-card .label {
     font-size: 0.8rem; color: rgba(255,255,255,0.55);
     margin-top: 0.25rem;
@@ -8894,7 +8773,7 @@ body.light .sms-coming-soon p {
     background: none; border: none;
     color: rgba(255,255,255,0.55); font-size: 0.875rem; font-family: inherit;
     padding: 0.5rem 1rem; cursor: pointer; border-radius: 6px;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 .admin-page .tab-btn:hover {
     color: #fff; background: rgba(255,255,255,0.04);
@@ -8935,7 +8814,7 @@ body.light .sms-coming-soon p {
     border: 1px solid rgba(var(--accent-rgb),0.2);
     color: var(--accent, #10b981);
     padding: 0.4rem 1rem; border-radius: 8px; font-size: 0.8rem;
-    cursor: pointer; font-family: inherit; transition: all 0.2s;
+    cursor: pointer; font-family: inherit; transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 .admin-page .refresh-btn:hover {
     background: rgba(var(--accent-rgb),0.2);
@@ -9083,7 +8962,7 @@ body.light .admin-page .badge-gray { background: rgba(100,116,139,0.1); color: #
     padding: 0.5rem 1rem;
     cursor: pointer;
     border-radius: 6px;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 .expense-subtabs .tab-btn:hover {
     color: #fff;
@@ -9106,7 +8985,7 @@ body.light .admin-page .badge-gray { background: rgba(100,116,139,0.1); color: #
 .trips-panel-header h3 {
     margin: 0;
     font-size: 1.1rem;
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .trip-back-btn {
@@ -9143,7 +9022,7 @@ body.light .admin-page .badge-gray { background: rgba(100,116,139,0.1); color: #
     border-radius: 14px;
     padding: 16px 18px;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 .trip-card:hover {
     background: rgba(255,255,255,0.06);
@@ -9198,13 +9077,11 @@ body.light .admin-page .badge-gray { background: rgba(100,116,139,0.1); color: #
 }
 .trip-split-label {
     font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     color: rgba(255,255,255,0.5);
 }
 .trip-split-value {
     font-size: 1.15rem;
-    font-weight: 700;
+    font-weight: 600;
 }
 .trip-split-value-warn {
     color: #f59e0b;
@@ -9229,7 +9106,7 @@ body.light .admin-page .badge-gray { background: rgba(100,116,139,0.1); color: #
     padding: 4px 10px;
     border-radius: 999px;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 .trip-review-btn:hover {
     background: rgba(var(--accent-rgb),0.2);
@@ -9243,7 +9120,7 @@ body.light .admin-page .badge-gray { background: rgba(100,116,139,0.1); color: #
     border-radius: 999px;
     cursor: pointer;
     border: 1px solid transparent;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 .trip-type-badge.is-business {
     background: rgba(59,130,246,0.12);
@@ -9383,7 +9260,7 @@ body.light .trip-review-prompt { color: #64748b; }
     padding: 6px 12px;
     border-radius: 999px;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 .csv-import-kind-toggle button.active {
     background: rgba(var(--accent-rgb),0.15);
@@ -9523,12 +9400,9 @@ body.light .bank-business-card-check { color: #334155; }
     justify-content: center;
     cursor: pointer;
     z-index: 1200;
-    box-shadow: 0 8px 24px rgba(var(--accent-rgb), 0.4);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 .bsmart-fab:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 30px rgba(var(--accent-rgb), 0.5);
 }
 .bsmart-fab:focus-visible {
     outline: 2px solid #fff;
@@ -9736,9 +9610,9 @@ body.light .bsmart-form input {
    ========================================================================== */
 .soon-tag {
     font-size: 8px;
-    font-weight: 800;
+    font-weight: 600;
     letter-spacing: 0.5px;
-    background: linear-gradient(135deg, #f59e0b, #d97706);
+    background: #f59e0b;
     color: #fff;
     padding: 1px 5px;
     border-radius: 3px;

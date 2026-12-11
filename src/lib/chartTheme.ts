@@ -8,11 +8,15 @@ export function isLight(): boolean {
 export function chartColors() {
   const light = isLight();
   return {
-    text: light ? 'rgba(0,0,0,0.55)' : 'rgba(255,255,255,0.4)',
-    textStrong: light ? 'rgba(0,0,0,0.7)' : 'rgba(255,255,255,0.5)',
-    grid: light ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.04)',
-    legendText: light ? 'rgba(0,0,0,0.55)' : 'rgba(255,255,255,0.5)',
-    tick: light ? 'rgba(0,0,0,0.4)' : 'rgba(255,255,255,0.3)',
+    text: light ? '#737373' : '#85858b',
+    textStrong: light ? '#525252' : '#a1a1a6',
+    grid: light ? 'rgba(23,23,23,0.06)' : 'rgba(237,237,237,0.05)',
+    legendText: light ? '#525252' : '#a1a1a6',
+    tick: light ? '#737373' : '#85858b',
+    accent: light ? '#0f7a52' : '#3ccf91',
+    neutral: light ? '#d4d4d8' : '#3a3a3d',
+    neutralStrong: light ? '#a1a1aa' : '#5c5c61',
+    negative: light ? '#dc2626' : '#e5484d',
   };
 }
 
@@ -20,14 +24,14 @@ export function chartColors() {
 export function chartTooltip() {
   const light = isLight();
   return {
-    backgroundColor: light ? 'rgba(26,26,46,0.9)' : 'rgba(0,0,0,0.8)',
-    titleColor: '#fff',
-    bodyColor: 'rgba(255,255,255,0.8)',
-    borderColor: light ? 'rgba(16,185,129,0.3)' : 'rgba(255,255,255,0.1)',
+    backgroundColor: light ? '#171717' : '#232325',
+    titleColor: '#ededed',
+    bodyColor: '#a1a1a6',
+    borderColor: light ? 'rgba(23,23,23,0.2)' : 'rgba(237,237,237,0.1)',
     borderWidth: 1,
-    padding: 12,
-    cornerRadius: 10,
-    titleFont: { family: 'Inter', weight: 600 as const },
-    bodyFont: { family: 'Inter' },
+    padding: 10,
+    cornerRadius: 8,
+    titleFont: { family: 'Instrument Sans', weight: 500 as const },
+    bodyFont: { family: 'IBM Plex Mono' },
   };
 }

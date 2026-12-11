@@ -9,6 +9,7 @@ import App from './App';
 import './styles-auth.css';
 import './styles-dashboard.css';
 import '@/styles-junior.css';
+import '@/styles-foundation.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

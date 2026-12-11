@@ -51,20 +51,20 @@ export function SpendingPieChart({ categoryTotals, onCategoryClick }: PieProps) 
             ),
             borderWidth: light ? 2 : 0,
             borderColor: light ? '#fff' : 'transparent',
-            hoverOffset: 8,
+            hoverOffset: 4,
           },
         ],
       }}
       options={{
         responsive: true,
         maintainAspectRatio: false,
-        cutout: '65%',
+        cutout: '70%',
         plugins: {
           legend: {
             position: 'right',
             labels: {
               color: cc.legendText,
-              font: { size: 11, family: 'Inter', weight: light ? 500 : 400 },
+              font: { size: 11, family: 'Instrument Sans', weight: light ? 500 : 400 },
               padding: 14,
               usePointStyle: true,
             },
@@ -95,7 +95,6 @@ export function IncomeVsExpensesChart({ income, totalSpent, savingsGoal, saved }
   useTheme();
   const { mode } = useMode();
   const cc = chartColors();
-  const light = isLight();
 
   const labels =
     mode === 'business'
@@ -109,12 +108,11 @@ export function IncomeVsExpensesChart({ income, totalSpent, savingsGoal, saved }
         datasets: [
           {
             data: [income, totalSpent, savingsGoal, saved],
-            backgroundColor: light
-              ? ['rgba(16,185,129,0.8)', 'rgba(239,68,68,0.8)', 'rgba(139,92,246,0.8)', 'rgba(6,182,212,0.8)']
-              : ['#10b981', '#ef4444', '#8b5cf6', '#06b6d4'],
+            // One accent: what was actually saved. The rest sit in neutral steps.
+            backgroundColor: [cc.neutralStrong, cc.neutralStrong, cc.neutral, cc.accent],
             borderWidth: 0,
-            borderRadius: 8,
-            barThickness: 40,
+            borderRadius: 6,
+            barThickness: 32,
           },
         ],
       }}
@@ -126,10 +124,15 @@ export function IncomeVsExpensesChart({ income, totalSpent, savingsGoal, saved }
           tooltip: chartTooltip(),
         },
         scales: {
-          y: { grid: { color: cc.grid }, ticks: { color: cc.tick } },
+          y: {
+            border: { display: false },
+            grid: { color: cc.grid },
+            ticks: { color: cc.tick, font: { family: 'IBM Plex Mono', size: 11 } },
+          },
           x: {
+            border: { display: false },
             grid: { display: false },
-            ticks: { color: cc.text, font: { size: 11, weight: light ? 500 : 400 } },
+            ticks: { color: cc.text, font: { family: 'Instrument Sans', size: 12 } },
           },
         },
       }}
@@ -143,8 +146,8 @@ interface TrendProps {
 }
 
 /**
- * 6-month spending trend — three lines: Spent (red), Saved (green),
- * Income (dashed indigo). Matches vanilla js/app.js:3651-3679.
+ * 6-month spending trend. Spent carries the accent, Saved is a quiet
+ * neutral line and Income is a dashed reference line.
  */
 export function SpendingTrendChart({ trend, income }: TrendProps) {
   useTheme();
@@ -159,38 +162,33 @@ export function SpendingTrendChart({ trend, income }: TrendProps) {
           {
             label: 'Spent',
             data: trend.map((t) => t.total),
-            borderColor: '#ef4444',
-            backgroundColor: 'rgba(239,68,68,0.12)',
+            borderColor: cc.accent,
+            backgroundColor: light ? 'rgba(15,122,82,0.06)' : 'rgba(60,207,145,0.06)',
             fill: true,
-            tension: 0.4,
-            pointBackgroundColor: '#ef4444',
-            pointBorderColor: light ? '#fff' : '#ef4444',
-            pointBorderWidth: light ? 2 : 0,
-            pointRadius: 5,
-            pointHoverRadius: 7,
-            borderWidth: 2.5,
+            tension: 0.35,
+            pointRadius: 0,
+            pointHoverRadius: 4,
+            pointHoverBackgroundColor: cc.accent,
+            borderWidth: 2,
           },
           {
             label: 'Saved',
             data: trend.map((t) => t.saved),
-            borderColor: '#10b981',
-            backgroundColor: 'rgba(16,185,129,0.12)',
-            fill: true,
-            tension: 0.4,
-            pointBackgroundColor: '#10b981',
-            pointBorderColor: light ? '#fff' : '#10b981',
-            pointBorderWidth: light ? 2 : 0,
-            pointRadius: 5,
-            pointHoverRadius: 7,
-            borderWidth: 2.5,
+            borderColor: cc.neutralStrong,
+            fill: false,
+            tension: 0.35,
+            pointRadius: 0,
+            pointHoverRadius: 4,
+            pointHoverBackgroundColor: cc.neutralStrong,
+            borderWidth: 1.5,
           },
           {
             label: 'Income',
             data: Array(trend.length).fill(income),
-            borderColor: 'rgba(99,102,241,0.6)',
-            borderDash: [6, 4],
+            borderColor: cc.neutral,
+            borderDash: [4, 4],
             pointRadius: 0,
-            borderWidth: 2,
+            borderWidth: 1.5,
             fill: false,
           },
         ],
@@ -203,16 +201,26 @@ export function SpendingTrendChart({ trend, income }: TrendProps) {
             display: true,
             labels: {
               color: cc.legendText,
-              font: { family: 'Inter', weight: light ? 500 : 400 },
+              font: { family: 'Instrument Sans', weight: light ? 500 : 400 },
               usePointStyle: true,
+              pointStyle: 'line',
               padding: 16,
             },
           },
           tooltip: chartTooltip(),
         },
+        interaction: { mode: 'index', intersect: false },
         scales: {
-          y: { grid: { color: cc.grid }, ticks: { color: cc.tick } },
-          x: { grid: { display: false }, ticks: { color: cc.text } },
+          y: {
+            border: { display: false },
+            grid: { color: cc.grid },
+            ticks: { color: cc.tick, font: { family: 'IBM Plex Mono', size: 11 } },
+          },
+          x: {
+            border: { display: false },
+            grid: { display: false },
+            ticks: { color: cc.text, font: { family: 'Instrument Sans', size: 12 } },
+          },
         },
       }}
     />
