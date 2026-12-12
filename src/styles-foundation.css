@@ -633,3 +633,58 @@ body.light .menu-toggle { color: var(--bw-text); }
 @media (max-width: 768px) {
     body.light .bottom-nav { background: rgba(250, 250, 250, 0.96); }
 }
+
+/* ── Banners and the first-run tour ──────────────────────────────
+   These carried the old indigo and blue. In Night they sit on the
+   same raised surface as everything else, with the one accent for
+   the action. */
+.permission-banner,
+body.light .permission-banner {
+    background: var(--bw-card);
+    border: 1px solid var(--bw-line);
+    color: var(--bw-text-2);
+}
+.permission-banner-allow,
+body.light .permission-banner-allow {
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 500;
+    min-height: 36px;
+}
+.permission-banner-dismiss,
+body.light .permission-banner-dismiss {
+    background: transparent;
+    color: var(--bw-text-2);
+    border: 1px solid var(--bw-line-strong);
+    min-height: 36px;
+}
+
+.tour-spotlight {
+    box-shadow:
+        0 0 0 2px var(--accent),
+        0 0 0 9999px rgba(0, 0, 0, 0.72);
+}
+body.light .tour-spotlight {
+    box-shadow:
+        0 0 0 2px var(--accent),
+        0 0 0 9999px rgba(15, 23, 42, 0.5);
+}
+.tour-tooltip {
+    background: var(--bw-raised);
+    border: 1px solid var(--bw-line-strong);
+    border-radius: 14px;
+}
+body.light .tour-tooltip { background: #fff; border-color: var(--bw-line-strong); }
+.tour-tooltip h3 { color: var(--bw-text); font-weight: 500; letter-spacing: -0.01em; }
+.tour-tooltip p,
+body.light .tour-tooltip p { color: var(--bw-text-2); }
+.tour-next {
+    color: var(--accent-ink);
+    font-family: inherit;
+    font-weight: 500;
+    border-radius: 10px;
+    min-height: 36px;
+}
+.tour-skip,
+body.light .tour-skip { color: var(--bw-text-3); font-family: inherit; min-height: 36px; }
+.tour-dot { background: var(--bw-line-strong); }
