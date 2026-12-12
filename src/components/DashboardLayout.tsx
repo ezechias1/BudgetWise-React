@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
+import { BottomNav } from './BottomNav';
 import { AccountPickerModal } from './AccountPickerModal';
 import { useUserSettings } from '@/hooks/useUserSettings';
 import { isProUser } from '@/lib/access';
@@ -365,6 +366,11 @@ export function DashboardLayout() {
           <Outlet />
         )}
       </main>
+
+      {/* Phone-only bottom bar. Kids are routed to their own /junior UI. */}
+      {!(user && !kidLoading && isChild) && (
+        <BottomNav moreOpen={mobileOpen} onMore={() => setMobileOpen((o) => !o)} />
+      )}
 
       {/* Kids have their own simplified UI at /junior and shouldn't be handed
           a free-text assistant; hold it back until we know which this is,

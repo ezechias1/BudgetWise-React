@@ -64,7 +64,7 @@ export function SpendingPieChart({ categoryTotals, onCategoryClick }: PieProps) 
             position: 'right',
             labels: {
               color: cc.legendText,
-              font: { size: 11, family: 'Instrument Sans', weight: light ? 500 : 400 },
+              font: { size: 11, family: 'Geist', weight: light ? 500 : 400 },
               padding: 14,
               usePointStyle: true,
             },
@@ -127,12 +127,12 @@ export function IncomeVsExpensesChart({ income, totalSpent, savingsGoal, saved }
           y: {
             border: { display: false },
             grid: { color: cc.grid },
-            ticks: { color: cc.tick, font: { family: 'IBM Plex Mono', size: 11 } },
+            ticks: { color: cc.tick, font: { family: 'Geist Mono', size: 11 } },
           },
           x: {
             border: { display: false },
             grid: { display: false },
-            ticks: { color: cc.text, font: { family: 'Instrument Sans', size: 12 } },
+            ticks: { color: cc.text, font: { family: 'Geist', size: 12 } },
           },
         },
       }}
@@ -163,7 +163,7 @@ export function SpendingTrendChart({ trend, income }: TrendProps) {
             label: 'Spent',
             data: trend.map((t) => t.total),
             borderColor: cc.accent,
-            backgroundColor: light ? 'rgba(15,122,82,0.06)' : 'rgba(60,207,145,0.06)',
+            backgroundColor: light ? 'rgba(15,122,82,0.06)' : 'rgba(79,227,163,0.07)',
             fill: true,
             tension: 0.35,
             pointRadius: 0,
@@ -201,7 +201,7 @@ export function SpendingTrendChart({ trend, income }: TrendProps) {
             display: true,
             labels: {
               color: cc.legendText,
-              font: { family: 'Instrument Sans', weight: light ? 500 : 400 },
+              font: { family: 'Geist', weight: light ? 500 : 400 },
               usePointStyle: true,
               pointStyle: 'line',
               padding: 16,
@@ -214,12 +214,12 @@ export function SpendingTrendChart({ trend, income }: TrendProps) {
           y: {
             border: { display: false },
             grid: { color: cc.grid },
-            ticks: { color: cc.tick, font: { family: 'IBM Plex Mono', size: 11 } },
+            ticks: { color: cc.tick, font: { family: 'Geist Mono', size: 11 } },
           },
           x: {
             border: { display: false },
             grid: { display: false },
-            ticks: { color: cc.text, font: { family: 'Instrument Sans', size: 12 } },
+            ticks: { color: cc.text, font: { family: 'Geist', size: 12 } },
           },
         },
       }}

@@ -10,7 +10,7 @@ import { FamilyKidsDropdown } from './FamilyKidsDropdown';
 import { InstallAppCard } from './InstallAppCard';
 import type { Mode } from '@/types';
 
-interface NavEntry {
+export interface NavEntry {
   to: string;
   label: Partial<Record<Mode, string>>;
   fallback: string;
@@ -25,7 +25,7 @@ interface NavEntry {
 
 // Port of the `.sidebar-nav` `<li class="nav-item">` entries from dashboard.html (lines 82-174).
 // Order and visibility rules must match the vanilla site exactly.
-const NAV: NavEntry[] = [
+export const NAV: NavEntry[] = [
   {
     to: '/dashboard',
     fallback: 'Overview',
@@ -298,7 +298,7 @@ const NAV: NavEntry[] = [
 ];
 
 /** Visibility check — matches vanilla `nav-no-*` / `nav-*-only` classes. */
-function isVisible(entry: NavEntry, mode: Mode): boolean {
+export function isVisible(entry: NavEntry, mode: Mode): boolean {
   if (entry.onlyIn && !entry.onlyIn.includes(mode)) return false;
   if (entry.hideIn?.includes(mode)) return false;
   return true;

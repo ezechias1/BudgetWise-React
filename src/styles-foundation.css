@@ -1,44 +1,45 @@
 /* ──────────────────────────────────────────────────────────────
    Foundation layer
    Loaded after every other stylesheet. Sets one graphite ramp,
-   one green accent for every mode, Instrument Sans with IBM Plex
-   Mono for figures, and quiets the shared chrome (sidebar, page
-   header, buttons, stat and chart cards).
+   one green accent for every mode, Geist with Geist Mono for
+   figures (the Night look, matching the website), and quiets the
+   shared chrome (sidebar, page header, buttons, stat and chart
+   cards). A phone layout with a bottom bar sits at the end.
    ────────────────────────────────────────────────────────────── */
 
 :root,
 body.business-mode,
 body.family-mode {
-    --accent: #3ccf91;
-    --accent-rgb: 60, 207, 145;
-    --accent-ink: #0c1f16;
+    --accent: #4fe3a3;
+    --accent-rgb: 79, 227, 163;
+    --accent-ink: #06140d;
 }
 
 :root {
-    --bw-deep: #0f0f10;
-    --bw-bg: #141415;
-    --bw-card: #19191b;
-    --bw-raised: #232325;
-    --bw-line: rgba(237, 237, 237, 0.08);
-    --bw-line-strong: rgba(237, 237, 237, 0.14);
-    --bw-text: #ededed;
-    --bw-text-2: #a1a1a6;
-    --bw-text-3: #85858b;
+    --bw-deep: #070808;
+    --bw-bg: #0a0b0b;
+    --bw-card: #111312;
+    --bw-raised: #181a19;
+    --bw-line: rgba(238, 241, 238, 0.07);
+    --bw-line-strong: rgba(238, 241, 238, 0.13);
+    --bw-text: #eef1ee;
+    --bw-text-2: #9aa39e;
+    --bw-text-3: #7d877f;
     --bw-pos: #4cc38a;
     --bw-neg: #e5484d;
     --bw-ease: cubic-bezier(0.22, 1, 0.36, 1);
-    --bw-font: 'Instrument Sans', system-ui, sans-serif;
-    --bw-mono: 'IBM Plex Mono', ui-monospace, monospace;
-    --bw-serif: 'Instrument Serif', Georgia, serif;
+    --bw-font: 'Geist', system-ui, sans-serif;
+    --bw-mono: 'Geist Mono', ui-monospace, monospace;
+    --bw-serif: 'Geist', system-ui, sans-serif;
     /* Deep green, the same in both themes. Used for the one key figure */
-    --bw-forest: #0c2219;
-    --bw-forest-2: #0a1c15;
-    --bw-forest-line: rgba(205, 240, 222, 0.10);
-    --bw-forest-text: #e8f2ec;
-    --bw-forest-text-2: #9fbcae;
+    --bw-forest: #0b1410;
+    --bw-forest-2: #080e0b;
+    --bw-forest-line: rgba(79, 227, 163, 0.14);
+    --bw-forest-text: #eef1ee;
+    --bw-forest-text-2: #9aa39e;
     --card-bg: var(--bw-card);
     /* Mode dot colours. Only the dot carries the mode, never the chrome */
-    --mode-personal: #3ccf91;
+    --mode-personal: #4fe3a3;
     --mode-business: #6b9cf2;
     --mode-family: #a78bfa;
 }
@@ -78,16 +79,16 @@ body::after { display: none; }
 
 button, input, select, textarea { font-family: inherit; }
 
-/* Figures: tabular so columns line up. The big ones are set in the serif */
+/* Figures: tabular so columns line up. The big ones are set in Geist Mono */
 .fig {
     font-variant-numeric: tabular-nums;
 }
 .stat-value,
 .balance-amount {
-    font-family: var(--bw-serif);
+    font-family: var(--bw-mono);
     font-variant-numeric: tabular-nums;
-    font-weight: 400;
-    letter-spacing: -0.01em;
+    font-weight: 500;
+    letter-spacing: -0.03em;
 }
 
 /* Focus ring for keyboard users */
@@ -241,8 +242,8 @@ body.light .page-header h1 {
     font-family: var(--bw-serif);
     font-size: 2.5rem;
     line-height: 1.05;
-    font-weight: 400;
-    letter-spacing: -0.01em;
+    font-weight: 500;
+    letter-spacing: -0.035em;
     color: var(--bw-text);
     background: none;
     -webkit-text-fill-color: currentColor;
@@ -317,6 +318,9 @@ body.light .stat-card.is-key {
 body.light .stat-card.is-key .stat-label { color: var(--bw-forest-text-2); }
 .stat-card.is-key .stat-value,
 body.light .stat-card.is-key .stat-value { color: var(--bw-forest-text); }
+/* Night: the one figure that matters carries the accent, with a faint light of its own */
+.stat-card.is-key .stat-value { color: var(--accent); text-shadow: 0 0 24px rgba(var(--accent-rgb), 0.28); }
+body.light .stat-card.is-key .stat-value { text-shadow: none; }
 .stat-card.is-key:hover,
 body.light .stat-card.is-key:hover { border-color: var(--bw-forest-line); }
 
@@ -418,9 +422,9 @@ body.light .auth-left .brand-icon {
 body.light .auth-left h2 {
     font-family: var(--bw-serif);
     font-size: clamp(2.75rem, 4.5vw, 4.25rem);
-    font-weight: 400;
+    font-weight: 500;
     line-height: 0.98;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.04em;
     color: var(--bw-forest-text);
     max-width: 10ch;
     margin-bottom: 20px;
@@ -435,7 +439,7 @@ body.light .auth-left .feature-dot {
     width: 12px;
     height: 1.5px;
     border-radius: 1px;
-    background: #3ccf91;
+    background: var(--accent);
     box-shadow: none;
 }
 
@@ -533,3 +537,99 @@ body.light .btn-kid-signin {
 body.light .btn-kid-signin:hover { background: var(--bw-raised); border-color: var(--bw-line-strong); transform: none; box-shadow: none; }
 .btn-kid-signin-sub,
 body.light .btn-kid-signin-sub { color: var(--bw-text-3); font-weight: 400; }
+
+
+/* ── Phone layout ────────────────────────────────────────────────
+   Under 768px the sidebar is a drawer. The four places people go most
+   sit in a bottom bar instead, within thumb reach, with "More" opening
+   the drawer for the rest. Tap targets are 44px or more, form fields
+   are 16px so iOS doesn't zoom in on focus, and the assistant button
+   sits above the bar. */
+.bottom-nav { display: none; }
+
+@media (max-width: 768px) {
+    .mobile-header {
+        background: rgba(10, 11, 11, 0.92);
+        border-bottom: 1px solid var(--bw-line);
+        -webkit-backdrop-filter: blur(12px);
+    }
+    .menu-toggle { color: var(--bw-text); min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+    .mobile-header .theme-toggle { min-width: 44px; min-height: 44px; }
+    .mobile-brand { color: var(--bw-text); font-weight: 500; letter-spacing: -0.02em; }
+
+    .bottom-nav {
+        display: grid;
+        grid-template-columns: repeat(var(--bn-count, 5), 1fr);
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 40;
+        padding: 4px 4px env(safe-area-inset-bottom, 0px);
+        background: rgba(10, 11, 11, 0.94);
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid var(--bw-line);
+    }
+    .bottom-nav a,
+    .bottom-nav button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        min-height: 56px;
+        padding: 6px 2px;
+        background: none;
+        border: 0;
+        border-radius: 10px;
+        color: var(--bw-text-3);
+        font: inherit;
+        font-size: 0.6875rem;
+        line-height: 1.1;
+        text-decoration: none;
+        cursor: pointer;
+        transition: color 0.15s ease;
+    }
+    .bottom-nav svg { width: 20px; height: 20px; }
+    .bottom-nav .bn-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bottom-nav a.active { color: var(--accent); }
+    .bottom-nav a:active,
+    .bottom-nav button:active { background: var(--bw-raised); }
+
+    .main-content {
+        padding: calc(68px + env(safe-area-inset-top, 0px)) 16px calc(156px + env(safe-area-inset-bottom, 0px));
+    }
+    .bsmart-fab {
+        bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .page-header h1,
+    body.light .page-header h1 { font-size: 1.75rem; }
+    .stat-value,
+    body.light .stat-value { font-size: 1.625rem; }
+
+    /* 16px fields: smaller text makes iOS Safari zoom the page on focus */
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea { font-size: 16px; }
+
+    /* Comfortable tap targets for the common controls */
+    .btn-primary,
+    .btn-secondary,
+    .sidebar .nav-item { min-height: 44px; }
+
+    /* Wide tables and charts scroll inside their card, never the page */
+    .table-container,
+    .chart-card { max-width: 100%; overflow-x: auto; }
+}
+
+@media (max-width: 480px) {
+    .bsmart-fab { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+}
+
+body.light .mobile-header { background: rgba(250, 250, 250, 0.94); }
+body.light .menu-toggle { color: var(--bw-text); }
+@media (max-width: 768px) {
+    body.light .bottom-nav { background: rgba(250, 250, 250, 0.96); }
+}
