@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { signInAsKid } from '@/lib/junior-auth';
+import { signInAsKid, formatUnlockTime } from '@/lib/junior-auth';
 import { supabase } from '@/lib/supabase';
 import { rememberDeviceKid } from '@/lib/junior-device-kids';
 import { useDialogA11y } from '@/hooks/useDialogA11y';
@@ -36,9 +36,17 @@ export function SignInAsKidModal({ memberId, name, color, onClose }: Props) {
     } catch {
       // Best effort — don't block kid sign-in on this.
     }
-    const { status } = await signInAsKid(memberId, pin);
+    const { status, lockedUntil } = await signInAsKid(memberId, pin);
     if (status !== 'ok') {
-      setError(status === 'rate_limited' ? 'Too many tries — wait a minute.' : 'Wrong PIN.');
+      setError(
+        status === 'locked'
+          ? `Too many wrong PINs. Try again after ${formatUnlockTime(lockedUntil)}, or reset the PIN from Members.`
+          : status === 'rate_limited'
+            ? 'Too many tries — wait a minute.'
+            : status === 'error'
+              ? 'Something went wrong. Try again.'
+              : 'Wrong PIN.',
+      );
       setPin('');
       setSubmitting(false);
       return;
