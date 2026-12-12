@@ -688,3 +688,10 @@ body.light .tour-tooltip p { color: var(--bw-text-2); }
 .tour-skip,
 body.light .tour-skip { color: var(--bw-text-3); font-family: inherit; min-height: 36px; }
 .tour-dot { background: var(--bw-line-strong); }
+
+/* Budget ring: spent in the accent on a quiet track */
+.budget-ring-fill { stroke: var(--accent); }
+.budget-ring-bg,
+body.light .budget-ring-bg { stroke: var(--bw-raised); }
+.budget-ring-pct { font-family: var(--bw-mono); font-weight: 500; letter-spacing: -0.03em; color: var(--bw-text); }
+.ring-detail-value { font-family: var(--bw-mono); font-variant-numeric: tabular-nums; }

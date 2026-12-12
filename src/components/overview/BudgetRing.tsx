@@ -39,17 +39,17 @@ export function BudgetRing({ income, totalSpent, balance, currency }: Props) {
         </div>
         <div className="budget-ring-details">
           <div className="ring-detail">
-            <span className="ring-dot" style={{ background: '#10b981' }} />
+            <span className="ring-dot" style={{ background: 'var(--bw-text-3)' }} />
             <span className="ring-detail-label">Income</span>
             <span className="ring-detail-value">{formatCurrency(income, currency)}</span>
           </div>
           <div className="ring-detail">
-            <span className="ring-dot" style={{ background: '#ef4444' }} />
+            <span className="ring-dot" style={{ background: 'var(--accent)' }} />
             <span className="ring-detail-label">Spent</span>
             <span className="ring-detail-value">{formatCurrency(totalSpent, currency)}</span>
           </div>
           <div className="ring-detail">
-            <span className="ring-dot" style={{ background: '#3b82f6' }} />
+            <span className="ring-dot" style={{ background: 'var(--bw-text)' }} />
             <span className="ring-detail-label">Balance</span>
             <span className="ring-detail-value">{formatCurrency(balance, currency)}</span>
           </div>
