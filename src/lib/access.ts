@@ -5,22 +5,19 @@
  * the whole app, so every user is effectively Pro. This matches the current
  * state of the live vanilla site.
  *
- * ADMIN_EMAILS: exact match list. Any user outside this list must not see
- * the Admin nav item or any admin-only surface.
+ * isAdmin: reads the `budgetwise_admin` flag from the user's app_metadata.
+ * Only the server (service role / SQL) can set app_metadata, so users can't
+ * give it to themselves, and no admin email list ships in the app bundle.
+ * This check only hides admin screens; the database and edge functions
+ * do their own admin check before returning any admin data.
  */
 
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 
 export const ENABLE_PRO_SYSTEM = false;
 
-export const ADMIN_EMAILS = (import.meta.env.VITE_ADMIN_EMAILS || '')
-  .split(',')
-  .map((e: string) => e.trim().toLowerCase())
-  .filter(Boolean);
-
 export function isAdmin(user: User | null | undefined): boolean {
-  if (!user?.email) return false;
-  return ADMIN_EMAILS.includes(user.email.toLowerCase());
+  return user?.app_metadata?.budgetwise_admin === true;
 }
 
 /**
