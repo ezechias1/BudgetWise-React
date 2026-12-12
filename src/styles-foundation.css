@@ -811,7 +811,8 @@ body.light .auth-left h2 {
     }
     .auth-left h2,
     body.light .auth-left h2 { font-size: 2.5rem; line-height: 1; margin-bottom: 12px; margin-inline: auto; }
-    .auth-moment { margin: 24px auto 0; padding: 16px; }
+    .auth-moment { margin: 24px auto 0; padding: 16px; max-width: 480px; }
+    .auth-left .hero-sub { margin-bottom: 0; }
     .am-figure { font-size: 2.75rem; }
     .am-bar { margin-top: 14px; }
     .am-entry { margin-top: 12px; }
