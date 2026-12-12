@@ -695,3 +695,132 @@ body.light .tour-skip { color: var(--bw-text-3); font-family: inherit; min-heigh
 body.light .budget-ring-bg { stroke: var(--bw-raised); }
 .budget-ring-pct { font-family: var(--bw-mono); font-weight: 500; letter-spacing: -0.03em; color: var(--bw-text); }
 .ring-detail-value { font-family: var(--bw-mono); font-variant-numeric: tabular-nums; }
+
+/* ── Sign-in, Night: one striking first screen ──────────────────
+   Near-black with a single mint light rising behind the headline, a
+   faint instrument grid that fades out, the brand tile in the accent,
+   and the product's own moment: the "left this month" figure counting
+   up while an expense lands. Everything else stays quiet. */
+.auth-container { position: relative; isolation: isolate; }
+.auth-left,
+body.light .auth-left {
+    position: relative;
+    background:
+        radial-gradient(120% 70% at 30% 0%, rgba(var(--accent-rgb), 0.16), transparent 60%),
+        linear-gradient(180deg, #0b100d, var(--bw-bg));
+    border-right: 1px solid var(--bw-line);
+    overflow: hidden;
+}
+.auth-left::before {
+    display: block;
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-image:
+        linear-gradient(rgba(238, 241, 238, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(238, 241, 238, 0.045) 1px, transparent 1px);
+    background-size: 32px 32px;
+    -webkit-mask-image: radial-gradient(90% 60% at 30% 10%, #000, transparent 75%);
+    mask-image: radial-gradient(90% 60% at 30% 10%, #000, transparent 75%);
+    pointer-events: none;
+}
+.auth-left > * { position: relative; z-index: 1; }
+
+.auth-left .brand-icon,
+body.light .auth-left .brand-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    border: 0;
+    box-shadow: 0 8px 24px rgba(var(--accent-rgb), 0.25);
+}
+.auth-left .brand-icon svg { width: 22px; height: 22px; }
+
+.auth-left h2,
+body.light .auth-left h2 {
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    max-width: 11ch;
+}
+.auth-accent { color: var(--accent); }
+
+.auth-moment {
+    margin-top: 36px;
+    width: 100%;
+    max-width: 360px;
+    padding: 20px;
+    border-radius: 16px;
+    background: rgba(17, 19, 18, 0.82);
+    border: 1px solid var(--bw-line-strong);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    text-align: left;
+}
+.am-top { display: flex; justify-content: space-between; align-items: center; }
+.am-label { color: var(--bw-text-2); font-size: 0.8125rem; }
+.am-live { display: inline-flex; align-items: center; gap: 6px; color: var(--bw-text-3); font-family: var(--bw-mono); font-size: 0.6875rem; }
+.am-live i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.8); }
+.am-figure {
+    margin-top: 8px;
+    font-family: var(--bw-mono);
+    font-weight: 500;
+    font-size: clamp(2.75rem, 5vw, 3.5rem);
+    line-height: 1;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+    text-shadow: 0 0 32px rgba(var(--accent-rgb), 0.35);
+}
+.am-bar { margin-top: 18px; height: 4px; border-radius: 2px; background: var(--bw-raised); overflow: hidden; }
+.am-bar span { display: block; height: 100%; background: var(--bw-text-2); border-radius: 2px; transition: width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.am-meta { margin-top: 8px; display: flex; justify-content: space-between; color: var(--bw-text-3); font-family: var(--bw-mono); font-size: 0.75rem; }
+.am-entry {
+    margin-top: 16px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--bw-raised);
+    border: 1px solid var(--bw-line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8125rem;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.am-entry.in { opacity: 1; transform: none; }
+.am-entry-name { color: var(--bw-text); }
+.am-entry-name em { font-style: normal; color: var(--bw-text-3); margin-left: 6px; }
+.am-entry-amt { font-family: var(--bw-mono); color: var(--bw-text); font-variant-numeric: tabular-nums; }
+
+.auth-card .btn-primary { box-shadow: 0 8px 24px rgba(var(--accent-rgb), 0.22); }
+
+@media (max-width: 900px) {
+    .auth-left,
+    body.light .auth-left {
+        border-right: 0;
+        background: radial-gradient(110% 55% at 50% 0%, rgba(var(--accent-rgb), 0.18), transparent 65%), var(--bw-bg);
+    }
+    .auth-left::before {
+        -webkit-mask-image: radial-gradient(80% 50% at 50% 0%, #000, transparent 80%);
+        mask-image: radial-gradient(80% 50% at 50% 0%, #000, transparent 80%);
+    }
+    .auth-left h2,
+    body.light .auth-left h2 { font-size: 2.5rem; line-height: 1; margin-bottom: 12px; margin-inline: auto; }
+    .auth-moment { margin: 24px auto 0; padding: 16px; }
+    .am-figure { font-size: 2.75rem; }
+    .am-bar { margin-top: 14px; }
+    .am-entry { margin-top: 12px; }
+}
+@media (max-width: 480px) {
+    .auth-left h2,
+    body.light .auth-left h2 { font-size: 2.25rem; }
+    .auth-left .hero-sub { font-size: 0.9375rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .am-entry, .am-bar span { transition: none; }
+}

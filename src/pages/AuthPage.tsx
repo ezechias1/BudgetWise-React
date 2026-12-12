@@ -6,6 +6,7 @@ import { PasswordInput } from '@/components/PasswordInput';
 import type { Mode } from '@/types';
 import { readInviteFromUrl, stashInvite } from '@/lib/family-invite';
 import { BUSINESS_SOON_NOTE, isModeAvailable } from '@/lib/features';
+import { AuthMoment } from '@/components/AuthMoment';
 
 type Tab = 'login' | 'signup' | 'forgot' | 'reset';
 
@@ -300,54 +301,25 @@ export default function AuthPage() {
                 width="32"
                 height="32"
                 fill="none"
-                stroke="white"
+                stroke="currentColor"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               >
-                <rect x="2" y="16" width="3" height="5" rx="0.5" fill="white" opacity="0.5" />
-                <rect x="7" y="12" width="3" height="9" rx="0.5" fill="white" opacity="0.65" />
-                <rect x="12" y="8" width="3" height="13" rx="0.5" fill="white" opacity="0.8" />
-                <rect x="17" y="4" width="3" height="17" rx="0.5" fill="white" opacity="0.95" />
-                <path d="M3 14L19 3" stroke="white" strokeWidth="1.8" />
-                <path d="M16 2.5L20 3L18.5 6.5" fill="white" stroke="none" />
+                <rect x="2" y="16" width="3" height="5" rx="0.5" fill="currentColor" opacity="0.5" />
+                <rect x="7" y="12" width="3" height="9" rx="0.5" fill="currentColor" opacity="0.65" />
+                <rect x="12" y="8" width="3" height="13" rx="0.5" fill="currentColor" opacity="0.8" />
+                <rect x="17" y="4" width="3" height="17" rx="0.5" fill="currentColor" opacity="0.95" />
+                <path d="M3 14L19 3" stroke="currentColor" strokeWidth="1.8" />
+                <path d="M16 2.5L20 3L18.5 6.5" fill="currentColor" stroke="none" />
               </svg>
             </div>
             <h1>BudgetWise</h1>
           </div>
-          <h2>Know where every rand goes</h2>
+          <h2>Know where every <span className="auth-accent">rand</span> goes</h2>
           <p className="hero-sub">
-            Log what you spend, set savings goals and scan receipts. Personal,
-            Business and Family budgets live side by side.
+            Log what you spend and see what&rsquo;s left, the moment it changes.
           </p>
-          <div className="features-list">
-            {[
-              'Spending broken down by category',
-              'Savings goals with progress',
-              'Receipt scanner',
-              'Multi-currency with live rates',
-            ].map((text) => (
-              <div className="feature-item" key={text}>
-                <div className="feature-dot" />
-                <span>{text}</span>
-              </div>
-            ))}
-          </div>
-          <div className="auth-receipt" aria-hidden="true">
-            <div className="auth-receipt-head">
-              <span>Corner Market</span>
-              <span className="fig">11 Dec 2026</span>
-            </div>
-            <ul>
-              <li><span>Brown bread</span><span className="fig">18.99</span></li>
-              <li><span>Milk 2L</span><span className="fig">32.99</span></li>
-              <li><span>Eggs x18</span><span className="fig">64.99</span></li>
-            </ul>
-            <div className="auth-receipt-total">
-              <span>Total</span>
-              <span className="fig">R116.97</span>
-            </div>
-            <div className="auth-receipt-note">Added to Groceries</div>
-          </div>
+          <AuthMoment />
         </div>
 
         <div className="auth-right">
