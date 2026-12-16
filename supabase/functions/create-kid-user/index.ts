@@ -13,7 +13,6 @@ const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") || "";
 // website the parent visits call this authenticated function via their JWT).
 const ALLOWED_ORIGINS = new Set([
   "https://budget-wise-react.vercel.app",
-  "https://budget-wise-ruby.vercel.app",
   "http://localhost:5173",
   "http://localhost:4173",
 ]);

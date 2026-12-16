@@ -26,7 +26,6 @@ const PEPPER = Deno.env.get("KID_PIN_PEPPER") || "";
 
 const ALLOWED_ORIGINS = new Set([
   "https://budget-wise-react.vercel.app",
-  "https://budget-wise-ruby.vercel.app",
   "http://localhost:5173",
   "http://localhost:4173",
   // Capacitor Android app
