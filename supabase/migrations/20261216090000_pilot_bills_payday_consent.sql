@@ -1,6 +1,7 @@
 -- Pilot features: payday, bills, setup and POPIA consent.
--- NOT applied yet. Additive only: three nullable columns on user_settings
--- and one new owner-only table. Safe to re-run.
+-- Applied to the live project on 16 Dec 2026 as "pilot_bills_payday_consent".
+-- Additive only: four nullable columns on user_settings and one new
+-- owner-only table. Safe to re-run.
 
 -- 1. user_settings: payday, consent record, setup finished.
 alter table public.user_settings
