@@ -16,18 +16,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 
     <!-- No-flash theme bootstrap: matches vanilla index.html behavior exactly -->
-    <script>
-      (function () {
-        try {
-          if (localStorage.getItem('bw-theme') === 'light') {
-            document.documentElement.classList.add('light-early');
-            document.addEventListener('DOMContentLoaded', function () {
-              document.body.classList.add('light');
-            });
-          }
-        } catch (_) {}
-      })();
-    </script>
+    <script src="/boot/theme.js"></script>
   </head>
   <body>
     <!--
@@ -40,37 +29,7 @@
       workers, clear ALL caches, then hard reload so the fresh React
       shell is fetched from the network.
     -->
-    <script>
-      (function () {
-        try {
-          if (localStorage.getItem('bw-react-sw-migrated') === '1') return;
-          if (!('serviceWorker' in navigator)) {
-            localStorage.setItem('bw-react-sw-migrated', '1');
-            return;
-          }
-          navigator.serviceWorker.getRegistrations().then(function (regs) {
-            var hadOld = regs.length > 0;
-            Promise.all(regs.map(function (r) { return r.unregister(); }))
-              .then(function () {
-                if ('caches' in window) {
-                  return caches.keys().then(function (keys) {
-                    return Promise.all(keys.map(function (k) { return caches.delete(k); }));
-                  });
-                }
-              })
-              .then(function () {
-                localStorage.setItem('bw-react-sw-migrated', '1');
-                if (hadOld) {
-                  // Hard reload bypassing the intercepted cache.
-                  location.reload();
-                }
-              });
-          });
-        } catch (_) {
-          try { localStorage.setItem('bw-react-sw-migrated', '1'); } catch (_) {}
-        }
-      })();
-    </script>
+    <script src="/boot/sw-migrate.js"></script>
 
     <div id="root">
       <!-- Inline loader: visible while the React bundle downloads / boots.
@@ -115,19 +74,6 @@
       </style>
     </div>
     <script type="module" src="/src/main.tsx"></script>
-    <script>
-      // Register the React service worker for PWA installability.
-      // Only in production — avoids stale-cache headaches during dev.
-      // Also waits for the migration flag so we don't race with the
-      // old-SW cleanup above.
-      if ('serviceWorker' in navigator && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
-        window.addEventListener('load', function () {
-          if (localStorage.getItem('bw-react-sw-migrated') !== '1') return;
-          navigator.serviceWorker.register('/sw.js').catch(function (err) {
-            console.warn('SW register failed:', err);
-          });
-        });
-      }
-    </script>
+    <script src="/boot/sw-register.js"></script>
   </body>
 </html>

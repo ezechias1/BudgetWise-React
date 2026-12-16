@@ -23,7 +23,6 @@ const DAILY_QUESTION_LIMIT = 50;
 
 const ALLOWED_ORIGINS = new Set([
   "https://budget-wise-react.vercel.app",
-  "https://budget-wise-ruby.vercel.app",
   "http://localhost:5173",
   "http://localhost:4173",
 ]);

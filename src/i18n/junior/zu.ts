@@ -16,6 +16,8 @@ export const zu: JuniorStrings = {
   login_pin_subtitle: 'Thayipha izinombolo ezingu-4 umzali wakho akunike zona.',
   login_pin_back: 'Akumina — khetha omunye umuntu',
   login_pin_rate_limited: 'Uzame kakhulu — linda umzuzu uphinde uzame futhi.',
+  login_pin_locked: 'Uzame ama-PIN amaningi angalungile. Zama futhi emva kuka-{time}, noma ucele umzali wakho ukuthi akushintshele i-PIN.',
+  login_pin_error: 'Kukhona okungahambanga kahle. Zama futhi.',
   login_pin_hint_stale: 'Isalokhu ingasebenzi? Cela umzali wakho ilinki entsha.',
   login_pin_wrong: 'I-PIN engalungile. Zama futhi.',
   login_pin_checking: 'Iyahlola…',
