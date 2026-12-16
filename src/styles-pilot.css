@@ -70,6 +70,42 @@
 .pilot-note { padding: 14px 18px; margin-bottom: 16px; }
 .bills-payday { display: grid; gap: 8px; padding: 16px 18px; margin-bottom: 16px; }
 .bills-payday select, .bill-form select { max-width: 320px; }
+
+/* Dropdowns in the pilot screens (payday, the day a bill goes off, category).
+   Styled like the app's other dropdowns so they read as something to tap. */
+select.pilot-select {
+    display: block;
+    width: 100%;
+    height: 44px;
+    padding: 0 36px 0 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background-color: rgba(255,255,255,0.05);
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27rgba(255,255,255,0.6)%27 stroke-width=%272%27><path d=%27M6 9l6 6 6-6%27/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+}
+select.pilot-select:hover { border-color: rgba(var(--accent-rgb),0.4); }
+select.pilot-select:focus {
+    border-color: rgba(var(--accent-rgb),0.6);
+    box-shadow: 0 0 0 4px rgba(var(--accent-rgb),0.1);
+}
+select.pilot-select option { background: #14141a; color: #fff; }
+body.light select.pilot-select {
+    background-color: rgba(0,0,0,0.03);
+    border-color: rgba(0,0,0,0.15);
+    color: #111;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27rgba(0,0,0,0.5)%27 stroke-width=%272%27><path d=%27M6 9l6 6 6-6%27/></svg>");
+}
+body.light select.pilot-select option { background: #fff; color: #111; }
+.bills-saved { font-size: 0.85rem; color: var(--accent); margin: 0; }
 .bills-hint { font-size: 0.85rem; opacity: 0.7; margin: 0; }
 .bills-subhead { font-size: 1rem; margin: 0 0 12px; }
 .bills-suggest ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }

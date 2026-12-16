@@ -1,3 +1,4 @@
+import { ordinal } from './BillForm';
 import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -114,9 +115,14 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
         </ul>
       )}
 
-      {!settings.paydayDay && (
+      {settings.paydayDay ? (
         <p className="sts-hint">
-          This uses the calendar month. <Link to="/dashboard/bills">Set your payday</Link> to
+          Payday is the {ordinal(settings.paydayDay)} of each month.{' '}
+          <Link to="/dashboard/bills#bills-payday">Change payday</Link>
+        </p>
+      ) : (
+        <p className="sts-hint">
+          This uses the calendar month. <Link to="/dashboard/bills#bills-payday">Set your payday</Link> to
           count to your real pay date.
         </p>
       )}

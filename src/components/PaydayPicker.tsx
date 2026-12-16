@@ -10,6 +10,7 @@ export function PaydayPicker({ value, onChange, id = 'payday-day' }: Props) {
   return (
     <select
       id={id}
+      className="pilot-select"
       value={value ?? ''}
       onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}
     >

@@ -69,7 +69,7 @@ export function BillForm({ initial, submitLabel, onSubmit, onCancel }: Props) {
       </div>
       <div className="field">
         <label htmlFor="bill-day">Goes off on</label>
-        <select id="bill-day" value={dueDay} onChange={(e) => setDueDay(e.target.value)}>
+        <select id="bill-day" className="pilot-select" value={dueDay} onChange={(e) => setDueDay(e.target.value)}>
           {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
             <option key={d} value={d}>
               {d === 31 ? 'Last day of the month' : `The ${ordinal(d)}`}
@@ -79,7 +79,7 @@ export function BillForm({ initial, submitLabel, onSubmit, onCancel }: Props) {
       </div>
       <div className="field">
         <label htmlFor="bill-category">Category</label>
-        <select id="bill-category" value={category} onChange={(e) => setCategory(e.target.value)}>
+        <select id="bill-category" className="pilot-select" value={category} onChange={(e) => setCategory(e.target.value)}>
           {categories.map((c) => (
             <option key={c.value} value={c.value}>
               {c.label}

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useBills } from '@/hooks/useBills';
 import { useExpenses } from '@/hooks/useExpenses';
 import { usePilotSettings } from '@/hooks/usePilotSettings';
@@ -24,6 +24,15 @@ export default function BillsPage() {
   const [adding, setAdding] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [message, setMessage] = useState('');
+  const [paydaySaved, setPaydaySaved] = useState('');
+
+  // "Change payday" on the home card links here with #bills-payday.
+  useEffect(() => {
+    if (window.location.hash !== '#bills-payday') return;
+    const el = document.getElementById('bills-payday');
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el?.focus();
+  }, []);
 
   const today = new Date();
   const thisMonth = monthOf(today);
@@ -120,9 +129,14 @@ export default function BillsPage() {
         <PaydayPicker
           id="bills-payday"
           value={pilot.settings.paydayDay}
-          onChange={(day) => void pilot.update({ paydayDay: day })}
+          onChange={async (day) => {
+            setPaydaySaved('');
+            const { error } = await pilot.update({ paydayDay: day });
+            setPaydaySaved(error ? `Saved on this device only: ${error}` : 'Payday saved.');
+          }}
         />
-        <p className="bills-hint">Safe to spend counts down to this day each month.</p>
+        <p className="bills-hint">Safe to spend counts down to this day each month. You can change it any time.</p>
+        {paydaySaved && <p className="bills-saved" role="status">{paydaySaved}</p>}
       </div>
 
       {message && <p className="auth-error" role="alert">{message}</p>}
