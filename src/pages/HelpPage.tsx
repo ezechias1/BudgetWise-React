@@ -1,6 +1,7 @@
 import { useMode } from '@/contexts/ModeContext';
 import { HelpIcon } from '@/components/HelpIcon';
 import { useNavigate } from 'react-router-dom';
+import { SHOW_FEATURE_TOUR } from '@/lib/features';
 
 /**
  * Ports #page-help from dashboard.html lines 2108-2273.
@@ -31,13 +32,15 @@ export default function HelpPage() {
           <h1>How to Use BudgetWise</h1>
           <p className="page-subtitle">Your guide to every feature</p>
         </div>
-        <button className="btn-primary" id="replayTourBtn" onClick={handleReplayTour}>
+{SHOW_FEATURE_TOUR && (
+                <button className="btn-primary" id="replayTourBtn" onClick={handleReplayTour}>
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M1 4v6h6" />
             <path d="M3.51 15a9 9 0 102.13-9.36L1 10" />
           </svg>
           Replay Tour
         </button>
+        )}
       </div>
 
       {/* Shared instructions (all modes) */}

@@ -1,0 +1,166 @@
+import { useState, type ReactNode } from 'react';
+import { useMode } from '@/contexts/ModeContext';
+import { usePilotSettings } from '@/hooks/usePilotSettings';
+import { useUserSettings } from '@/hooks/useUserSettings';
+import { useBills } from '@/hooks/useBills';
+import { BillForm } from './BillForm';
+import { PaydayPicker } from './PaydayPicker';
+import { formatCurrency } from '@/lib/format';
+
+/**
+ * Short setup after consent: income and payday, main bills, savings target.
+ * Three steps, each skippable; "Skip setup" finishes straight away. Shown
+ * once per account (onboarding_done_at), never in Business mode.
+ */
+export function PilotOnboarding({ children }: { children: ReactNode }) {
+  const { mode } = useMode();
+  const pilot = usePilotSettings();
+  const settings = useUserSettings();
+  const { bills, available: billsAvailable, addBill } = useBills();
+  const [step, setStep] = useState(0);
+  const [income, setIncome] = useState('');
+  const [payday, setPayday] = useState<number | null>(null);
+  const [goal, setGoal] = useState('');
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  if (mode === 'business' || !pilot.ready || pilot.settings.onboardingDoneAt) return <>{children}</>;
+
+  const finish = async () => {
+    await pilot.update({ onboardingDoneAt: new Date().toISOString() });
+  };
+
+  const saveStep1 = async () => {
+    setError('');
+    const value = Number(income);
+    if (income && (!Number.isFinite(value) || value < 0)) return setError('Enter your take-home pay as a number.');
+    setSaving(true);
+    if (income) {
+      const res = await settings.updateSettings({ income: value });
+      if (res.error) {
+        setSaving(false);
+        return setError(`Couldn't save your income: ${res.error}`);
+      }
+    }
+    if (payday) await pilot.update({ paydayDay: payday });
+    setSaving(false);
+    setStep(1);
+  };
+
+  const saveStep3 = async () => {
+    setError('');
+    const value = Number(goal);
+    if (goal && (!Number.isFinite(value) || value < 0)) return setError('Enter an amount as a number.');
+    setSaving(true);
+    if (goal) {
+      const res = await settings.updateSettings({ savings_goal: value });
+      if (res.error) {
+        setSaving(false);
+        return setError(`Couldn't save your target: ${res.error}`);
+      }
+    }
+    await finish();
+    setSaving(false);
+  };
+
+  return (
+    <section className="page active pilot-onboarding" aria-labelledby="onb-title">
+      <div className="chart-card pilot-panel">
+        <p className="pilot-step">Step {step + 1} of 3</p>
+
+        {step === 0 && (
+          <>
+            <h1 id="onb-title">What comes in each month?</h1>
+            <p className="pilot-lead">Your take-home pay after tax, and the day it lands.</p>
+            <div className="field">
+              <label htmlFor="onb-income">Take-home pay</label>
+              <input
+                id="onb-income"
+                type="number"
+                inputMode="decimal"
+                min="0"
+                placeholder={settings.income ? String(settings.income) : 'e.g. 18000'}
+                value={income}
+                onChange={(e) => setIncome(e.target.value)}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="onb-payday">Payday</label>
+              <PaydayPicker id="onb-payday" value={payday ?? pilot.settings.paydayDay} onChange={setPayday} />
+            </div>
+          </>
+        )}
+
+        {step === 1 && (
+          <>
+            <h1 id="onb-title">Which bills go off every month?</h1>
+            <p className="pilot-lead">Rent, car, phone, insurance. Add the big ones now, the rest later.</p>
+            {!billsAvailable ? (
+              <p className="pilot-small">Bills will be ready soon. You can add them later from the menu.</p>
+            ) : (
+              <>
+                {bills.length > 0 && (
+                  <ul className="pilot-bill-list">
+                    {bills.map((b) => (
+                      <li key={b.id}>
+                        {b.name} · {formatCurrency(Number(b.amount), settings.currency)}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <BillForm submitLabel="Add bill" onSubmit={addBill} />
+              </>
+            )}
+          </>
+        )}
+
+        {step === 2 && (
+          <>
+            <h1 id="onb-title">How much do you want to save each month?</h1>
+            <p className="pilot-lead">We keep this aside before showing what’s safe to spend. Leave it empty if you’re not sure.</p>
+            <div className="field">
+              <label htmlFor="onb-goal">Monthly savings target</label>
+              <input
+                id="onb-goal"
+                type="number"
+                inputMode="decimal"
+                min="0"
+                placeholder={settings.savingsGoal ? String(settings.savingsGoal) : 'e.g. 1000'}
+                value={goal}
+                onChange={(e) => setGoal(e.target.value)}
+              />
+            </div>
+          </>
+        )}
+
+        {error && <p className="auth-error" role="alert">{error}</p>}
+
+        <div className="pilot-actions">
+          {step === 0 && (
+            <button type="button" className="btn-primary" disabled={saving} onClick={() => void saveStep1()}>
+              Next
+            </button>
+          )}
+          {step === 1 && (
+            <button type="button" className="btn-primary" onClick={() => setStep(2)}>
+              Next
+            </button>
+          )}
+          {step === 2 && (
+            <button type="button" className="btn-primary" disabled={saving} onClick={() => void saveStep3()}>
+              {saving ? 'Saving…' : 'Done'}
+            </button>
+          )}
+          {step > 0 && (
+            <button type="button" className="btn-link" onClick={() => setStep(step - 1)}>
+              Back
+            </button>
+          )}
+          <button type="button" className="btn-link" onClick={() => void finish()}>
+            Skip setup
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}

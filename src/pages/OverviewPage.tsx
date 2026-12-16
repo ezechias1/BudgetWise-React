@@ -7,7 +7,7 @@ import { useMode } from '@/contexts/ModeContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatCurrency } from '@/lib/format';
 import { CATEGORY_COLORS } from '@/lib/categories';
-import { AVAILABLE_MODES } from '@/lib/features';
+import { AVAILABLE_MODES, SHOW_FEATURE_TOUR } from '@/lib/features';
 import { ExpenseModal } from '@/components/ExpenseModal';
 import { GlobalSearch } from '@/components/GlobalSearch';
 import { TransferMoneyModal } from '@/components/TransferMoneyModal';
@@ -26,6 +26,7 @@ import { useFamilyIncome } from '@/hooks/useFamilyIncome';
 import { FamilyIncomeCard } from '@/components/overview/FamilyIncomeCard';
 import { CrossModeDepositBanner } from '@/components/CrossModeDepositBanner';
 import { OnboardingTour } from '@/components/OnboardingTour';
+import { SafeToSpendCard } from '@/components/SafeToSpendCard';
 import { OverviewSkeleton } from '@/components/Skeleton';
 import { supabase } from '@/lib/supabase';
 import { reportWriteFailure } from '@/lib/db';
@@ -349,6 +350,18 @@ export default function OverviewPage() {
             </button>
           </div>
         </div>
+
+        {/* Pilot home number: safe to spend until payday. Business mode
+            keeps its own dashboard. */}
+        {mode !== 'business' && (
+          <SafeToSpendCard
+            expenses={stats.expenses}
+            income={mode === 'family' && familyIncome.hasPartners ? familyIncome.combined : stats.income}
+            savingsGoal={stats.savingsGoal}
+            currency={stats.currency}
+            onAddCash={() => setModalOpen(true)}
+          />
+        )}
 
         {/* Stats grid — labels change per mode to match vanilla */}
         <div className="stats-grid">
@@ -852,7 +865,9 @@ export default function OverviewPage() {
         </div>
       </section>
 
-      <OnboardingTour />
+      {/* The old feature tour is off for the pilot; the short setup
+          (PilotOnboarding) replaces it. */}
+      {SHOW_FEATURE_TOUR && <OnboardingTour />}
 
       <ExpenseModal
         open={modalOpen}

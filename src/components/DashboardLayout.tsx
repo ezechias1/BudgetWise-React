@@ -17,6 +17,9 @@ import { useNotificationPermission } from '@/hooks/useNotificationPermission';
 import { enablePush, getPushStatus, type PushStatus } from '@/lib/push-subscription';
 import { setupParentNotificationPolling } from '@/lib/junior-notifications';
 import { maybeFireSundayReminder } from '@/lib/junior-sunday-reminder';
+import { ConsentGate } from './ConsentGate';
+import { PilotOnboarding } from './PilotOnboarding';
+import { JUNIOR_ENABLED } from '@/lib/features';
 import type { Mode } from '@/types';
 
 /**
@@ -148,7 +151,9 @@ export function DashboardLayout() {
   // Parent-only: poll for approval nudges queued by kids. Kids shouldn't
   // poll their parent's notifications (nor would RLS let them).
   useEffect(() => {
-    if (!user || kidLoading || isChild) return;
+    // Junior is paused for the pilot: no kid approval polling or Sunday
+    // settle-up reminder while the switch is off.
+    if (!user || kidLoading || isChild || !JUNIOR_ENABLED) return;
     const cleanup = setupParentNotificationPolling(user.id);
     maybeFireSundayReminder(user.id).then(({ fired, totalOwedCents, kidsCount }) => {
       if (fired && totalOwedCents > 0) {
@@ -328,8 +333,9 @@ export function DashboardLayout() {
             <span style={{ fontSize: '0.95rem' }}>
               {/* Covers Junior approvals AND stokvel payment reminders now, so
                   it no longer names only the kids. */}
-              Want reminders when the kids need approval, or a stokvel payment is
-              due?
+              {JUNIOR_ENABLED
+                ? 'Want reminders when the kids need approval, or a stokvel payment is due?'
+                : 'Want a heads-up when a bill is due or you’re running short before payday?'}
             </span>
             <div style={{ display: 'flex', gap: 8 }}>
               <button
@@ -362,7 +368,12 @@ export function DashboardLayout() {
         {showAccountPicker || pickerPending ? (
           <div className="page active" aria-busy="true" />
         ) : (
-          <Outlet />
+          // Pilot: privacy consent first, then the short setup, then the app.
+          <ConsentGate>
+            <PilotOnboarding>
+              <Outlet />
+            </PilotOnboarding>
+          </ConsentGate>
         )}
       </main>
 

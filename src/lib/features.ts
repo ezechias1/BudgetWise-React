@@ -40,3 +40,46 @@ export function isModeAvailable(mode: Mode): boolean {
 export const BUSINESS_SOON_NOTE =
   'Business accounts are being rebuilt and aren’t open yet. ' +
   'Personal and Family both work fully in the meantime.';
+
+/**
+ * Junior (the kids' side of Family mode) is paused for the SA pilot.
+ *
+ * While this is false: the Junior, Allowances and Chores pages leave the
+ * menu and their routes go back to the dashboard, the kids dropdown and the
+ * "Add kid" controls are hidden, the kid sign-in links leave the sign-in
+ * page, and /junior/* shows a short "paused" page instead of the kids' app.
+ *
+ * Nothing is deleted. Kid accounts, ledgers and progress stay in the
+ * database. Set this to true and Junior comes back exactly as it was.
+ */
+export const JUNIOR_ENABLED: boolean = false;
+
+export const JUNIOR_PAUSED_NOTE =
+  'BudgetWise Junior is paused while we run a small pilot. ' +
+  'Your kids’ accounts and progress are kept safe and will come back.';
+
+/**
+ * The pilot runs in one country first. Signup shows only this country, and
+ * the app assumes its currency by default. Set to null to open signup to
+ * every country again.
+ */
+export const PILOT_COUNTRY: 'ZA' | null = 'ZA';
+
+/**
+ * Menu entries hidden for the pilot to keep the menu short. The pages still
+ * exist and their addresses still work; they just aren't offered.
+ */
+export const PILOT_HIDDEN_MENU: string[] = ['/dashboard/loadshedding', '/dashboard/currency'];
+
+/**
+ * The old 7-step feature tour on Overview. Replaced for the pilot by the
+ * three-question setup (income and payday, bills, savings). The tour code is
+ * kept; set this to true to show it again.
+ */
+export const SHOW_FEATURE_TOUR: boolean = false;
+
+/**
+ * Bump this when the consent wording changes in a way people must agree to
+ * again. Everyone whose saved version differs sees the consent screen once.
+ */
+export const POPIA_CONSENT_VERSION = '2026-12-pilot-1';

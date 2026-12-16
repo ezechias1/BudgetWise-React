@@ -14,6 +14,8 @@ interface OverviewStats {
   savingsPct: number;
   currency: string;
   monthExpenses: Expense[];
+  /** Every expense in the current mode, for sums that span pay cycles. */
+  expenses: Expense[];
   categoryTotals: Record<string, number>;
   /** Deduped + sliced to 8 for the Recent Expenses table. */
   recent: Expense[];
@@ -150,6 +152,7 @@ export function useOverviewStats(): OverviewStats {
       savingsPct,
       currency,
       monthExpenses,
+      expenses,
       categoryTotals,
       recent,
       trend,

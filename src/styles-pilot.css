@@ -1,0 +1,131 @@
+/* Pilot screens: safe-to-spend card, bills, consent, short setup.
+   Colours lean on currentColor and the --accent variables so the same rules
+   work in dark, light, Personal and Family. */
+
+.btn-link {
+    background: none;
+    border: none;
+    padding: 6px 4px;
+    color: var(--accent);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.btn-link:disabled { opacity: 0.5; cursor: default; }
+.btn-small { padding: 6px 12px; font-size: 0.85rem; }
+
+/* ---------- Safe to spend card ---------- */
+.sts-card {
+    margin: 0 0 20px;
+    padding: 20px 22px;
+    border-radius: 16px;
+    background: var(--card-bg);
+    border: 1px solid rgba(var(--accent-rgb), 0.25);
+}
+.sts-card.sts-low { border-color: rgba(245, 158, 11, 0.55); }
+.sts-card.sts-short { border-color: rgba(239, 68, 68, 0.6); }
+.sts-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.sts-label { font-size: 0.95rem; font-weight: 600; opacity: 0.8; margin: 0; }
+.sts-cash {
+    border: 1px solid rgba(var(--accent-rgb), 0.4);
+    background: rgba(var(--accent-rgb), 0.08);
+    color: inherit;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+.sts-amount {
+    font-size: clamp(2rem, 6vw, 2.8rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 10px 0 2px;
+    font-variant-numeric: tabular-nums;
+}
+.sts-good .sts-amount { color: var(--accent); }
+.sts-low .sts-amount { color: #f59e0b; }
+.sts-short .sts-amount { color: #ef4444; }
+.sts-sub { opacity: 0.75; margin: 0 0 14px; }
+.sts-breakdown {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px 18px;
+    margin: 0 0 12px;
+}
+.sts-breakdown div { display: flex; flex-direction: column; gap: 2px; }
+.sts-breakdown dt { font-size: 0.8rem; opacity: 0.65; }
+.sts-breakdown dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sts-breakdown a { color: inherit; }
+.sts-alerts { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 6px; }
+.sts-alerts li { padding: 8px 12px; border-radius: 10px; font-size: 0.9rem; }
+.sts-alert-warn { background: rgba(245, 158, 11, 0.12); }
+.sts-alert-danger { background: rgba(239, 68, 68, 0.12); }
+.sts-hint, .sts-note, .sts-disclaimer { font-size: 0.85rem; opacity: 0.7; margin: 6px 0 0; }
+.sts-hint a, .sts-empty a { color: var(--accent); }
+
+/* ---------- Bills ---------- */
+.pilot-note { padding: 14px 18px; margin-bottom: 16px; }
+.bills-payday { display: grid; gap: 8px; padding: 16px 18px; margin-bottom: 16px; }
+.bills-payday select, .bill-form select { max-width: 320px; }
+.bills-hint { font-size: 0.85rem; opacity: 0.7; margin: 0; }
+.bills-subhead { font-size: 1rem; margin: 0 0 12px; }
+.bills-suggest ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.bills-suggest li { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.bills-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 12px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid rgba(var(--accent-rgb), 0.15);
+}
+.bills-total strong { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.bills-list { list-style: none; padding: 0; margin: 0; }
+.bills-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 16px;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(var(--accent-rgb), 0.1);
+}
+.bills-row:last-child { border-bottom: none; }
+.bills-row.is-paid .bills-name, .bills-row.is-paid .bills-amount { opacity: 0.55; }
+.bills-main { display: flex; flex-direction: column; gap: 2px; }
+.bills-name { font-weight: 600; }
+.bills-meta { font-size: 0.8rem; opacity: 0.7; }
+.bills-amount { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.bills-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.bills-remove { color: #ef4444; }
+.bills-row-edit { display: block; }
+.bill-form { display: grid; gap: 4px; }
+.bill-form-actions { display: flex; gap: 12px; align-items: center; margin-top: 6px; }
+
+/* ---------- Consent and short setup ---------- */
+.pilot-consent, .pilot-onboarding, .pilot-paused {
+    display: flex;
+    justify-content: center;
+    padding: 24px 12px;
+}
+.pilot-paused { min-height: 100vh; align-items: center; }
+.pilot-panel { max-width: 560px; width: 100%; padding: 28px 26px; }
+.pilot-panel h1 { font-size: 1.4rem; margin: 0 0 8px; }
+.pilot-lead { opacity: 0.8; margin: 0 0 18px; line-height: 1.5; }
+.pilot-step { font-size: 0.8rem; opacity: 0.6; margin: 0 0 6px; }
+.pilot-facts { margin: 0 0 16px; display: grid; gap: 4px; }
+.pilot-facts dt { font-weight: 600; margin-top: 8px; }
+.pilot-facts dd { margin: 0; opacity: 0.85; line-height: 1.5; }
+.pilot-small { font-size: 0.85rem; opacity: 0.7; margin: 0 0 16px; }
+.pilot-check { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 18px; cursor: pointer; }
+.pilot-check input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--accent); }
+.pilot-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 18px; }
+.pilot-bill-list { margin: 0 0 12px; padding-left: 18px; }
+.auth-pilot-note { font-size: 0.8rem; opacity: 0.7; margin: 6px 0 0; }
+
+@media (max-width: 640px) {
+    .sts-card { padding: 16px; }
+    .pilot-panel { padding: 22px 18px; }
+}

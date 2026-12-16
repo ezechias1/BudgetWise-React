@@ -5,7 +5,12 @@ import { useMode } from '@/contexts/ModeContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useUserSettings } from '@/hooks/useUserSettings';
 import { isAdmin, isProUser } from '@/lib/access';
-import { BUSINESS_SOON_NOTE, isModeAvailable } from '@/lib/features';
+import {
+  BUSINESS_SOON_NOTE,
+  JUNIOR_ENABLED,
+  PILOT_HIDDEN_MENU,
+  isModeAvailable,
+} from '@/lib/features';
 import { FamilyKidsDropdown } from './FamilyKidsDropdown';
 import { InstallAppCard } from './InstallAppCard';
 import type { Mode } from '@/types';
@@ -47,6 +52,19 @@ const NAV: NavEntry[] = [
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M21 4H3v16h18V4zM3 10h18" />
         <path d="M7 15h4" />
+      </svg>
+    ),
+  },
+  {
+    to: '/dashboard/bills',
+    fallback: 'Bills',
+    label: { personal: 'Bills', family: 'Bills' },
+    hideIn: ['business'],
+    icon: (
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
+        <rect x="3" y="4" width="18" height="18" rx="2" />
+        <path d="M16 2v4M8 2v4M3 10h18" />
+        <path d="M8 15h3" />
       </svg>
     ),
   },
@@ -298,7 +316,13 @@ const NAV: NavEntry[] = [
 ];
 
 /** Visibility check — matches vanilla `nav-no-*` / `nav-*-only` classes. */
+const JUNIOR_ROUTES = ['/dashboard/junior', '/dashboard/allowances', '/dashboard/chores'];
+
 function isVisible(entry: NavEntry, mode: Mode): boolean {
+  // Pilot switches (src/lib/features.ts): paused pages stay in the code but
+  // leave the menu.
+  if (PILOT_HIDDEN_MENU.includes(entry.to)) return false;
+  if (!JUNIOR_ENABLED && JUNIOR_ROUTES.includes(entry.to)) return false;
   if (entry.onlyIn && !entry.onlyIn.includes(mode)) return false;
   if (entry.hideIn?.includes(mode)) return false;
   return true;
@@ -469,7 +493,7 @@ export function Sidebar({ mobileOpen = false }: SidebarProps) {
         )}
       </div>
 
-      {mode === 'family' && <FamilyKidsDropdown />}
+      {mode === 'family' && JUNIOR_ENABLED && <FamilyKidsDropdown />}
 
       <ul className="sidebar-nav">
         {NAV
