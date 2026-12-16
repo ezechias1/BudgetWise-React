@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Bar, Doughnut, Line } from 'react-chartjs-2';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
+import { useTheme } from '@/contexts/ThemeContext';
 import { useExpenses } from '@/hooks/useExpenses';
 import { useUserSettings } from '@/hooks/useUserSettings';
 import { formatCurrency, monthKey } from '@/lib/format';
@@ -18,6 +19,7 @@ interface InvoiceLite {
 
 export default function PnLPage() {
   const { user } = useAuth();
+  useTheme(); // re-render the charts when the theme changes
   const { expenses } = useExpenses();
   const { currency, income } = useUserSettings();
 
