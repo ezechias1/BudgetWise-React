@@ -232,6 +232,10 @@ export default function AuthPage() {
     e.preventDefault();
     setSignupError('');
     setSignupErrorColor('');
+    if (signupPassword.length < 8) {
+      setSignupError('Password must be at least 8 characters.');
+      return;
+    }
     setSubmitting(true);
     const { error } = await signUp(signupEmail, signupPassword, {
       full_name: signupName,
@@ -271,8 +275,8 @@ export default function AuthPage() {
   const handleResetPassword = async (e: FormEvent) => {
     e.preventDefault();
     setResetError('');
-    if (resetPasswordValue.length < 6) {
-      setResetError('Password must be at least 6 characters.');
+    if (resetPasswordValue.length < 8) {
+      setResetError('Password must be at least 8 characters.');
       return;
     }
     if (resetPasswordValue !== resetPasswordConfirm) {
@@ -413,9 +417,9 @@ export default function AuthPage() {
                     id="resetPassword"
                     value={resetPasswordValue}
                     onChange={setResetPasswordValue}
-                    placeholder="Min 6 characters"
+                    placeholder="Min 8 characters"
                     required
-                    minLength={6}
+                    minLength={8}
                   />
                 </div>
                 <div className="field">
@@ -426,7 +430,7 @@ export default function AuthPage() {
                     onChange={setResetPasswordConfirm}
                     placeholder="Re-enter password"
                     required
-                    minLength={6}
+                    minLength={8}
                   />
                 </div>
                 <button type="submit" className="btn-primary" disabled={submitting}>
@@ -625,9 +629,9 @@ export default function AuthPage() {
                     id="signupPassword"
                     value={signupPassword}
                     onChange={setSignupPassword}
-                    placeholder="Min 6 characters"
+                    placeholder="Min 8 characters"
                     required
-                    minLength={6}
+                    minLength={8}
                   />
                 </div>
 

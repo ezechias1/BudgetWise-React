@@ -2,6 +2,7 @@ import { useMode } from '@/contexts/ModeContext';
 import { HelpIcon } from '@/components/HelpIcon';
 import { useNavigate } from 'react-router-dom';
 import { SHOW_FEATURE_TOUR } from '@/lib/features';
+import { TOUR_REPLAY_KEY } from '@/components/OnboardingTour';
 
 /**
  * Ports #page-help from dashboard.html lines 2108-2273.
@@ -18,9 +19,9 @@ export default function HelpPage() {
   const navigate = useNavigate();
 
   const handleReplayTour = () => {
-    // Reset onboarding flag so the welcome overlay shows again on Overview
-    localStorage.removeItem('budgetwise-onboarded');
-    localStorage.removeItem('budgetwise-tour-complete');
+    // Ask for one more showing. The tour is otherwise once per account, so
+    // clearing the old flags alone no longer brings it back.
+    localStorage.setItem(TOUR_REPLAY_KEY, '1');
     alert('Tour reset! Redirecting to the dashboard to replay the welcome guide.');
     navigate('/dashboard');
   };

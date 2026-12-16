@@ -16,6 +16,8 @@ export const en: JuniorStrings = {
   login_pin_subtitle: 'Type the 4 numbers your parent gave you.',
   login_pin_back: 'Not me — pick someone else',
   login_pin_rate_limited: 'Too many tries — wait a minute and try again.',
+  login_pin_locked: 'Too many wrong PINs. Try again after {time}, or ask your parent to reset your PIN.',
+  login_pin_error: 'Something went wrong. Try again.',
   login_pin_hint_stale: 'Still not working? Ask your parent for a fresh link.',
   login_pin_wrong: 'Wrong PIN. Try again.',
   login_pin_checking: 'Checking…',

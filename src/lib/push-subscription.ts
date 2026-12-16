@@ -1,6 +1,9 @@
 import { supabase } from '@/lib/supabase';
 
-const VAPID_PUBLIC = import.meta.env.VITE_VAPID_PUBLIC_KEY;
+// Trimmed: a key pasted into the host's settings with a stray newline or
+// space makes atob() throw, which used to surface as an Allow button that
+// did nothing at all.
+const VAPID_PUBLIC = (import.meta.env.VITE_VAPID_PUBLIC_KEY ?? '').trim();
 
 function urlBase64ToUint8Array(b64: string): Uint8Array<ArrayBuffer> {
   const padding = '='.repeat((4 - (b64.length % 4)) % 4);
@@ -52,55 +55,86 @@ export async function getPushStatus(): Promise<PushStatus> {
 }
 
 /**
- * Request permission, subscribe, upsert to push_subscriptions.
- * Returns true on success, false if the user denied or anything failed.
+ * What happened when the user tried to turn reminders on.
+ * - on: permission granted and this device is registered.
+ * - blocked: the browser said no (permission 'denied').
+ * - dismissed: the browser prompt was closed without a choice, or the
+ *   browser silently held it back (Chrome's quiet prompt does this).
+ * - unsupported: this browser can't do notifications at all.
+ * - failed: permission granted, but registering the device failed.
  */
+export type EnablePushResult = 'on' | 'blocked' | 'dismissed' | 'unsupported' | 'failed';
+
+/**
+ * Request permission, subscribe, upsert to push_subscriptions.
+ *
+ * Never throws. It used to: a bad key, a push-service error or a
+ * subscription made with an old key all rejected out of here, and the
+ * banner's handler had no catch, so tapping Allow just reset the button
+ * and left the banner sitting there.
+ *
+ * Permission is asked FIRST, before anything that can fail, so the browser
+ * prompt always appears while we still hold the tap (user gesture).
+ */
+export async function enablePushDetailed(): Promise<EnablePushResult> {
+  try {
+    if (typeof window === 'undefined' || !('Notification' in window)) return 'unsupported';
+    if (Notification.permission === 'default') {
+      const result = await Notification.requestPermission();
+      if (result === 'denied') return 'blocked';
+      if (result !== 'granted') return 'dismissed';
+    }
+    if (Notification.permission === 'denied') return 'blocked';
+    if (Notification.permission !== 'granted') return 'dismissed';
+
+    if (!VAPID_PUBLIC) {
+      console.warn('[push] VITE_VAPID_PUBLIC_KEY missing');
+      return 'failed';
+    }
+    if (!('PushManager' in window)) return 'failed';
+
+    const reg = await swReadyOrNull();
+    if (!reg) {
+      console.warn('[push] no service worker registration; cannot subscribe');
+      return 'failed';
+    }
+    const key = urlBase64ToUint8Array(VAPID_PUBLIC);
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    }
+    const json = sub.toJSON();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user || !json.endpoint || !json.keys?.p256dh || !json.keys?.auth) return 'failed';
+
+    const { error } = await supabase.from('push_subscriptions').upsert(
+      {
+        user_id: user.id,
+        platform: 'webpush',
+        endpoint: json.endpoint,
+        p256dh: json.keys.p256dh,
+        auth: json.keys.auth,
+        user_agent: navigator.userAgent,
+        last_seen_at: new Date().toISOString(),
+      },
+      { onConflict: 'user_id,endpoint,device_token' },
+    );
+    if (error) {
+      console.warn('[push] upsert failed', error);
+      return 'failed';
+    }
+    return 'on';
+  } catch (err) {
+    console.warn('[push] could not turn on notifications', err);
+    return 'failed';
+  }
+}
+
+/** Boolean form kept for existing callers. True only when fully on. */
 export async function enablePush(): Promise<boolean> {
-  if (!VAPID_PUBLIC) {
-    console.warn('[push] VITE_VAPID_PUBLIC_KEY missing');
-    return false;
-  }
-  if (Notification.permission === 'default') {
-    const result = await Notification.requestPermission();
-    if (result !== 'granted') return false;
-  }
-  if (Notification.permission !== 'granted') return false;
-
-  const reg = await swReadyOrNull();
-  if (!reg) {
-    console.warn('[push] no service worker registration; cannot subscribe');
-    return false;
-  }
-  let sub = await reg.pushManager.getSubscription();
-  if (!sub) {
-    sub = await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC),
-    });
-  }
-  const json = sub.toJSON();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user || !json.endpoint || !json.keys?.p256dh || !json.keys?.auth) return false;
-
-  const { error } = await supabase.from('push_subscriptions').upsert(
-    {
-      user_id: user.id,
-      platform: 'webpush',
-      endpoint: json.endpoint,
-      p256dh: json.keys.p256dh,
-      auth: json.keys.auth,
-      user_agent: navigator.userAgent,
-      last_seen_at: new Date().toISOString(),
-    },
-    { onConflict: 'user_id,endpoint,device_token' },
-  );
-  if (error) {
-    console.warn('[push] upsert failed', error);
-    return false;
-  }
-  return true;
+  return (await enablePushDetailed()) === 'on';
 }
 
 export async function disablePush(): Promise<void> {

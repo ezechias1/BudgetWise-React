@@ -14,7 +14,12 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useMode } from '@/contexts/ModeContext';
 import { useKidProfile } from '@/hooks/useKidProfile';
 import { useNotificationPermission } from '@/hooks/useNotificationPermission';
-import { enablePush, getPushStatus, type PushStatus } from '@/lib/push-subscription';
+import {
+  enablePushDetailed,
+  getPushStatus,
+  type EnablePushResult,
+  type PushStatus,
+} from '@/lib/push-subscription';
 import { setupParentNotificationPolling } from '@/lib/junior-notifications';
 import { maybeFireSundayReminder } from '@/lib/junior-sunday-reminder';
 import { ConsentGate } from './ConsentGate';
@@ -39,6 +44,10 @@ export function DashboardLayout() {
   // difference is why reminders reached 1 of 27 accounts. See the banner below.
   const [pushStatus, setPushStatus] = useState<PushStatus | null>(null);
   const [pushBusy, setPushBusy] = useState(false);
+  // One short line after the user answers the reminders banner, so a tap on
+  // Allow always visibly does something, even when the browser held its own
+  // prompt back or said no.
+  const [pushNote, setPushNote] = useState<string | null>(null);
   const [sundayBanner, setSundayBanner] = useState<
     { totalOwedCents: number; kidsCount: number } | null
   >(null);
@@ -163,6 +172,34 @@ export function DashboardLayout() {
     return cleanup;
   }, [user, kidLoading, isChild]);
 
+  // The reminders banner is asked once per person on this device. Before,
+  // "Not now" only hid it until the next sign-in, and an Allow that didn't
+  // finish left it up for good — so it came back every single time.
+  useEffect(() => {
+    if (!user) return;
+    try {
+      if (localStorage.getItem(pushPromptKey(user.id))) setPermissionDismissed(true);
+    } catch {
+      /* storage disabled — fall back to this session only */
+    }
+  }, [user]);
+
+  useEffect(() => {
+    if (!pushNote) return;
+    const t = setTimeout(() => setPushNote(null), 8000);
+    return () => clearTimeout(t);
+  }, [pushNote]);
+
+  const rememberPushAnswer = () => {
+    setPermissionDismissed(true);
+    if (!user) return;
+    try {
+      localStorage.setItem(pushPromptKey(user.id), new Date().toISOString());
+    } catch {
+      /* storage disabled — this session only */
+    }
+  };
+
   // Read the real subscription state once the user is known. `permission` alone
   // cannot answer this: a device can hold a granted permission and still have no
   // push subscription, which was the entire bug.
@@ -211,17 +248,28 @@ export function DashboardLayout() {
   const handleEnablePush = async () => {
     if (pushBusy) return;
     setPushBusy(true);
+    // Close the banner the moment Allow is tapped, so it can never sit there
+    // while the browser or the push service is slow to answer. The short note
+    // below says what happened once there is an answer.
+    rememberPushAnswer();
+    setPushNote('Turning on reminders…');
+    let result: EnablePushResult = 'failed';
     try {
-      const ok = await enablePush();
-      // Re-read rather than assuming: enablePush can return true having
-      // subscribed, or false for a denial, a missing VAPID key, or a failed
-      // upsert. Only the real status decides whether the banner stays.
+      // Ask the browser first (inside the tap), then give registering at
+      // most 15 seconds; a stuck push service counts as "failed".
+      result = await Promise.race([
+        enablePushDetailed(),
+        new Promise<EnablePushResult>((resolve) => setTimeout(() => resolve('failed'), 15000)),
+      ]);
       const next = await getPushStatus().catch(() => null);
       if (next) setPushStatus(next);
-      // A failure that leaves permission at 'granted' would otherwise loop the
-      // banner forever on a device that cannot subscribe.
-      if (!ok && next?.permission === 'granted') setPermissionDismissed(true);
     } finally {
+      // Whatever the browser answered, the person has answered us: close the
+      // banner and don't ask again. It used to stay up whenever the browser
+      // prompt was closed, held back, or registering failed — so Allow looked
+      // broken and only "Not now" made it go away.
+      rememberPushAnswer();
+      setPushNote(PUSH_NOTES[result]);
       setPushBusy(false);
     }
   };
@@ -349,11 +397,24 @@ export function DashboardLayout() {
               <button
                 type="button"
                 className="permission-banner-dismiss"
-                onClick={() => setPermissionDismissed(true)}
+                onClick={rememberPushAnswer}
               >
                 Not now
               </button>
             </div>
+          </div>
+        )}
+        {pushNote && (
+          <div role="status" className="permission-banner permission-banner-note">
+            <span style={{ fontSize: '0.95rem' }}>{pushNote}</span>
+            <button
+              type="button"
+              className="permission-banner-dismiss"
+              onClick={() => setPushNote(null)}
+              aria-label="Dismiss"
+            >
+              OK
+            </button>
           </div>
         )}
         {/* Hold the page back until the account picker is answered.
@@ -387,3 +448,17 @@ export function DashboardLayout() {
     </>
   );
 }
+
+/** Per-person key: a second account on the same phone still gets asked. */
+function pushPromptKey(userId: string) {
+  return `bw-push-prompt-answered:${userId}`;
+}
+
+const PUSH_NOTES: Record<EnablePushResult, string> = {
+  on: 'Reminders are on for this device.',
+  blocked:
+    'Your browser has blocked notifications for BudgetWise. You can allow them in your browser’s site settings, then turn reminders on in Account.',
+  dismissed: 'No problem. You can turn reminders on later in Account.',
+  unsupported: 'This browser can’t show notifications.',
+  failed: 'Reminders couldn’t be turned on for this device. You can try again later in Account.',
+};

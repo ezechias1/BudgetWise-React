@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface TourStep {
   target: string; // CSS selector for the element to highlight
@@ -54,7 +56,55 @@ const STEPS: TourStep[] = [
   },
 ];
 
-const STORAGE_KEY = 'budgetwise-onboarded';
+// Old device-wide flag. Still honoured, so anyone who already finished the
+// tour on this device isn't shown it again.
+const LEGACY_STORAGE_KEY = 'budgetwise-onboarded';
+/** Set by Help → Replay Tour to show the tour once more on purpose. */
+export const TOUR_REPLAY_KEY = 'budgetwise-tour-replay';
+const seenKey = (userId: string) => `budgetwise-onboarded:${userId}`;
+
+function readLocal(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function writeLocal(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* storage disabled */
+  }
+}
+
+/**
+ * Whether this person has seen the tour, on any device. Stored on their
+ * account (user_settings.tour_done, an existing column) so a new phone, a
+ * cleared browser or the installed app doesn't count as "first sign-in".
+ * Returns null when the answer can't be read — the caller then stays quiet
+ * rather than risk showing the tour again.
+ */
+async function readTourDone(
+  userId: string,
+): Promise<{ done: boolean; value: Record<string, unknown> } | null> {
+  const { data, error } = await supabase
+    .from('user_settings')
+    .select('tour_done')
+    .eq('user_id', userId)
+    .maybeSingle();
+  if (error) return null;
+  const value = (data?.tour_done ?? {}) as Record<string, unknown>;
+  return { done: Object.values(value).some(Boolean), value };
+}
+
+async function saveTourDone(userId: string, current: Record<string, unknown>) {
+  const { error } = await supabase
+    .from('user_settings')
+    .update({ tour_done: { ...current, personal: true, family: true, business: true } })
+    .eq('user_id', userId);
+  if (error) console.warn('[tour] could not save tour_done', error.message);
+}
 
 // Matches the CSS breakpoint (styles-dashboard.css) where .sidebar switches
 // from an always-visible column to an off-canvas drawer. Below this width,
@@ -91,6 +141,7 @@ function findVisibleTarget(target: string): Element | null {
  * Scrolls elements into view, handles mobile menu, and positions tooltip smartly.
  */
 export function OnboardingTour() {
+  const { user } = useAuth();
   const [step, setStep] = useState(0);
   const [visible, setVisible] = useState(false);
   const [pos, setPos] = useState({ top: 0, left: 0, width: 0, height: 0 });
@@ -114,11 +165,55 @@ export function OnboardingTour() {
   // behind. Deferring instead of discarding fixes that.
   const pendingRepositionRef = useRef(false);
 
+  // Show only on a person's first sign-in. It used to check one flag in
+  // this browser's storage and set it only when the last step was reached —
+  // so closing the app mid-tour, a new device, or the installed app (which
+  // keeps its own storage) all brought it back on the next sign-in.
+  // Now it's marked as seen on the account the moment it appears.
+  const userId = user?.id;
   useEffect(() => {
-    if (localStorage.getItem(STORAGE_KEY)) return;
-    const timer = setTimeout(() => setVisible(true), 1200);
-    return () => clearTimeout(timer);
-  }, []);
+    if (!userId) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const show = () => {
+      timer = setTimeout(() => {
+        if (!cancelled) setVisible(true);
+      }, 1200);
+    };
+
+    if (readLocal(TOUR_REPLAY_KEY)) {
+      try {
+        localStorage.removeItem(TOUR_REPLAY_KEY);
+      } catch {
+        /* ignore */
+      }
+      show();
+      return () => {
+        cancelled = true;
+        clearTimeout(timer);
+      };
+    }
+    if (readLocal(seenKey(userId))) return;
+
+    void readTourDone(userId).then((res) => {
+      if (cancelled || !res) return;
+      if (res.done) {
+        writeLocal(seenKey(userId), 'true');
+        return;
+      }
+      // First time for this account: mark it seen straight away, so closing
+      // the app mid-tour doesn't bring it back.
+      writeLocal(seenKey(userId), 'true');
+      void saveTourDone(userId, res.value);
+      // Already finished on this device before the account kept track —
+      // just record it, don't show it again.
+      if (!readLocal(LEGACY_STORAGE_KEY)) show();
+    });
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [userId]);
 
   const positionTooltip = useCallback((stepIndex: number) => {
     const s = STEPS[stepIndex];
@@ -324,8 +419,9 @@ export function OnboardingTour() {
     // Close sidebar if open
     const overlay = document.querySelector('.sidebar-overlay') as HTMLElement | null;
     if (overlay?.classList.contains('active')) overlay.click();
-    localStorage.setItem(STORAGE_KEY, 'true');
-    localStorage.setItem('budgetwise-tour-complete', 'true');
+    writeLocal(LEGACY_STORAGE_KEY, 'true');
+    writeLocal('budgetwise-tour-complete', 'true');
+    if (userId) writeLocal(seenKey(userId), 'true');
     setVisible(false);
   };
 

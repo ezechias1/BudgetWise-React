@@ -29,7 +29,6 @@ The app throws on boot without the first two — see `src/lib/supabase.ts`.
 |---|---|---|
 | `VITE_SUPABASE_URL` | yes | Supabase client |
 | `VITE_SUPABASE_ANON_KEY` | yes | Supabase client |
-| `VITE_ADMIN_EMAILS` | no | comma-separated list; unlocks `/dashboard/admin` (`src/lib/access.ts`) |
 | `VITE_VAPID_PUBLIC_KEY` | no | Web Push subscription for Junior reminders |
 
 Edge functions read their own secrets from the Supabase project, not from
@@ -137,8 +136,10 @@ so the picker can show them as "coming soon" while falling back to English.
 - `ENABLE_PRO_SYSTEM` is `false`, so **everyone is effectively Pro** right
   now. `isProUser()` still reads `user_settings.is_pro` when it's turned back
   on, and admins bypass it either way.
-- `isAdmin()` is an exact-match check against `VITE_ADMIN_EMAILS`. The Admin
-  nav item and `/dashboard/admin` are hidden from everyone else.
+- `isAdmin()` reads `app_metadata.budgetwise_admin`, which only the server can
+  set (see the `20261212170000_security_hardening.sql` migration). The Admin
+  nav item and `/dashboard/admin` are hidden from everyone else, and
+  `get_admin_users()` checks the same flag on the database side.
 - `AuthRoleGate` splits parent and child sessions; a kid user is one whose
   `auth_user_id` matches a `family_members` row, which has to be asked of the
   database rather than read from the JWT.

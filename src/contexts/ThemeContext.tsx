@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -24,23 +25,34 @@ function readInitialTheme(): Theme {
   return localStorage.getItem(STORAGE_KEY) === 'light' ? 'light' : 'dark';
 }
 
+// Mirror the theme onto <body> so the vanilla CSS selectors (body.light)
+// keep working unchanged.
+function applyBodyTheme(theme: Theme) {
+  document.body.classList.toggle('light', theme === 'light');
+  document.documentElement.classList.remove('light-early');
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(readInitialTheme);
+  const themeRef = useRef(theme);
 
-  // Mirror the theme onto <body> so the vanilla CSS selectors (body.light)
-  // keep working unchanged.
   useEffect(() => {
-    const body = document.body;
-    if (theme === 'light') body.classList.add('light');
-    else body.classList.remove('light');
-    document.documentElement.classList.remove('light-early');
+    applyBodyTheme(theme);
     localStorage.setItem(STORAGE_KEY, theme);
   }, [theme]);
 
-  const setTheme = useCallback((next: Theme) => setThemeState(next), []);
+  // Charts read body.light while they render (see lib/chartTheme.ts). The
+  // body class has to change BEFORE React re-renders them, otherwise each
+  // switch draws the charts with the previous theme's colours (dark text and
+  // grid lines left behind in dark mode, and the other way round).
+  const setTheme = useCallback((next: Theme) => {
+    themeRef.current = next;
+    applyBodyTheme(next);
+    setThemeState(next);
+  }, []);
   const toggleTheme = useCallback(
-    () => setThemeState((t) => (t === 'dark' ? 'light' : 'dark')),
-    [],
+    () => setTheme(themeRef.current === 'dark' ? 'light' : 'dark'),
+    [setTheme],
   );
 
   return (

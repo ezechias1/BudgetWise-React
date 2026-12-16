@@ -6,8 +6,15 @@ import type { Expense } from '@/types';
 import { todayIso } from './format';
 
 function csvSafe(value: string | number): string {
-  const s = String(value ?? '');
-  if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+  let s = String(value ?? '');
+  // Stop spreadsheet formula injection: a text cell that starts with
+  // = + - @ (or a tab / carriage return) would run as a formula when the
+  // file is opened in Excel or Sheets. A leading ' makes it plain text.
+  // Real numbers (like a negative amount) are left alone.
+  if (typeof value === 'string' && /^[=+\-@\t\r]/.test(s)) {
+    s = "'" + s;
+  }
+  if (s.includes(',') || s.includes('"') || s.includes('\n') || s.includes('\r')) {
     return '"' + s.replace(/"/g, '""') + '"';
   }
   return s;

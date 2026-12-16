@@ -308,7 +308,7 @@ body::after {
 
 body.light .mode-dropdown-btn {
     background: rgba(0,0,0,0.04);
-    border-color: rgba(0,0,0,0.08);
+    border-color: var(--lm-divider);
     color: #1a1a2e;
 }
 body.light .mode-dropdown-btn:hover {
@@ -317,7 +317,7 @@ body.light .mode-dropdown-btn:hover {
 body.light .mode-chevron { color: rgba(0,0,0,0.6); }
 body.light .mode-dropdown-menu {
     background: #fff;
-    border-color: rgba(0,0,0,0.08);
+    border-color: var(--lm-divider);
     box-shadow: 0 12px 40px rgba(0,0,0,0.15);
 }
 body.light .mode-option { color: rgba(0,0,0,0.6); }
@@ -1407,7 +1407,7 @@ body.light .comfort-subtitle {
 
 body.light .comfort-item {
     background: rgba(0,0,0,0.02);
-    border-color: rgba(0,0,0,0.06);
+    border-color: var(--lm-divider);
 }
 
 .comfort-item.comfort-total {
@@ -1616,7 +1616,7 @@ body.light .avatar-upload {
 
 body.light .account-profile {
     background: rgba(255,255,255,0.8);
-    border-color: rgba(0,0,0,0.06);
+    border-color: var(--lm-divider);
     box-shadow: 0 2px 12px rgba(0,0,0,0.04);
 }
 
@@ -1901,7 +1901,7 @@ body.light .upgrade-modal .modal-header h2 {
 
 body.light .upgrade-modal .modal-close {
     background: rgba(0,0,0,0.06);
-    border-color: rgba(0,0,0,0.1);
+    border-color: var(--lm-border);
     color: rgba(0,0,0,0.6);
 }
 
@@ -2162,7 +2162,7 @@ body.light .trial-banner {
 body.light .trial-text span { color: #374151; }
 body.light .btn-plan {
     background: rgba(0,0,0,0.04);
-    border-color: rgba(0,0,0,0.1);
+    border-color: var(--lm-border);
     color: #374151;
 }
 
@@ -2231,7 +2231,7 @@ body.light .btn-plan {
 }
 
 body.light .account-row {
-    border-bottom-color: rgba(0,0,0,0.06);
+    border-bottom-color: var(--lm-divider);
 }
 
 .account-row:last-child {
@@ -2620,7 +2620,7 @@ body.light .account-value {
 
     body.light .expense-table tr {
         background: rgba(255,255,255,0.6);
-        border-color: rgba(0,0,0,0.06);
+        border-color: var(--lm-divider);
     }
 
     .expense-table td {
@@ -3646,7 +3646,7 @@ body.light .bw-bar {
 }
 
 body.light .budget-limit-row {
-    border-bottom-color: rgba(0,0,0,0.06);
+    border-bottom-color: var(--lm-divider);
 }
 
 .limit-cat-name {
@@ -3673,7 +3673,7 @@ body.light .limit-cat-name {
 
 body.light .limit-input {
     background: rgba(0,0,0,0.03);
-    border-color: rgba(0,0,0,0.1);
+    border-color: var(--lm-border);
     color: #1a1a2e;
 }
 
@@ -3713,7 +3713,7 @@ body.light .limit-input {
 
 body.light .achievement-card {
     background: rgba(0,0,0,0.02);
-    border-color: rgba(0,0,0,0.06);
+    border-color: var(--lm-divider);
 }
 
 body.light .achievement-card.unlocked {
@@ -3814,7 +3814,7 @@ body.light .page-subtitle {
 
 body.light .stat-card {
     background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.7));
-    border: 1px solid rgba(255,255,255,0.8);
+    border: 1px solid var(--lm-border);
     box-shadow: 0 4px 16px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.8);
 }
 
@@ -3843,7 +3843,7 @@ body.light .stat-value {
 
 body.light .chart-card {
     background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.7));
-    border: 1px solid rgba(255,255,255,0.8);
+    border: 1px solid var(--lm-border);
     box-shadow: 0 4px 16px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,0.8);
 }
 
@@ -3866,7 +3866,7 @@ body.light .chart-subtitle {
 
 body.light .progress-track {
     background: linear-gradient(90deg, rgba(0,0,0,0.04), rgba(0,0,0,0.06));
-    border-color: rgba(0,0,0,0.05);
+    border-color: var(--lm-divider);
 }
 
 body.light .progress-labels {
@@ -3880,7 +3880,7 @@ body.light .expense-table th {
 
 body.light .expense-table td {
     color: rgba(0,0,0,0.65);
-    border-bottom-color: rgba(0,0,0,0.04);
+    border-bottom-color: var(--lm-divider);
 }
 
 body.light .expense-table tr:hover td {
@@ -3938,7 +3938,7 @@ body.light .modal-desc {
 
 body.light .modal-close {
     background: rgba(0,0,0,0.05);
-    border-color: rgba(0,0,0,0.08);
+    border-color: var(--lm-divider);
     color: rgba(0,0,0,0.6);
 }
 
@@ -3960,7 +3960,7 @@ body.light .converter-side input,
 body.light .converter-side select,
 body.light .month-filter {
     background: rgba(255,255,255,0.8);
-    border: 1px solid rgba(0,0,0,0.1);
+    border: 1px solid var(--lm-border);
     color: #1a1a2e;
     box-shadow: 0 1px 3px rgba(0,0,0,0.04);
 }
@@ -4003,7 +4003,7 @@ body.light .rate-info {
 
 body.light .advice-card {
     background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.7));
-    border: 1px solid rgba(255,255,255,0.8);
+    border: 1px solid var(--lm-border);
     box-shadow: 0 4px 16px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,0.8);
 }
 
@@ -4042,7 +4042,7 @@ body.light .advice-card p {
 
 body.light .goal-card {
     background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.7));
-    border: 1px solid rgba(255,255,255,0.8);
+    border: 1px solid var(--lm-border);
     box-shadow: 0 4px 16px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,0.8);
 }
 
@@ -4185,7 +4185,7 @@ body.light .welcome-banner p {
 
 body.light .search-box {
     background: rgba(255,255,255,0.8);
-    border-color: rgba(0,0,0,0.1);
+    border-color: var(--lm-border);
 }
 
 body.light .search-box svg {
@@ -4218,7 +4218,7 @@ body.light .search-box input::placeholder {
 
 body.light .category-filter {
     background: rgba(255,255,255,0.8);
-    border-color: rgba(0,0,0,0.1);
+    border-color: var(--lm-border);
     color: #1a1a2e;
 }
 
@@ -4252,7 +4252,7 @@ body.light .category-filter option {
 
 body.light .btn-export {
     background: rgba(255,255,255,0.8);
-    border-color: rgba(0,0,0,0.1);
+    border-color: var(--lm-border);
     color: rgba(0,0,0,0.6);
 }
 
@@ -4290,7 +4290,7 @@ body.light .btn-export:hover {
 
 body.light .custom-cat-item {
     background: rgba(0,0,0,0.03);
-    border-color: rgba(0,0,0,0.06);
+    border-color: var(--lm-divider);
 }
 
 .cat-color-dot {
@@ -4337,7 +4337,7 @@ body.light .custom-cat-item .badge-default {
 
 body.light .drill-day {
     background: rgba(0,0,0,0.02);
-    border-color: rgba(0,0,0,0.06);
+    border-color: var(--lm-divider);
 }
 
 .drill-day-header {
@@ -4572,7 +4572,7 @@ body.light .drill-item .drill-amount {
 .ai-insight.negative .ai-insight-icon { background: rgba(239,68,68,0.1); }
 .ai-insight.neutral .ai-insight-icon { background: rgba(59,130,246,0.1); }
 
-body.light .ai-insight { background: rgba(0,0,0,0.02); border-color: rgba(0,0,0,0.06); }
+body.light .ai-insight { background: rgba(0,0,0,0.02); border-color: var(--lm-divider); }
 body.light .ai-insight-content p { color: rgba(0,0,0,0.6); }
 body.light .ai-placeholder { color: rgba(0,0,0,0.6); }
 
@@ -4690,12 +4690,12 @@ body.light .ai-placeholder { color: rgba(0,0,0,0.6); }
     color: var(--accent);
 }
 
-body.light .shared-group-card { background: rgba(255,255,255,0.8); border-color: rgba(0,0,0,0.08); }
+body.light .shared-group-card { background: rgba(255,255,255,0.8); border-color: var(--lm-divider); }
 body.light .shared-group-card .group-meta { color: rgba(0,0,0,0.6); }
 body.light .shared-group-card .group-budget-bar { background: rgba(0,0,0,0.06); }
 body.light .shared-group-card .group-budget-text { color: rgba(0,0,0,0.6); }
 body.light .group-member-avatar { border-color: #f5f5f5; }
-body.light .group-actions button { background: rgba(0,0,0,0.03); border-color: rgba(0,0,0,0.08); color: rgba(0,0,0,0.6); }
+body.light .group-actions button { background: rgba(0,0,0,0.03); border-color: var(--lm-divider); color: rgba(0,0,0,0.6); }
 body.light .empty-state { color: rgba(0,0,0,0.6); }
 
 .btn-sm {
@@ -4783,7 +4783,7 @@ body.light .empty-state { color: rgba(0,0,0,0.6); }
 
 body.light .bank-hero p { color: rgba(0,0,0,0.6); }
 body.light .bank-step p { color: rgba(0,0,0,0.6); }
-body.light .bank-info-card { border-color: rgba(0,0,0,0.1); }
+body.light .bank-info-card { border-color: var(--lm-border); }
 
 /* Bank Balance Banner */
 .bank-balance-banner {
@@ -4832,7 +4832,7 @@ body.light .bank-info-card { border-color: rgba(0,0,0,0.1); }
     color: rgba(255,255,255,0.5);
 }
 
-body.light .bank-balance-banner { background: rgba(255,255,255,0.8); border-color: rgba(0,0,0,0.08); }
+body.light .bank-balance-banner { background: rgba(255,255,255,0.8); border-color: var(--lm-divider); }
 body.light .balance-label { color: rgba(0,0,0,0.6); }
 body.light .balance-amount { -webkit-text-fill-color: transparent; }
 body.light .balance-sub { color: rgba(0,0,0,0.6); }
@@ -5012,7 +5012,7 @@ body.light .balance-sub { color: rgba(0,0,0,0.6); }
 
 body.light .bank-search-wrap .input {
     background: rgba(0,0,0,0.03);
-    border-color: rgba(0,0,0,0.1);
+    border-color: var(--lm-border);
     color: #1a1a2e;
 }
 
@@ -5103,7 +5103,7 @@ body.light .bank-search-wrap .input:focus {
     line-height: 1.4;
 }
 
-body.light .region-card { background: rgba(0,0,0,0.02); border-color: rgba(0,0,0,0.08); color: #1a1a2e; }
+body.light .region-card { background: rgba(0,0,0,0.02); border-color: var(--lm-divider); color: #1a1a2e; }
 body.light .region-card:hover { border-color: rgba(var(--accent-rgb),0.3); background: rgba(var(--accent-rgb),0.04); }
 body.light .region-banks { color: rgba(0,0,0,0.6); }
 
@@ -5296,13 +5296,13 @@ body.light .beta-badge, body.light .beta-tag { background: linear-gradient(135de
     padding-right: 32px;
 }
 
-body.light .sa-bank-btn { background: rgba(0,0,0,0.02); border-color: rgba(0,0,0,0.08); }
+body.light .sa-bank-btn { background: rgba(0,0,0,0.02); border-color: var(--lm-divider); }
 body.light .sa-bank-btn:hover { background: rgba(0,0,0,0.04); border-color: rgba(0,0,0,0.12); }
 body.light .sa-bank-btn.selected { border-color: var(--accent); background: rgba(var(--accent-rgb),0.06); }
 body.light .sa-bank-name { color: #1a1a2e; }
 body.light .sa-bank-full { color: rgba(0,0,0,0.6); }
 body.light #saBankForm label { color: rgba(0,0,0,0.6); }
-body.light #saBankForm .input { background: rgba(0,0,0,0.03); border-color: rgba(0,0,0,0.1); color: #1a1a2e; }
+body.light #saBankForm .input { background: rgba(0,0,0,0.03); border-color: var(--lm-border); color: #1a1a2e; }
 body.light #saBankForm .input:focus { border-color: var(--accent); background: rgba(0,0,0,0.02); }
 body.light #saBankForm select.input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(0,0,0,0.4)' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); }
 
@@ -5328,8 +5328,8 @@ body.light #saBankForm select.input { background-image: url("data:image/svg+xml,
     border-radius: 20px;
 }
 
-body.light .bank-providers-strip { border-top-color: rgba(0,0,0,0.06); }
-body.light .bank-providers-strip span { color: rgba(0,0,0,0.6); border-color: rgba(0,0,0,0.08); }
+body.light .bank-providers-strip { border-top-color: var(--lm-divider); }
+body.light .bank-providers-strip span { color: rgba(0,0,0,0.6); border-color: var(--lm-divider); }
 
 /* ============================================================
    BUSINESS PAGES: Invoices, Clients, P&L, Tax
@@ -5537,7 +5537,7 @@ body.light .bank-providers-strip span { color: rgba(0,0,0,0.6); border-color: rg
 
 /* Light mode overrides for business pages */
 body.light .client-info span { color: rgba(0,0,0,0.6); }
-body.light .client-stats { border-top-color: rgba(0,0,0,0.06); }
+body.light .client-stats { border-top-color: var(--lm-divider); }
 body.light .client-stat-val { color: #1a1a2e; }
 body.light .client-stat-lbl { color: rgba(0,0,0,0.6); }
 body.light .pnl-row-left span { color: rgba(0,0,0,0.6); }
@@ -6124,24 +6124,24 @@ body.light .status-overdue { background: rgba(239,68,68,0.1); }
 body.light .member-info h4 { color: #1a1a2e; }
 body.light .member-stat-val { color: #1a1a2e; }
 body.light .member-stat-lbl { color: rgba(0,0,0,0.6); }
-body.light .member-stats { border-top-color: rgba(0,0,0,0.06); }
-body.light .member-card { background: rgba(0,0,0,0.02); border-color: rgba(0,0,0,0.06); }
+body.light .member-stats { border-top-color: var(--lm-divider); }
+body.light .member-card { background: rgba(0,0,0,0.02); border-color: var(--lm-divider); }
 /* Edit / Remove / Reset PIN / Link PIN. The base rule paints these white-on-
    transparent for the dark theme; without this override they rendered white
    on the light card background, i.e. invisible. */
 body.light .member-actions button {
-    border-color: rgba(0,0,0,0.1);
+    border-color: var(--lm-border);
     background: rgba(0,0,0,0.03);
     color: rgba(0,0,0,0.65);
 }
-body.light .allowance-card { background: rgba(0,0,0,0.02); border-color: rgba(0,0,0,0.06); }
+body.light .allowance-card { background: rgba(0,0,0,0.02); border-color: var(--lm-divider); }
 body.light .allowance-name { color: #1a1a2e; }
 body.light .allowance-bar-track { background: rgba(0,0,0,0.06); }
 body.light .allowance-entry-desc { color: rgba(0,0,0,0.6); }
-body.light .chore-card { background: rgba(0,0,0,0.02); border-color: rgba(0,0,0,0.06); }
+body.light .chore-card { background: rgba(0,0,0,0.02); border-color: var(--lm-divider); }
 body.light .chore-name { color: #1a1a2e; }
 body.light .chore-meta { color: rgba(0,0,0,0.6); }
-body.light .family-goal-card { background: rgba(0,0,0,0.02); border-color: rgba(0,0,0,0.06); }
+body.light .family-goal-card { background: rgba(0,0,0,0.02); border-color: var(--lm-divider); }
 body.light .family-goal-name { color: #1a1a2e; }
 body.light .family-goal-bar-track { background: rgba(0,0,0,0.06); }
 body.light .family-goal-target { color: rgba(0,0,0,0.6); }
@@ -6213,7 +6213,7 @@ body.light .family-spending-amount { color: #1a1a2e; }
 
 body.light .undo-toast {
     background: #fff;
-    border-color: rgba(0,0,0,0.08);
+    border-color: var(--lm-divider);
     box-shadow: 0 12px 40px rgba(0,0,0,0.15);
 }
 
@@ -6312,13 +6312,13 @@ body.light .undo-message {
 
 body.light .quick-add-bar {
     background: rgba(255,255,255,0.8);
-    border-color: rgba(0,0,0,0.08);
+    border-color: var(--lm-divider);
 }
 
 body.light .quick-select,
 body.light .quick-input {
     background: rgba(255,255,255,0.9);
-    border-color: rgba(0,0,0,0.1);
+    border-color: var(--lm-border);
     color: #1a1a2e;
 }
 
@@ -6805,7 +6805,7 @@ body.light .hint-dismiss-all {
 }
 
 body.light .help-section-title {
-    border-top-color: rgba(0,0,0,0.06);
+    border-top-color: var(--lm-divider);
 }
 
 .help-card {
@@ -6823,7 +6823,7 @@ body.light .help-section-title {
 
 body.light .help-card {
     background: rgba(0,0,0,0.02);
-    border-color: rgba(0,0,0,0.06);
+    border-color: var(--lm-divider);
 }
 
 body.light .help-card:hover {
@@ -6942,7 +6942,7 @@ body.light .help-card p {
 
 body.light .global-search-trigger {
     background: rgba(0,0,0,0.03);
-    border-color: rgba(0,0,0,0.08);
+    border-color: var(--lm-divider);
     color: rgba(0,0,0,0.6);
 }
 
@@ -6977,7 +6977,7 @@ body.light .global-search-overlay {
 
 body.light .global-search-box {
     background: #fff;
-    border-color: rgba(0,0,0,0.1);
+    border-color: var(--lm-border);
     box-shadow: 0 24px 64px rgba(0,0,0,0.15);
 }
 
@@ -7007,7 +7007,7 @@ body.light .global-search-input::placeholder { color: rgba(0,0,0,0.6); }
 }
 
 body.light .global-search-results {
-    border-top-color: rgba(0,0,0,0.06);
+    border-top-color: var(--lm-divider);
 }
 
 .search-result-item {
@@ -7209,7 +7209,7 @@ body.light .recurring-dismiss {
 }
 
 body.light .template-card {
-    border-color: rgba(0,0,0,0.08);
+    border-color: var(--lm-divider);
     background: rgba(0,0,0,0.02);
 }
 
@@ -7350,7 +7350,7 @@ body.light .tip-banner-text { color: rgba(0,0,0,0.6); }
 
 body.light .wish-card {
     background: rgba(0,0,0,0.02);
-    border-color: rgba(0,0,0,0.06);
+    border-color: var(--lm-divider);
 }
 
 .wish-icon {
@@ -7523,7 +7523,7 @@ body.light .leaderboard-row { background: rgba(0,0,0,0.02); }
     border-bottom: 1px solid rgba(255,255,255,0.04);
 }
 
-body.light .report-row { border-bottom-color: rgba(0,0,0,0.04); }
+body.light .report-row { border-bottom-color: var(--lm-divider); }
 
 .report-row-label {
     color: rgba(255,255,255,0.6);
@@ -7777,7 +7777,7 @@ body.light #copyCodeBtn {
 }
 body.light .stokvel-card {
     background: rgba(0,0,0,0.02);
-    border-color: rgba(0,0,0,0.06);
+    border-color: var(--lm-divider);
     --sv-surface: rgba(0,0,0,0.03);
     /* A 2.5rem headline in #f59e0b on white is not readable. Every other amber
        on the card is small text, and this one darkening does not hurt it. */
@@ -8636,7 +8636,7 @@ body.light .skeleton-bg {
 }
 
 body.light .skeleton-row {
-    border-bottom-color: rgba(0,0,0,0.06);
+    border-bottom-color: var(--lm-divider);
 }
 
 /* ============================================================
@@ -8805,7 +8805,7 @@ body.light .permission-banner-dismiss {
 }
 body.light .inline-form .field select {
     background-color: rgba(0,0,0,0.03);
-    border-color: rgba(0,0,0,0.1);
+    border-color: var(--lm-border);
     color: #111;
     background-image: url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27rgba(0,0,0,0.45)%27 stroke-width=%272%27><path d=%27M6 9l6 6 6-6%27/></svg>");
 }
@@ -8815,7 +8815,7 @@ body.light .inline-form .field select option {
 }
 body.light .inline-form .field input {
     background-color: rgba(0,0,0,0.03);
-    border-color: rgba(0,0,0,0.1);
+    border-color: var(--lm-border);
     color: #111;
 }
 body.light .inline-form .field input::placeholder {
@@ -9564,7 +9564,7 @@ body.light .bsmart-panel {
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     background: rgba(var(--accent-rgb), 0.08);
 }
-body.light .bsmart-header { border-bottom-color: rgba(0, 0, 0, 0.08); }
+body.light .bsmart-header { border-bottom-color: var(--lm-divider); }
 .bsmart-header strong { display: block; font-size: 0.95rem; }
 .bsmart-sub { font-size: 0.72rem; opacity: 0.6; }
 .bsmart-dot {
@@ -9652,7 +9652,7 @@ body.light .bsmart-msg.is-error { color: #b91c1c; }
     padding: 12px;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
-body.light .bsmart-form { border-top-color: rgba(0, 0, 0, 0.08); }
+body.light .bsmart-form { border-top-color: var(--lm-divider); }
 .bsmart-form input {
     flex: 1;
     min-width: 0;
@@ -9850,4 +9850,164 @@ body.light .install-card-close:hover { color: rgba(0, 0, 0, 0.7); }
 /* The sidebar scrolls on short screens; the card must not squash the nav. */
 @media (max-height: 700px) {
     .install-card { display: none; }
+}
+
+/* ==========================================================================
+   Light mode clarity
+   In light mode the cards were near-white on a near-white background, with
+   white borders and very soft shadows, so boxes blended into the page and
+   divider lines disappeared. These rules give every box a solid white
+   surface, a visible slate border and a soft shadow, and make dividers and
+   input outlines readable. Kept at the end of the file so it wins.
+   ========================================================================== */
+body.light {
+    --lm-surface: #ffffff;
+    --lm-surface-sunken: #f6f8fa;
+    --lm-border: rgba(15, 23, 42, 0.12);
+    --lm-border-strong: rgba(15, 23, 42, 0.2);
+    --lm-divider: rgba(15, 23, 42, 0.09);
+    --lm-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 6px 18px -6px rgba(15, 23, 42, 0.12);
+    --lm-shadow-hover: 0 2px 4px rgba(15, 23, 42, 0.07), 0 14px 30px -10px rgba(15, 23, 42, 0.2);
+    /* A touch deeper than before, so white boxes stand out from the page. */
+    background: linear-gradient(135deg, #e9f2ed 0%, #ebf0f6 50%, #efecf6 100%);
+    background-attachment: fixed;
+}
+
+html.light-early body,
+body.light .loading-overlay {
+    background: linear-gradient(135deg, #e9f2ed 0%, #ebf0f6 50%, #efecf6 100%);
+}
+
+/* Boxes: solid white, visible edge, soft shadow. */
+body.light .stat-card,
+body.light .chart-card,
+body.light .advice-card,
+body.light .goal-card,
+body.light .achievement-card,
+body.light .account-profile,
+body.light .plan-card,
+body.light .ai-insight,
+body.light .shared-group-card,
+body.light .bank-balance-banner,
+body.light .region-card,
+body.light .member-card,
+body.light .allowance-card,
+body.light .chore-card,
+body.light .family-goal-card,
+body.light .family-overview-card,
+body.light .quick-add-bar,
+body.light .help-card,
+body.light .template-card,
+body.light .wish-card,
+body.light .stokvel-card,
+body.light .trip-card,
+body.light .trip-review-standalone-summary,
+body.light .bsmart-panel,
+body.light .modal {
+    background: var(--lm-surface);
+    border: 1px solid var(--lm-border);
+    box-shadow: var(--lm-shadow);
+}
+
+body.light .stat-card:hover,
+body.light .chart-card:hover,
+body.light .advice-card:hover,
+body.light .goal-card:hover,
+body.light .help-card:hover,
+body.light .template-card:hover,
+body.light .region-card:hover,
+body.light .member-card:hover,
+body.light .stokvel-card:hover,
+body.light .trip-card:hover {
+    border-color: rgba(var(--accent-rgb), 0.35);
+    box-shadow: var(--lm-shadow-hover);
+}
+
+/* Tinted boxes keep their colour but get a readable edge. */
+body.light .welcome-banner,
+body.light .pro-card,
+body.light .trial-banner,
+body.light .monthly-summary,
+body.light .comfort-item.comfort-total {
+    border: 1px solid rgba(var(--accent-rgb), 0.25);
+    box-shadow: var(--lm-shadow);
+}
+
+/* The coloured left stripe on advice cards must survive the border reset. */
+body.light .advice-card.success { border-left: 3px solid var(--accent); }
+body.light .advice-card.info { border-left: 3px solid #3b82f6; }
+body.light .advice-card.warning { border-left: 3px solid #f59e0b; }
+body.light .advice-card.danger { border-left: 3px solid #ef4444; }
+
+/* Rows inside a box: light grey fill and a clear edge. */
+body.light .comfort-item,
+body.light .custom-cat-item,
+body.light .drill-day,
+body.light .leaderboard-row,
+body.light .trip-split-item {
+    background: var(--lm-surface-sunken);
+    border: 1px solid var(--lm-divider);
+}
+
+/* Table rows and list dividers. */
+body.light .expense-table tr { background: transparent; }
+body.light .expense-table th { border-bottom: 2px solid var(--lm-border); }
+body.light .expense-table td { border-bottom-color: var(--lm-divider); }
+body.light .family-spending-row { border-bottom: 1px solid var(--lm-divider); }
+body.light .allowance-log,
+body.light .family-goal-contributors { border-top: 1px solid var(--lm-divider); }
+body.light .chore-check { border: 2px solid var(--lm-border-strong); }
+
+/* Inputs and small controls: an outline you can actually see. */
+body.light .modal .field input,
+body.light .modal .field select,
+body.light .modal .field textarea,
+body.light .inline-form .field input,
+body.light .inline-form .field select,
+body.light .converter-side input,
+body.light .converter-side select,
+body.light .search-box,
+body.light .category-filter,
+body.light .month-filter,
+body.light .quick-select,
+body.light .quick-input,
+body.light .limit-input,
+body.light .bank-search-wrap .input,
+body.light #saBankForm .input,
+body.light .bsmart-form input,
+body.light .global-search-trigger,
+body.light .mode-dropdown-btn,
+body.light .btn-export,
+body.light .btn-plan,
+body.light .sa-bank-btn,
+body.light .csv-import-kind-toggle button {
+    background: var(--lm-surface);
+    border-color: var(--lm-border-strong);
+}
+
+body.light .global-search-trigger:hover { border-color: rgba(var(--accent-rgb), 0.45); }
+
+/* Sidebar and top bar: a clear line between them and the page. */
+body.light .sidebar {
+    border-right: 1px solid var(--lm-border);
+    box-shadow: 1px 0 0 rgba(15, 23, 42, 0.03), 4px 0 18px rgba(15, 23, 42, 0.05);
+}
+body.light .mobile-header {
+    border-bottom: 1px solid var(--lm-border);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+}
+
+/* Items that had no light-mode version at all. */
+body.light .pro-plan-badge,
+body.light .btn-upgrade.btn-manage { background: rgba(15, 23, 42, 0.06); }
+body.light .btn-upgrade.btn-manage:hover { background: rgba(15, 23, 42, 0.1); }
+body.light .region-grid::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, 0.15); }
+
+/* On phones, stat cards drop shadows to avoid a GPU bug in dark mode. A plain
+   static shadow is safe, and light mode needs it to show the box edges. */
+@media (max-width: 768px) {
+    body.light .stat-card,
+    body.light .stat-card:hover {
+        box-shadow: var(--lm-shadow) !important;
+    }
 }
