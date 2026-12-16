@@ -32,6 +32,8 @@ import { supabase } from '@/lib/supabase';
 import { reportWriteFailure } from '@/lib/db';
 import { isPendingTripReview } from '@/lib/trip-review';
 import { TripExpenseReviewPrompt } from '@/components/TripExpenseReviewPrompt';
+import { MAX_AMOUNT } from '@/lib/money-input';
+import { useSingleFlight } from '@/hooks/useSingleFlight';
 
 /** Greeting based on current hour (ported from vanilla welcome banner). */
 function greeting(): string {
@@ -157,9 +159,11 @@ export default function OverviewPage() {
     setQuickCategory(modeCategories[0]?.value ?? 'Other');
   }, [mode, modeCategories]);
 
-  const handleQuickAdd = async () => {
-    const amt = parseFloat(quickAmount);
-    if (!amt || amt <= 0) return;
+  const quickOnce = useSingleFlight();
+  const handleQuickAdd = () => void quickOnce(quickAdd);
+  const quickAdd = async () => {
+    const amt = Math.round(parseFloat(quickAmount) * 100) / 100;
+    if (!amt || amt <= 0 || amt > MAX_AMOUNT) return;
     setQuickBusy(true);
     const { expense, error: addError } = await addExpense({
       category: quickCategory,
@@ -360,6 +364,11 @@ export default function OverviewPage() {
             savingsGoal={stats.savingsGoal}
             currency={stats.currency}
             onAddCash={() => setModalOpen(true)}
+            onLogExpense={addExpense}
+            lastBankSync={linkedAccounts.reduce<string | null>(
+              (latest, a) => (a.last_synced && (!latest || a.last_synced > latest) ? a.last_synced : latest),
+              null,
+            )}
           />
         )}
 
@@ -384,13 +393,13 @@ export default function OverviewPage() {
             />
           )}
           <StatCard
-            label={mode === 'business' ? 'Total Expenses' : 'Total Spent'}
+            label={mode === 'business' ? 'Total Expenses' : 'Spent this month'}
             value={formatCurrency(stats.totalSpent, stats.currency)}
             iconClass="stat-red"
             icon={<path d="M18 15l-6-6-6 6" />}
           />
           <StatCard
-            label={mode === 'business' ? 'Net Profit' : 'Balance'}
+            label={mode === 'business' ? 'Net Profit' : 'Income left this month (before bills)'}
             value={formatCurrency(stats.balance, stats.currency)}
             iconClass="stat-blue"
             icon={

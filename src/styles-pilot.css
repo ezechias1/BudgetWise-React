@@ -165,3 +165,93 @@ body.light select.pilot-select option { background: #fff; color: #111; }
     .sts-card { padding: 16px; }
     .pilot-panel { padding: 22px 18px; }
 }
+
+/* ---------- Pilot polish: touch targets and dropdowns ----------
+   Phones need roughly 40px+ to hit a control reliably. These lift the small
+   controls found in the pilot audit without changing their look. Some of
+   them set their size inline, hence the !important on height alone. */
+.btn-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 8px 6px;
+}
+.btn-small { min-height: 40px; }
+.sts-cash { min-height: 40px; padding: 8px 16px; }
+.sts-breakdown a,
+.sts-hint a {
+    display: inline-block;
+    padding: 6px 0;
+}
+.btn-move-expense,
+.btn-edit-expense,
+.btn-change-inline {
+    min-height: 36px !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+}
+.btn-delete { min-width: 36px; min-height: 36px; }
+.csv-import-kind-toggle button { min-height: 40px; }
+
+/* One-tap "Mark paid" inside a bill heads-up on the home card. */
+.sts-alerts li.sts-alert {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.sts-alert-btn {
+    flex-shrink: 0;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.sts-alert-btn:disabled { opacity: 0.55; cursor: default; }
+.sts-alert-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 420px) {
+    .sts-alerts li.sts-alert { flex-direction: column; align-items: stretch; }
+}
+
+/* A late bill on the Bills page. */
+.bills-row.is-late .bills-meta { color: #ef4444; opacity: 1; }
+
+/* Every single-choice dropdown gets the same arrow instead of the phone's or
+   browser's own. Background colours stay with each control's own rule; the
+   longhands below carry !important because several older rules use the
+   `background` shorthand, which would wipe the arrow. */
+select:not([multiple]):not([size]) {
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27rgba(255,255,255,0.6)%27 stroke-width=%272%27><path d=%27M6 9l6 6 6-6%27/></svg>") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 12px center !important;
+    background-size: 12px 12px !important;
+    padding-right: 34px !important;
+    cursor: pointer;
+}
+body.light select:not([multiple]):not([size]) {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%2712%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27rgba(0,0,0,0.55)%27 stroke-width=%272%27><path d=%27M6 9l6 6 6-6%27/></svg>") !important;
+}
+select:not([multiple]):not([size])::-ms-expand { display: none; }
+
+/* Phones: 16px text in fields stops iOS zooming in on every tap, now that
+   pinch-zoom is allowed again. */
+@media (max-width: 768px) {
+    input:not([type=checkbox]):not([type=radio]):not([type=range]),
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+}
+
+/* Bills: a little air under the phone header. */
+@media (max-width: 768px) {
+    #page-bills .page-header { margin-top: 10px; }
+}

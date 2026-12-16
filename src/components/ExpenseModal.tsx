@@ -13,6 +13,8 @@ import { reportWriteFailure } from '@/lib/db';
 import { isPendingTripReview } from '@/lib/trip-review';
 import { TripExpenseReviewPrompt } from '@/components/TripExpenseReviewPrompt';
 import type { Expense, NewExpense } from '@/types';
+import { MAX_AMOUNT } from '@/lib/money-input';
+import { useSingleFlight } from '@/hooks/useSingleFlight';
 
 interface Props {
   open: boolean;
@@ -61,6 +63,7 @@ export function ExpenseModal({
   const [recurring, setRecurring] = useState<'no' | 'weekly' | 'monthly'>('no');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const once = useSingleFlight();
   // Set once a just-saved expense lands inside a trip's date range and still
   // needs a Business/Personal decision — while this is set, the modal shows
   // TripExpenseReviewPrompt instead of the form, and cannot be dismissed.
@@ -161,11 +164,24 @@ export function ExpenseModal({
     }
   };
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    void once(submitExpense);
+  };
+
+  const submitExpense = async () => {
     const parsedAmount = parseFloat(amount);
     if (!category || !description || Number.isNaN(parsedAmount) || !date) {
       setError('Please fill in every field.');
+      return;
+    }
+    if (submitting) return;
+    if (parsedAmount <= 0) {
+      setError('Enter an amount above zero.');
+      return;
+    }
+    if (parsedAmount > MAX_AMOUNT) {
+      setError('That amount looks too big. Check it and try again.');
       return;
     }
     setSubmitting(true);
@@ -173,7 +189,7 @@ export function ExpenseModal({
     const { error: insertErr, expense } = await onSubmit({
       category,
       description,
-      amount: parsedAmount,
+      amount: Math.round(parsedAmount * 100) / 100,
       date,
       recurring,
     });

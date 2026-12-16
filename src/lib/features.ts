@@ -82,4 +82,12 @@ export const SHOW_FEATURE_TOUR: boolean = false;
  * Bump this when the consent wording changes in a way people must agree to
  * again. Everyone whose saved version differs sees the consent screen once.
  */
+/**
+ * BudgetSmart, the chat helper (bottom-right bubble). Off for the pilot: the
+ * partner plan defers the AI assistant until the numbers are proven, and the
+ * server key it needs isn't set, so it could only answer with an error.
+ * Nothing is deleted; set this to true to bring the bubble back.
+ */
+export const BUDGETSMART_ENABLED: boolean = false;
+
 export const POPIA_CONSENT_VERSION = '2026-12-pilot-1';

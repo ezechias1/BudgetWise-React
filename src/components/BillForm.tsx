@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { useCategories } from '@/hooks/useCategories';
 import type { NewBill } from '@/types';
+import { amountProblem, parseAmount } from '@/lib/money-input';
+import { useSingleFlight } from '@/hooks/useSingleFlight';
 
 interface Props {
   initial?: Partial<NewBill>;
@@ -19,11 +21,17 @@ export function BillForm({ initial, submitLabel, onSubmit, onCancel }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  const submit = async (e: FormEvent) => {
+  const once = useSingleFlight();
+  const submit = (e: FormEvent) => {
     e.preventDefault();
-    const value = Number(amount);
+    void once(save);
+  };
+
+  const save = async () => {
     if (!name.trim()) return setError('Give the bill a name.');
-    if (!Number.isFinite(value) || value <= 0) return setError('Enter an amount above zero.');
+    const problem = amountProblem(amount);
+    if (problem) return setError(problem);
+    const value = parseAmount(amount) as number;
     setBusy(true);
     setError('');
     const { error: err } = await onSubmit({
@@ -59,10 +67,11 @@ export function BillForm({ initial, submitLabel, onSubmit, onCancel }: Props) {
         <label htmlFor="bill-amount">Amount</label>
         <input
           id="bill-amount"
-          type="number"
+          type="text"
           inputMode="decimal"
-          min="0"
-          step="0.01"
+          autoComplete="off"
+          maxLength={16}
+          placeholder="e.g. 1500"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
         />

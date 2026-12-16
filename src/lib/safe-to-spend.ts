@@ -82,25 +82,71 @@ export interface BillDue {
 }
 
 /**
- * Bills that still go off before the next payday and haven't been marked
- * paid for that month. A bill due earlier in the cycle that was never
- * marked paid is treated as still owed (its date has passed but the money
- * hasn't been recorded), so it shows with inDays below 0.
+ * The dates a bill goes off inside a pay cycle. A cycle runs payday to
+ * payday, so it nearly always holds exactly one; at a month end with a
+ * short month it can hold none.
  */
-export function billsStillDue(bills: Bill[], cycle: PayCycle, today: Date): BillDue[] {
+export function billDatesInCycle(bill: Bill, cycle: PayCycle): Date[] {
+  const out: Date[] = [];
+  for (const offset of [0, 1]) {
+    const due = dayInMonth(cycle.start.getFullYear(), cycle.start.getMonth() + offset, bill.due_day);
+    if (due >= cycle.start && due < cycle.nextPayday) out.push(due);
+  }
+  return out;
+}
+
+const norm = (s: string | null | undefined) => (s ?? '').trim().toLowerCase();
+
+/**
+ * True when an expense named like the bill is already logged in this
+ * cycle (for example "Rent" logged by hand, or by "Mark paid"). Its money
+ * is already in "spent", so counting the bill again would take it off
+ * twice.
+ */
+export function billLoggedInCycle(bill: Bill, cycle: PayCycle, expenses: Expense[]): boolean {
+  const name = norm(bill.name);
+  if (!name) return false;
+  const from = isoDate(cycle.start);
+  const to = isoDate(cycle.nextPayday);
+  return expenses.some((e) => e.date >= from && e.date < to && norm(e.description) === name);
+}
+
+export type BillState =
+  | { kind: 'paid'; date: Date; logged: boolean }
+  | { kind: 'due'; date: Date; inDays: number }
+  | { kind: 'none'; date: Date };
+
+/**
+ * Where one bill stands in this cycle: paid, still due (a negative inDays
+ * means its date passed without it being marked paid), or not going off
+ * before payday at all.
+ */
+export function billState(bill: Bill, cycle: PayCycle, today: Date, expenses: Expense[] = []): BillState {
   const t = startOfDay(today);
+  const dates = billDatesInCycle(bill, cycle);
+  if (dates.length === 0) return { kind: 'none', date: nextDueDate(bill, cycle.nextPayday) };
+  const logged = billLoggedInCycle(bill, cycle, expenses);
+  const unpaid = dates.filter((d) => bill.last_paid_month !== monthOf(d));
+  if (unpaid.length === 0 || logged) return { kind: 'paid', date: dates[0], logged };
+  return { kind: 'due', date: unpaid[0], inDays: daysBetween(t, unpaid[0]) };
+}
+
+/**
+ * Bills that still go off before the next payday and haven't been marked
+ * paid for that month (or logged as an expense with the same name this
+ * cycle). A bill whose date passed without being marked paid is treated
+ * as still owed and shows with inDays below 0.
+ */
+export function billsStillDue(
+  bills: Bill[],
+  cycle: PayCycle,
+  today: Date,
+  expenses: Expense[] = [],
+): BillDue[] {
   const out: BillDue[] = [];
   for (const bill of bills) {
-    // A cycle spans at most two calendar months; check both occurrences.
-    const candidates = [
-      dayInMonth(cycle.start.getFullYear(), cycle.start.getMonth(), bill.due_day),
-      dayInMonth(cycle.start.getFullYear(), cycle.start.getMonth() + 1, bill.due_day),
-    ];
-    for (const due of candidates) {
-      if (due < cycle.start || due >= cycle.nextPayday) continue;
-      if (bill.last_paid_month === monthOf(due)) continue;
-      out.push({ bill, dueDate: due, inDays: daysBetween(t, due) });
-    }
+    const st = billState(bill, cycle, today, expenses);
+    if (st.kind === 'due') out.push({ bill, dueDate: st.date, inDays: st.inDays });
   }
   return out.sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime());
 }
@@ -150,7 +196,7 @@ export function computeSafeToSpend(input: SafeToSpendInput): SafeToSpend {
     .filter((e) => e.category === 'Savings')
     .reduce((s, e) => s + Number(e.amount), 0);
   const savingsReserved = round2(Math.max(0, input.savingsGoal - savedThisCycle));
-  const billsDue = billsStillDue(input.bills, cycle, input.today);
+  const billsDue = billsStillDue(input.bills, cycle, input.today, input.expenses);
   const billsDueTotal = round2(billsDue.reduce((s, b) => s + Number(b.bill.amount), 0));
   const safe = round2(input.income - spent - billsDueTotal - savingsReserved);
   const perDay = safe > 0 ? Math.floor((safe / cycle.daysLeft) * 100) / 100 : 0;

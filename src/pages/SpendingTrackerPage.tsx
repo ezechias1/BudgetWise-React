@@ -1117,7 +1117,7 @@ export default function SpendingTrackerPage() {
                   <button
                     className="btn-primary"
                     onClick={joinFamily}
-                    style={{ padding: '12px 24px', flexShrink: 0 }}
+                    style={{ padding: '12px 20px', flexShrink: 0, width: 'auto' }}
                   >
                     Join
                   </button>

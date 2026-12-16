@@ -24,7 +24,7 @@ import { setupParentNotificationPolling } from '@/lib/junior-notifications';
 import { maybeFireSundayReminder } from '@/lib/junior-sunday-reminder';
 import { ConsentGate } from './ConsentGate';
 import { PilotOnboarding } from './PilotOnboarding';
-import { JUNIOR_ENABLED } from '@/lib/features';
+import { BUDGETSMART_ENABLED, JUNIOR_ENABLED } from '@/lib/features';
 import type { Mode } from '@/types';
 
 /**
@@ -442,7 +442,7 @@ export function DashboardLayout() {
           a free-text assistant; hold it back until we know which this is,
           rather than flashing it at a child for a beat. Also hidden behind
           the account picker so it can't be clicked before a mode is chosen. */}
-      {user && !kidLoading && !isChild && !showAccountPicker && !pickerPending && (
+      {BUDGETSMART_ENABLED && user && !kidLoading && !isChild && !showAccountPicker && !pickerPending && (
         <BudgetSmartWidget />
       )}
     </>

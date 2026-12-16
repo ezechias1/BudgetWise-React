@@ -12,6 +12,7 @@
 import { swReadyOrNull } from './push-subscription';
 import { formatCurrency } from './format';
 import type { SafeToSpend } from './safe-to-spend';
+import type { Bill } from '@/types';
 
 export interface MoneyAlert {
   /** Stable id: the same alert is never shown twice on one day. */
@@ -19,6 +20,9 @@ export interface MoneyAlert {
   tone: 'warn' | 'danger';
   title: string;
   body: string;
+  /** For a bill alert: the bill and the payment it's about, for one-tap "Mark paid". */
+  bill?: Bill;
+  dueDate?: Date;
 }
 
 const DATE_FMT: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
@@ -53,6 +57,8 @@ export function buildMoneyAlerts(s: SafeToSpend, currency: string): MoneyAlert[]
         d.inDays < 0
           ? `${formatCurrency(d.bill.amount, currency)}. Mark it paid once it has gone off.`
           : `${formatCurrency(d.bill.amount, currency)} goes off soon.`,
+      bill: d.bill,
+      dueDate: d.dueDate,
     });
   }
   return alerts;

@@ -1,13 +1,13 @@
 import { ordinal } from './BillForm';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBills } from '@/hooks/useBills';
 import { usePilotSettings } from '@/hooks/usePilotSettings';
-import { computeSafeToSpend } from '@/lib/safe-to-spend';
+import { computeSafeToSpend, monthOf } from '@/lib/safe-to-spend';
 import { buildMoneyAlerts, notifyOncePerDay } from '@/lib/money-alerts';
-import { formatCurrency } from '@/lib/format';
-import type { Expense } from '@/types';
+import { formatCurrency, todayIso } from '@/lib/format';
+import type { Bill, Expense, NewExpense } from '@/types';
 
 interface Props {
   expenses: Expense[];
@@ -15,6 +15,10 @@ interface Props {
   savingsGoal: number;
   currency: string;
   onAddCash: () => void;
+  /** Logs an expense through the page's own list, so "spent" updates at once. */
+  onLogExpense?: (e: NewExpense) => Promise<{ error: string | null }>;
+  /** When linked bank data last came in, if there is any. */
+  lastBankSync?: string | null;
 }
 
 const DATE_FMT: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
@@ -23,10 +27,33 @@ const DATE_FMT: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
  * The pilot's home number: how much is safe to spend until payday after
  * bills still to come and this cycle's savings target.
  */
-export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAddCash }: Props) {
+export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAddCash, onLogExpense, lastBankSync }: Props) {
   const { user } = useAuth();
   const { settings } = usePilotSettings();
-  const { bills } = useBills();
+  const { bills, updateBill } = useBills();
+  const [payingId, setPayingId] = useState<string | null>(null);
+  const payingRef = useRef(false); // blocks a second fast tap before state updates
+  const [payError, setPayError] = useState('');
+
+  // One tap from the heads-up: log the payment as an expense and mark the
+  // bill paid for the date it was due, like "Mark paid" on the Bills page.
+  const markPaid = async (bill: Bill, due: Date) => {
+    if (payingRef.current || !onLogExpense) return;
+    payingRef.current = true;
+    setPayingId(bill.id);
+    setPayError('');
+    const logged = await onLogExpense({
+      amount: Number(bill.amount),
+      category: bill.category,
+      description: bill.name,
+      date: todayIso(),
+      recurring: 'no',
+    });
+    const res = logged.error ? logged : await updateBill(bill.id, { last_paid_month: monthOf(due) });
+    payingRef.current = false;
+    setPayingId(null);
+    if (res.error) setPayError(`Couldn't mark ${bill.name} paid: ${res.error}`);
+  };
 
   const s = useMemo(
     () =>
@@ -85,7 +112,7 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
             </div>
             <div>
               <dt>Spent so far</dt>
-              <dd>−{formatCurrency(s.spent, currency)}</dd>
+              <dd>{minus(s.spent)}{formatCurrency(s.spent, currency)}</dd>
             </div>
             <div>
               <dt>
@@ -93,12 +120,12 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
                   {s.billsDue.length} {s.billsDue.length === 1 ? 'bill' : 'bills'} still to come
                 </Link>
               </dt>
-              <dd>−{formatCurrency(s.billsDueTotal, currency)}</dd>
+              <dd>{minus(s.billsDueTotal)}{formatCurrency(s.billsDueTotal, currency)}</dd>
             </div>
             {s.savingsReserved > 0 && (
               <div>
                 <dt>Savings still to put away</dt>
-                <dd>−{formatCurrency(s.savingsReserved, currency)}</dd>
+                <dd>{minus(s.savingsReserved)}{formatCurrency(s.savingsReserved, currency)}</dd>
               </div>
             )}
           </dl>
@@ -109,10 +136,28 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
         <ul className="sts-alerts">
           {alerts.map((a) => (
             <li key={a.key} className={`sts-alert sts-alert-${a.tone}`}>
-              <strong>{a.title}.</strong> {a.body}
+              <span>
+                <strong>{a.title}.</strong> {a.body}
+              </span>
+              {a.bill && a.dueDate && onLogExpense && (
+                <button
+                  type="button"
+                  className="sts-alert-btn"
+                  disabled={payingId !== null}
+                  onClick={() => void markPaid(a.bill!, a.dueDate!)}
+                >
+                  {payingId === a.bill.id ? 'Saving…' : 'Mark paid'}
+                </button>
+              )}
             </li>
           ))}
         </ul>
+      )}
+
+      {payError && (
+        <p className="auth-error" role="alert">
+          {payError}
+        </p>
       )}
 
       {settings.paydayDay ? (
@@ -126,7 +171,18 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
           count to your real pay date.
         </p>
       )}
+      <p className="sts-note">
+        {lastBankSync
+          ? `Uses what you've logged and bank data from ${new Date(lastBankSync).toLocaleDateString(undefined, DATE_FMT)}.`
+          : "Uses only what you've logged."}{' '}
+        Spending you haven't added isn't counted yet.
+      </p>
       <p className="sts-disclaimer">Information only, not financial advice.</p>
     </section>
   );
+}
+
+/** A minus sign before an amount taken off, but not before zero. */
+function minus(n: number): string {
+  return n > 0 ? '−' : '';
 }

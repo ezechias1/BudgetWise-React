@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useBills } from '@/hooks/useBills';
 import { useExpenses } from '@/hooks/useExpenses';
 import { usePilotSettings } from '@/hooks/usePilotSettings';
@@ -6,7 +6,7 @@ import { useUserSettings } from '@/hooks/useUserSettings';
 import { BillForm } from '@/components/BillForm';
 import { PaydayPicker } from '@/components/PaydayPicker';
 import { formatCurrency, todayIso } from '@/lib/format';
-import { monthOf, nextDueDate } from '@/lib/safe-to-spend';
+import { billState, monthOf, payCycle, type BillState } from '@/lib/safe-to-spend';
 import type { Bill } from '@/types';
 
 const DATE_FMT: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short' };
@@ -23,6 +23,9 @@ export default function BillsPage() {
   const [editing, setEditing] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  // State updates land after the tap; a ref blocks a second tap that comes
+  // in before then, so a fast double-tap can't log the payment twice.
+  const busyRef = useRef(false);
   const [message, setMessage] = useState('');
   const [paydaySaved, setPaydaySaved] = useState('');
 
@@ -35,15 +38,17 @@ export default function BillsPage() {
   }, []);
 
   const today = new Date();
-  const thisMonth = monthOf(today);
+  const cycle = payCycle(today, pilot.settings.paydayDay);
 
+  // Each bill's place in this pay cycle, so this page says the same thing
+  // as the home card: paid, overdue, or the day it goes off before payday.
   const rows = useMemo(
     () =>
       bills
-        .map((b) => ({ bill: b, next: nextDueDate(b, today) }))
-        .sort((a, b) => a.next.getTime() - b.next.getTime()),
+        .map((b) => ({ bill: b, state: billState(b, cycle, today, expenses) }))
+        .sort((a, b) => rank(a.state) - rank(b.state) || a.state.date.getTime() - b.state.date.getTime()),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [bills],
+    [bills, expenses, pilot.settings.paydayDay],
   );
 
   const total = bills.reduce((sum, b) => sum + Number(b.amount), 0);
@@ -66,7 +71,17 @@ export default function BillsPage() {
     return [...seen.values()].slice(0, 5);
   }, [bills, expenses]);
 
-  const markPaid = async (bill: Bill, alsoLogExpense: boolean) => {
+  const markPaid = async (bill: Bill, state: BillState, alsoLogExpense: boolean) => {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    try {
+      await doMarkPaid(bill, state, alsoLogExpense);
+    } finally {
+      busyRef.current = false;
+    }
+  };
+
+  const doMarkPaid = async (bill: Bill, state: BillState, alsoLogExpense: boolean) => {
     setBusyId(bill.id);
     setMessage('');
     if (alsoLogExpense) {
@@ -83,14 +98,19 @@ export default function BillsPage() {
         return;
       }
     }
-    const { error } = await updateBill(bill.id, { last_paid_month: thisMonth });
+    // Mark the month of the payment this cycle is waiting for, not today's
+    // month: a bill due on the 28th, paid on the 2nd, belongs to the 28th.
+    const { error } = await updateBill(bill.id, { last_paid_month: monthOf(state.date) });
     setBusyId(null);
     if (error) setMessage(`Couldn't mark it paid: ${error}`);
   };
 
   const undoPaid = async (bill: Bill) => {
+    if (busyRef.current) return;
+    busyRef.current = true;
     setBusyId(bill.id);
     const { error } = await updateBill(bill.id, { last_paid_month: null });
+    busyRef.current = false;
     setBusyId(null);
     if (error) setMessage(`Couldn't undo: ${error}`);
   };
@@ -194,8 +214,8 @@ export default function BillsPage() {
           </div>
         ) : (
           <ul className="bills-list">
-            {rows.map(({ bill, next }) => {
-              const paid = bill.last_paid_month === thisMonth;
+            {rows.map(({ bill, state }) => {
+              const paid = state.kind === 'paid';
               if (editing === bill.id) {
                 return (
                   <li key={bill.id} className="bills-row bills-row-edit">
@@ -213,17 +233,19 @@ export default function BillsPage() {
                 );
               }
               return (
-                <li key={bill.id} className={`bills-row${paid ? ' is-paid' : ''}`}>
+                <li
+                  key={bill.id}
+                  className={`bills-row${paid ? ' is-paid' : ''}${state.kind === 'due' && state.inDays < 0 ? ' is-late' : ''}`}
+                >
                   <div className="bills-main">
                     <span className="bills-name">{bill.name}</span>
                     <span className="bills-meta">
-                      {paid ? 'Paid this month' : `Next: ${next.toLocaleDateString(undefined, DATE_FMT)}`} ·{' '}
-                      {bill.category}
+                      {describe(state)} · {bill.category}
                     </span>
                   </div>
                   <span className="bills-amount">{formatCurrency(Number(bill.amount), currency)}</span>
                   <div className="bills-actions">
-                    {paid ? (
+                    {paid && state.logged ? null : paid ? (
                       <button
                         type="button"
                         className="btn-link"
@@ -232,13 +254,13 @@ export default function BillsPage() {
                       >
                         Undo paid
                       </button>
-                    ) : (
+                    ) : state.kind === 'none' ? null : (
                       <>
                         <button
                           type="button"
                           className="btn-primary btn-small"
                           disabled={busyId === bill.id}
-                          onClick={() => void markPaid(bill, true)}
+                          onClick={() => void markPaid(bill, state, true)}
                           title="Marks it paid and adds it to your expenses"
                         >
                           Mark paid
@@ -247,7 +269,7 @@ export default function BillsPage() {
                           type="button"
                           className="btn-link"
                           disabled={busyId === bill.id}
-                          onClick={() => void markPaid(bill, false)}
+                          onClick={() => void markPaid(bill, state, false)}
                           title="Marks it paid without adding a new expense"
                         >
                           Already logged
@@ -269,4 +291,18 @@ export default function BillsPage() {
       </div>
     </section>
   );
+}
+
+function rank(s: BillState): number {
+  return s.kind === 'due' ? 0 : s.kind === 'none' ? 1 : 2;
+}
+
+function describe(s: BillState): string {
+  const when = s.date.toLocaleDateString(undefined, DATE_FMT);
+  if (s.kind === 'paid') return s.logged ? `Logged as an expense this cycle` : `Paid for ${when}`;
+  if (s.kind === 'none') return `Not due before payday · next ${when}`;
+  if (s.inDays < 0) return `Overdue: was due ${when}`;
+  if (s.inDays === 0) return 'Due today';
+  if (s.inDays === 1) return 'Due tomorrow';
+  return `Due ${when}`;
 }

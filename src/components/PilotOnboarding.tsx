@@ -6,6 +6,8 @@ import { useBills } from '@/hooks/useBills';
 import { BillForm } from './BillForm';
 import { PaydayPicker } from './PaydayPicker';
 import { formatCurrency } from '@/lib/format';
+import { amountProblem, parseAmount } from '@/lib/money-input';
+import { useSingleFlight } from '@/hooks/useSingleFlight';
 
 /**
  * Short setup after consent: income and payday, main bills, savings target.
@@ -23,6 +25,7 @@ export function PilotOnboarding({ children }: { children: ReactNode }) {
   const [goal, setGoal] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const once = useSingleFlight();
 
   if (mode === 'business' || !pilot.ready || pilot.settings.onboardingDoneAt) return <>{children}</>;
 
@@ -30,12 +33,15 @@ export function PilotOnboarding({ children }: { children: ReactNode }) {
     await pilot.update({ onboardingDoneAt: new Date().toISOString() });
   };
 
-  const saveStep1 = async () => {
+  const saveStep1 = () => once(step1);
+  const step1 = async () => {
     setError('');
-    const value = Number(income);
-    if (income && (!Number.isFinite(value) || value < 0)) return setError('Enter your take-home pay as a number.');
+    if (saving) return;
+    const value = parseAmount(income) ?? 0;
+    if (income.trim() && amountProblem(income, { allowZero: true }))
+      return setError(amountProblem(income, { allowZero: true }));
     setSaving(true);
-    if (income) {
+    if (income.trim()) {
       const res = await settings.updateSettings({ income: value });
       if (res.error) {
         setSaving(false);
@@ -47,12 +53,14 @@ export function PilotOnboarding({ children }: { children: ReactNode }) {
     setStep(1);
   };
 
-  const saveStep3 = async () => {
+  const saveStep3 = () => once(step3);
+  const step3 = async () => {
     setError('');
-    const value = Number(goal);
-    if (goal && (!Number.isFinite(value) || value < 0)) return setError('Enter an amount as a number.');
+    if (saving) return;
+    const value = parseAmount(goal) ?? 0;
+    if (goal.trim() && amountProblem(goal, { allowZero: true })) return setError(amountProblem(goal, { allowZero: true }));
     setSaving(true);
-    if (goal) {
+    if (goal.trim()) {
       const res = await settings.updateSettings({ savings_goal: value });
       if (res.error) {
         setSaving(false);
@@ -76,9 +84,10 @@ export function PilotOnboarding({ children }: { children: ReactNode }) {
               <label htmlFor="onb-income">Take-home pay</label>
               <input
                 id="onb-income"
-                type="number"
+                type="text"
                 inputMode="decimal"
-                min="0"
+                autoComplete="off"
+                maxLength={16}
                 placeholder={settings.income ? String(settings.income) : 'e.g. 18000'}
                 value={income}
                 onChange={(e) => setIncome(e.target.value)}
@@ -122,9 +131,10 @@ export function PilotOnboarding({ children }: { children: ReactNode }) {
               <label htmlFor="onb-goal">Monthly savings target</label>
               <input
                 id="onb-goal"
-                type="number"
+                type="text"
                 inputMode="decimal"
-                min="0"
+                autoComplete="off"
+                maxLength={16}
                 placeholder={settings.savingsGoal ? String(settings.savingsGoal) : 'e.g. 1000'}
                 value={goal}
                 onChange={(e) => setGoal(e.target.value)}
