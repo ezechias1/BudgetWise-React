@@ -46,7 +46,16 @@ export function resetDemoData(): void {
     const keys: string[] = [];
     for (let i = 0; i < window.localStorage.length; i++) {
       const k = window.localStorage.key(i);
-      if (k && k.startsWith('bw-demo-db-')) keys.push(k);
+      // The made-up data, plus the "already agreed" and "already saw the
+      // walkthrough" marks of the demo people, so the demo starts from the top.
+      if (
+        k &&
+        (k.startsWith('bw-demo-db-') ||
+          k.startsWith('bw-test-consent-') ||
+          k.startsWith('budgetwise-tour-layout2:00000000-0000-4000-8000-0000000000d'))
+      ) {
+        keys.push(k);
+      }
     }
     keys.forEach((k) => window.localStorage.removeItem(k));
   } catch {
@@ -263,7 +272,9 @@ export function createDemoSupabase(): unknown {
   const info = getMarketInfo();
   const base = PERSONAS[market];
   const name = market === 'CA' && getLang() === 'fr' ? FRENCH_CA.name! : base.name;
-  const n = { ZA: 1, US: 2, CA: 3, DE: 4 }[market];
+  // French Canada gets its own demo person, so its walkthrough shows once
+  // too, apart from English Canada.
+  const n = market === 'CA' && getLang() === 'fr' ? 5 : { ZA: 1, US: 2, CA: 3, DE: 4 }[market];
   const userId = `00000000-0000-4000-8000-0000000000d${n}`;
   const user = {
     id: userId,

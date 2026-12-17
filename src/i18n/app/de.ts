@@ -289,6 +289,7 @@ export const de: Record<string, string> = {
   "Date": "Datum",
   "Decline": "Ablehnen",
   "Delete": "Löschen",
+  "Delete {name}": "{name} löschen",
   "Delete \"{name}\"? Its expenses stay, just untagged from the trip.": "„{name}“ löschen? Die Ausgaben bleiben, nur ohne Reise-Zuordnung.",
   "Delete Expenses & Savings": "Ausgaben & Ersparnisse löschen",
   "Delete absolutely everything tied to this account": "Alles löschen, was mit diesem Konto verbunden ist",

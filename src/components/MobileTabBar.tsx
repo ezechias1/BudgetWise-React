@@ -47,7 +47,7 @@ export function MobileTabBar() {
     navigate('/dashboard');
   };
 
-  const modeName = mode === 'personal' ? 'Personal' : mode === 'business' ? 'Business' : 'Family';
+  const modeName = mode === 'personal' ? t('Personal') : mode === 'business' ? t('Business') : t('Family');
 
   return (
     <>

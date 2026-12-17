@@ -193,13 +193,19 @@ export function setLang(lang: AppLang): void {
 const CONSENT_KEY_PREFIX = 'bw-test-consent-';
 export const TEST_CONSENT_VERSION = '2026-12-test-1';
 
+// Consent is saved per country, and per language where a country has two
+// (French Canada), so each version shows its own consent screen once.
+function consentKey(): string {
+  return CONSENT_KEY_PREFIX + CURRENT_MARKET + (CURRENT_LANG === 'fr' ? '-fr' : '');
+}
+
 export function hasTestConsent(): boolean {
-  return read(CONSENT_KEY_PREFIX + CURRENT_MARKET) === TEST_CONSENT_VERSION;
+  return read(consentKey()) === TEST_CONSENT_VERSION;
 }
 
 export function saveTestConsent(): void {
   try {
-    window.localStorage.setItem(CONSENT_KEY_PREFIX + CURRENT_MARKET, TEST_CONSENT_VERSION);
+    window.localStorage.setItem(consentKey(), TEST_CONSENT_VERSION);
   } catch {
     // ignore
   }

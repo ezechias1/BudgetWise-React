@@ -801,7 +801,7 @@ export default function OverviewPage() {
                             className="category-badge"
                             style={{ background: `${color}20`, color }}
                           >
-                            {e.category}
+                            {t(e.category)}
                           </span>
                         </td>
                         <td>{e.description}</td>
@@ -856,7 +856,7 @@ export default function OverviewPage() {
                                   }
                                   refresh();
                                 }}
-                                aria-label={`Delete ${e.description}`}
+                                aria-label={t("Delete {name}", { name: e.description })}
                               >
                                 <svg
                                   viewBox="0 0 24 24"
