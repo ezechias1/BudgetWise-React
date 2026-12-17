@@ -949,7 +949,7 @@ export default function SpendingTrackerPage() {
                     <button
                       className="btn-primary"
                       onClick={() => approveMember(p, mode === 'family' ? pendingRoles[p.id] ?? 'partner' : p.role || 'member')}
-                      style={{ padding: '6px 12px', fontSize: '0.8rem' }}
+                      style={{ padding: '6px 14px', fontSize: '0.8rem', minHeight: 36, flex: '0 0 auto' }}
                     >
                       Approve
                     </button>
@@ -957,8 +957,10 @@ export default function SpendingTrackerPage() {
                       className="btn-primary"
                       onClick={() => removeLinkedMember(p)}
                       style={{
-                        padding: '6px 12px',
+                        padding: '6px 14px',
                         fontSize: '0.8rem',
+                        minHeight: 36,
+                        flex: '0 0 auto',
                         background: 'rgba(239,68,68,0.12)',
                         color: '#ef4444',
                       }}
@@ -1064,8 +1066,10 @@ export default function SpendingTrackerPage() {
                       className="btn-primary"
                       onClick={() => removeLinkedMember(l)}
                       style={{
-                        padding: '6px 12px',
+                        padding: '6px 14px',
                         fontSize: '0.8rem',
+                        minHeight: 36,
+                        flex: '0 0 auto',
                         background: 'rgba(239,68,68,0.12)',
                         color: '#ef4444',
                       }}

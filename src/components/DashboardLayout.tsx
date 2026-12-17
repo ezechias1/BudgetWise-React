@@ -362,7 +362,7 @@ export function DashboardLayout() {
               You&rsquo;ve joined <strong>{c.name}</strong>
               {c.kind === 'stokvel'
                 ? ' — you can see contributions and payouts now.'
-                : ' — you can see the shared budget now.'}
+                : ' — you can see the shared budget and bills now.'}
             </span>
             <button
               type="button"

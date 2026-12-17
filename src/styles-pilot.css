@@ -689,3 +689,4 @@ body.light .family-role-select option { background: #fff; color: #111; }
 }
 .family-move-bills input[type='checkbox'] { accent-color: var(--accent); width: 18px; height: 18px; flex-shrink: 0; }
 #pendingApprovalsList > div { flex-wrap: wrap; }
+.invite-result > button { min-width: 36px; min-height: 36px; }
