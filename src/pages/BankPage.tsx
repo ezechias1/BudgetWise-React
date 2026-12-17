@@ -1,4 +1,4 @@
-import { getMarketInfo, isSouthAfrica } from '@/lib/market';
+import { getMarketInfo, isSouthAfrica, formatDay } from '@/lib/market';
 import { t } from '@/i18n/app';
 import {
   useCallback,
@@ -725,7 +725,7 @@ export default function BankPage() {
                       }}
                     >
                       <td style={{ padding: '6px 10px', whiteSpace: 'nowrap' }}>
-                        {tx.date}
+                        {formatDay(tx.date)}
                       </td>
                       <td
                         style={{

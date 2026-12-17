@@ -1,3 +1,4 @@
+import { formatDay } from '@/lib/market';
 import { t as tx } from '@/i18n/app';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
@@ -1162,7 +1163,7 @@ export default function SpendingTrackerPage() {
                           opacity: 0.5,
                         }}
                       >
-                        {s.category} • {s.date}
+                        {tx(s.category)} • {formatDay(s.date)}
                       </div>
                     </div>
                     <div style={{ fontWeight: 700 }}>

@@ -1,3 +1,4 @@
+import { formatPct } from '@/lib/market';
 import { t } from '@/i18n/app';
 import { formatCurrency } from '@/lib/format';
 
@@ -34,7 +35,7 @@ export function BudgetRing({ income, totalSpent, balance, currency }: Props) {
             />
           </svg>
           <div className="budget-ring-text">
-            <span className="budget-ring-pct">{Math.round(pct)}%</span>
+            <span className="budget-ring-pct">{formatPct(Math.round(pct))}</span>
             <span className="budget-ring-label">{t("spent")}</span>
           </div>
         </div>

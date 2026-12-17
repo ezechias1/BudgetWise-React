@@ -1,3 +1,4 @@
+import { formatDay } from '@/lib/market';
 import { t } from '@/i18n/app';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -148,7 +149,7 @@ export function GlobalSearch() {
                         <div className="search-result-info">
                           <div className="search-result-title">{e.description}</div>
                           <div className="search-result-meta">
-                            {e.category} • {e.date}
+                            {t(e.category)} • {formatDay(e.date)}
                           </div>
                         </div>
                         <div className="search-result-amount">

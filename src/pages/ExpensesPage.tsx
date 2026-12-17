@@ -1,5 +1,5 @@
 import { t } from '@/i18n/app';
-import { appLocale } from '@/lib/market';
+import { appLocale, formatDay } from '@/lib/market';
 import {
   useCallback,
   useEffect,
@@ -701,7 +701,7 @@ export default function ExpensesPage() {
               </div>
               {overLimitCategories.map((o) => (
                 <div key={o.category}>
-                  <strong>{o.category}</strong>: {formatCurrency(o.spent, currency)}{' '}{t("spent of")}{' '}
+                  <strong>{t(o.category)}</strong>: {formatCurrency(o.spent, currency)}{' '}{t("spent of")}{' '}
                   {formatCurrency(o.limit, currency)}{' '}{t("limit")}
                 </div>
               ))}
@@ -850,7 +850,7 @@ export default function ExpensesPage() {
                           else if (diff > 50) setEditTargetId(e.id);
                         }}
                       >
-                        <td>{e.date}</td>
+                        <td>{formatDay(e.date)}</td>
                         <td>
                           <span
                             className="category-badge"
@@ -1091,12 +1091,12 @@ export default function ExpensesPage() {
                   marginBottom: 16,
                 }}
               >
-                <div style={{ fontWeight: 600 }}>{target.category}</div>
+                <div style={{ fontWeight: 600 }}>{t(target.category)}</div>
                 <div style={{ opacity: 0.5, fontSize: '0.85rem' }}>
                   {target.description} — {formatCurrency(target.amount, currency)}
                 </div>
                 <div style={{ opacity: 0.35, fontSize: '0.75rem', marginTop: 4 }}>
-                  {target.date}
+                  {formatDay(target.date)}
                 </div>
               </div>
               <p style={{ opacity: 0.6, fontSize: '0.85rem' }}>{t("Move to:")}</p>

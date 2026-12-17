@@ -1,3 +1,4 @@
+import { formatDay } from '@/lib/market';
 import { t } from '@/i18n/app';
 import { useState } from 'react';
 import { usePendingExpenses } from '@/hooks/usePendingExpenses';
@@ -79,7 +80,7 @@ export function ExpenseReviewInbox({ queue, onReviewed }: Props) {
                   {p.description || t("Unknown merchant")}
                 </div>
                 <div style={{ fontSize: '0.78rem', opacity: 0.6 }}>
-                  {p.date} · {SOURCE_LABELS[p.source] ?? p.source}
+                  {formatDay(p.date)} · {SOURCE_LABELS[p.source] ?? p.source}
                 </div>
               </div>
               <div style={{ fontWeight: 800, whiteSpace: 'nowrap' }}>

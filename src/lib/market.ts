@@ -151,6 +151,29 @@ export function appLocale(): string | undefined {
   }
 }
 
+/** A percent the local way: 52% in English, 52 % in French and German. */
+export function formatPct(n: number): string {
+  return CURRENT_LANG === 'fr' || CURRENT_LANG === 'de' ? `${n}\u00a0%` : `${n}%`;
+}
+
+/**
+ * A saved day (2026-12-17) shown the way people write dates in the test
+ * country: Dec 17, 2026 (US), 17 déc. 2026 (French Canada), 17.12.2026
+ * (Germany). South Africa keeps showing the saved day as before.
+ */
+export function formatDay(value: string | null | undefined): string {
+  if (!value) return '';
+  if (CURRENT_MARKET === 'ZA') return value;
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+  if (!m) return value;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  const opts: Intl.DateTimeFormatOptions =
+    CURRENT_MARKET === 'DE'
+      ? { day: '2-digit', month: '2-digit', year: 'numeric' }
+      : { day: 'numeric', month: 'short', year: 'numeric' };
+  return d.toLocaleDateString(appLocale(), opts);
+}
+
 /**
  * The currency a test country forces, or null in South Africa (where the
  * person's own saved currency is used, as before).

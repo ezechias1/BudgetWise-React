@@ -1,3 +1,4 @@
+import { formatDay } from '@/lib/market';
 import { t as tx } from '@/i18n/app';
 import { useCallback, useEffect, useState } from 'react';
 import { TripModal } from '@/components/TripModal';
@@ -369,7 +370,7 @@ function TripDetail({ trip, currency, income, onBack }: TripDetailProps) {
                 const color = CATEGORY_COLORS[e.category] ?? '#6b7280';
                 return (
                   <tr key={e.id}>
-                    <td>{e.date}</td>
+                    <td>{formatDay(e.date)}</td>
                     <td>
                       <span className="category-badge" style={{ background: `${color}20`, color }}>
                         {e.category}

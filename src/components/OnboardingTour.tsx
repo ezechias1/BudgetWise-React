@@ -161,6 +161,14 @@ export function OnboardingTour() {
   // so closing the app mid-tour, a new device, or the installed app (which
   // keeps its own storage) all brought it back on the next sign-in.
   // Now it's marked as seen on the account the moment it appears.
+  // While the walkthrough is open, tell the page, so the test copy's
+  // country badge can step out of the way of its buttons.
+  useEffect(() => {
+    if (!visible) return;
+    document.body.classList.add('tour-active');
+    return () => document.body.classList.remove('tour-active');
+  }, [visible]);
+
   const userId = user?.id;
   useEffect(() => {
     if (!userId) return;

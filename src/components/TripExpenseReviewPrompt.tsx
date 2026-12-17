@@ -1,3 +1,4 @@
+import { formatDay } from '@/lib/market';
 import { t } from '@/i18n/app';
 import { formatCurrency } from '@/lib/format';
 import type { Expense } from '@/types';
@@ -22,7 +23,7 @@ export function TripExpenseReviewPrompt({ expense, currency, onChoose, submittin
       <div className="trip-review-standalone-summary">
         <div className="trip-review-standalone-desc">{expense.description}</div>
         <div className="trip-review-standalone-meta">
-          {expense.date} &middot; {formatCurrency(expense.amount, currency)}
+          {formatDay(expense.date)} &middot; {formatCurrency(expense.amount, currency)}
         </div>
       </div>
       <p className="trip-review-standalone-question">

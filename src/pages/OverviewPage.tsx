@@ -1,5 +1,5 @@
 import { t } from '@/i18n/app';
-import { appLocale } from '@/lib/market';
+import { appLocale, formatDay } from '@/lib/market';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { scanReceipt, type ParsedReceipt } from '@/lib/receipt-scan';
@@ -706,7 +706,9 @@ export default function OverviewPage() {
           const current = stats.trend[stats.trend.length - 1].total;
           const prev = stats.trend[stats.trend.length - 2].total;
           if (prev === 0 && current === 0) return null;
-          const prevLabel = stats.trend[stats.trend.length - 2].label;
+          // Short month names can end in a full stop ("nov."); drop it so the
+          // sentence doesn't end in two.
+          const prevLabel = stats.trend[stats.trend.length - 2].label.replace(/\.$/, '');
           if (prev === 0) {
             return (
               <div
@@ -795,7 +797,7 @@ export default function OverviewPage() {
                     const isOwnRow = e.user_id === user?.id;
                     return (
                       <tr key={e.id}>
-                        <td>{e.date}</td>
+                        <td>{formatDay(e.date)}</td>
                         <td>
                           <span
                             className="category-badge"
@@ -1003,7 +1005,7 @@ export default function OverviewPage() {
                 {moveTarget.description} — {formatCurrency(moveTarget.amount, stats.currency)}
               </div>
               <div className="drill-item" style={{ fontSize: '0.75rem', marginTop: 4 }}>
-                {moveTarget.date}
+                {formatDay(moveTarget.date)}
               </div>
             </div>
             <p className="modal-desc" style={{ marginBottom: 12 }}>{t("Move to:")}</p>
