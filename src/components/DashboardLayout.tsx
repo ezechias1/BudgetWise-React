@@ -358,12 +358,20 @@ export function DashboardLayout() {
             what marks it read — there's no separate "seen" state to drift. */}
         {joinConfirmations.map((c) => (
           <div key={c.key} role="status" className="invite-result is-joined">
-            <span>
-              You&rsquo;ve joined <strong>{c.name}</strong>
-              {c.kind === 'stokvel'
-                ? ' — you can see contributions and payouts now.'
-                : ' — you can see the shared budget and bills now.'}
-            </span>
+            {c.kind === 'handover' ? (
+              <span>
+                {c.from} closed their account, so you now run{' '}
+                <strong>{c.name}</strong>. Shared bills and spending stayed, and
+                you can approve new members.
+              </span>
+            ) : (
+              <span>
+                You&rsquo;ve joined <strong>{c.name}</strong>
+                {c.kind === 'stokvel'
+                  ? ' — you can see contributions and payouts now.'
+                  : ' — you can see the shared budget and bills now.'}
+              </span>
+            )}
             <button
               type="button"
               onClick={() => acknowledge(c.key)}

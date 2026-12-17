@@ -2,13 +2,15 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 
-export type JoinKind = 'family' | 'stokvel';
+export type JoinKind = 'family' | 'stokvel' | 'handover';
 
 export interface JoinConfirmation {
   /** Stable key for acknowledgement — `${kind}:${groupId}`. */
   key: string;
   kind: JoinKind;
   name: string;
+  /** For 'handover': the name of the person who left. */
+  from?: string;
 }
 
 const ACK_KEY = 'bw-acked-joins';
@@ -77,7 +79,7 @@ export function useJoinConfirmations() {
     (async () => {
       const acked = new Set(readAcked());
 
-      const [famRes, stokRes] = await Promise.all([
+      const [famRes, stokRes, handRes] = await Promise.all([
         supabase
           .from('family_links')
           .select('group_id, approved, family_groups(family_name)')
@@ -92,6 +94,13 @@ export function useJoinConfirmations() {
           .eq('user_id', user.id)
           .eq('approved', true)
           .neq('role', 'owner'),
+        // A family handed to this person because its owner deleted their
+        // account (see 20261218000000_family_owner_handover.sql).
+        supabase
+          .from('family_groups')
+          .select('id, family_name, handed_over_from, handed_over_at')
+          .eq('owner_id', user.id)
+          .not('handed_over_at', 'is', null),
       ]);
       if (cancelled) return;
 
@@ -115,6 +124,19 @@ export function useJoinConfirmations() {
           kind: 'stokvel',
           name: embedded(r.stokvel_groups, 'name') ?? 'your stokvel',
         });
+      }
+
+      for (const r of (handRes.data ?? []) as Record<string, unknown>[]) {
+        // The time is part of the key, so a second handover shows again.
+        const key = `handover:${String(r.id)}:${String(r.handed_over_at)}`;
+        if (acked.has(key)) continue;
+        const famName = typeof r.family_name === 'string' && r.family_name.trim()
+          ? r.family_name
+          : 'your family';
+        const from = typeof r.handed_over_from === 'string' && r.handed_over_from.trim()
+          ? r.handed_over_from
+          : 'The previous owner';
+        found.push({ key, kind: 'handover', name: famName, from });
       }
 
       setItems(found);
