@@ -475,10 +475,10 @@ function pushPromptKey(userId: string) {
 }
 
 const PUSH_NOTES: Record<EnablePushResult, string> = {
-  on: 'Reminders are on for this device.',
+  on: tx('Reminders are on for this device.'),
   blocked:
-    'Your browser has blocked notifications for BudgetWise. You can allow them in your browser’s site settings, then turn reminders on in Account.',
-  dismissed: 'No problem. You can turn reminders on later in Account.',
-  unsupported: 'This browser can’t show notifications.',
-  failed: 'Reminders couldn’t be turned on for this device. You can try again later in Account.',
+    tx('Your browser has blocked notifications for BudgetWise. You can allow them in your browser’s site settings, then turn reminders on in Account.'),
+  dismissed: tx('No problem. You can turn reminders on later in Account.'),
+  unsupported: tx('This browser can’t show notifications.'),
+  failed: tx('Reminders couldn’t be turned on for this device. You can try again later in Account.'),
 };

@@ -823,7 +823,7 @@ export default function BankPage() {
               >
                 {csvImporting
                   ? `Importing ${csvProgress} / ${csvPreview.length}...`
-                  : t("Import {length} Transaction{v2}", { length: csvPreview.length, v2: csvPreview.length !== 1 ? 's' : '' })}
+                  : (csvPreview.length === 1 ? t("Import 1 Transaction") : t("Import {length} Transactions", { length: csvPreview.length }))}
               </button>
             </div>
 

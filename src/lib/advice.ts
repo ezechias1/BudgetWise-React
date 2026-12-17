@@ -142,7 +142,7 @@ export function buildAdvice(
         type: 'info',
         icon: 'piggy',
         title: t("Saving for {name}", { name: goal.name }),
-        text: t("{v1} to go. At {v2}/month, about {monthsLeft} month{v4} left.", { v1: formatCurrency(goal.target_amount - goal.saved_amount, currency), v2: formatCurrency(goal.monthly_contribution, currency), monthsLeft, v4: monthsLeft === 1 ? '' : 's' }),
+        text: t("{v1} to go. At {v2}/month, about {monthsLeft} {v4} left.", { v1: formatCurrency(goal.target_amount - goal.saved_amount, currency), v2: formatCurrency(goal.monthly_contribution, currency), monthsLeft, v4: monthsLeft === 1 ? t('month') : t('months') }),
       });
     }
   }
@@ -158,7 +158,7 @@ export function buildAdvice(
       type: 'info',
       icon: 'chart',
       title: t("50/30/20 Rule"),
-      text: t("Needs: {v1}% (50%) | Wants: {v2}% (30%) | Savings: {v3}% (20%). {v4}", { v1: Math.round(nPct), v2: Math.round(wPct), v3: Math.round(100 - nPct - wPct), v4: onTrack ? "You're on track!" : 'Adjust spending to hit these targets.' }),
+      text: t("Needs: {v1}% (50%) | Wants: {v2}% (30%) | Savings: {v3}% (20%). {v4}", { v1: Math.round(nPct), v2: Math.round(wPct), v3: Math.round(100 - nPct - wPct), v4: onTrack ? t("You're on track!") : t('Adjust spending to hit these targets.') }),
     });
   }
 
@@ -197,11 +197,11 @@ export function buildComfort(
 
   let note: string;
   if (monthlyExpenses === 0) {
-    note = 'Add some expenses to see your comfortable living calculation.';
+    note = t('Add some expenses to see your comfortable living calculation.');
   } else if (income >= comfortMonthly) {
-    note = `Your current income of ${formatCurrency(income, currency)} covers comfortable living. You're in great shape!`;
+    note = t("Your current income of {v1} covers comfortable living. You're in great shape!", { v1: formatCurrency(income, currency) });
   } else {
-    note = `You need ${formatCurrency(comfortMonthly - income, currency)} more per month to live comfortably based on your spending.`;
+    note = t('You need {v1} more per month to live comfortably based on your spending.', { v1: formatCurrency(comfortMonthly - income, currency) });
   }
 
   return { monthlyExpenses, buffer, savingsLine, comfortMonthly, comfortYearly, note };

@@ -407,7 +407,7 @@ export default function MembersPage() {
                               padding: '2px 8px',
                               borderRadius: 999,
                             }}
-                            title={t("{daysToBirthday} day{v2} to birthday", { daysToBirthday, v2: daysToBirthday === 1 ? '' : 's' })}
+                            title={t("{daysToBirthday} {v2} to birthday", { daysToBirthday, v2: daysToBirthday === 1 ? t('day') : t('days') })}
                           >
                             {daysToBirthday === 0
                               ? t("Happy birthday!")

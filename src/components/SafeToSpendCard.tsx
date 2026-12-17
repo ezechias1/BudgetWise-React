@@ -108,7 +108,7 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
   const subline =
     s.status === 'short'
       ? t("You're {v1} short before payday.", { v1: formatCurrency(Math.abs(s.safe), currency) })
-      : t("About {v1} a day · {daysLeft} {v3} left", { v1: formatCurrency(s.perDay, currency), daysLeft: s.cycle.daysLeft, v3: s.cycle.daysLeft === 1 ? 'day' : 'days' });
+      : t("About {v1} a day · {daysLeft} {v3} left", { v1: formatCurrency(s.perDay, currency), daysLeft: s.cycle.daysLeft, v3: s.cycle.daysLeft === 1 ? t('day') : t('days') });
 
   if (noIncome) {
     return (

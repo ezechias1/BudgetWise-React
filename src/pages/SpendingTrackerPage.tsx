@@ -111,47 +111,47 @@ function copyFor(isBusiness: boolean) {
     subtitle: isBusiness
       ? tx("Track real spending from linked partners")
       : tx("Invite your partner or family, choose who joins, and see your income together."),
-    codeHeading: isBusiness ? 'Your Partner Invite Code' : 'Your Family Invite Code',
+    codeHeading: isBusiness ? tx('Your Partner Invite Code') : tx('Your Family Invite Code'),
     codeHelp: isBusiness
-      ? 'Share this code with a partner. They enter it in their app to link their spending to your business dashboard.'
-      : 'Share this code with your partner or family. Once you approve them, you share the Family budget, bills and spending. What they spend in their Personal account stays private.',
-    incomeHeading: isBusiness ? 'Combined Revenue' : 'Family Income',
+      ? tx('Share this code with a partner. They enter it in their app to link their spending to your business dashboard.')
+      : tx('Share this code with your partner or family. Once you approve them, you share the Family budget, bills and spending. What they spend in their Personal account stays private.'),
+    incomeHeading: isBusiness ? tx('Combined Revenue') : tx('Family Income'),
     incomeHelp: isBusiness
-      ? 'Combined monthly income from all linked partners. Each partner sets their own.'
-      : 'Your income together, and each person’s own. Each person sets their own amount.',
+      ? tx('Combined monthly income from all linked partners. Each partner sets their own.')
+      : tx('Your income together, and each person’s own. Each person sets their own amount.'),
     // The empty state was hardcoded to the family wording, so a business
     // user was told about "family income" and "members" under a
     // "Combined Revenue" heading.
     incomeEmpty: isBusiness
-      ? 'No revenue set yet. Partners can set their contribution in Account settings.'
-      : 'No family income set yet. Members can set their contribution in Account settings.',
-    membersHeading: isBusiness ? 'Linked Partners' : 'Linked Members',
-    feedHeading: isBusiness ? 'Partner Spending Feed' : 'Family Spending Feed',
+      ? tx('No revenue set yet. Partners can set their contribution in Account settings.')
+      : tx('No family income set yet. Members can set their contribution in Account settings.'),
+    membersHeading: isBusiness ? tx('Linked Partners') : tx('Linked Members'),
+    feedHeading: isBusiness ? tx('Partner Spending Feed') : tx('Family Spending Feed'),
     // Shown while SPENDING_FEED_ENABLED is false — see the constant above.
     feedUnavailable: isBusiness
-      ? 'Shared partner spending will appear here once bank sync is connected. Nothing is being recorded to this feed yet, so there is nothing to wait for — linking partners and combined revenue above are unaffected.'
-      : 'Shared family spending will appear here once bank sync is connected. Nothing is being recorded to this feed yet, so there is nothing to wait for — linking members and family income above are unaffected.',
-    joinHeading: isBusiness ? 'Join a Business' : 'Join a Family',
+      ? tx('Shared partner spending will appear here once bank sync is connected. Nothing is being recorded to this feed yet, so there is nothing to wait for — linking partners and combined revenue above are unaffected.')
+      : tx('Shared family spending will appear here once bank sync is connected. Nothing is being recorded to this feed yet, so there is nothing to wait for — linking members and family income above are unaffected.'),
+    joinHeading: isBusiness ? tx('Join a Business') : tx('Join a Family'),
     joinHelp: isBusiness
-      ? 'Enter the invite code from the account owner to link your spending.'
-      : 'Enter the invite code your partner or family shared with you. Once they approve you, Family becomes your main account. Your Personal account stays yours.',
+      ? tx('Enter the invite code from the account owner to link your spending.')
+      : tx('Enter the invite code your partner or family shared with you. Once they approve you, Family becomes your main account. Your Personal account stays yours.'),
     createOwn: isBusiness
-      ? 'Or create your own partner group'
-      : 'Or create your own family group',
-    linkedFallback: isBusiness ? 'Business' : 'Family',
-    unlink: isBusiness ? 'Unlink from Business' : 'Leave this family',
+      ? tx('Or create your own partner group')
+      : tx('Or create your own family group'),
+    linkedFallback: isBusiness ? tx('Business') : tx('Family'),
+    unlink: isBusiness ? tx('Unlink from Business') : tx('Leave this family'),
     // Verb phrases completing "Could not …" in write-failure messages.
     createGroupAction: isBusiness
-      ? 'create your partner group'
-      : 'create your family group',
+      ? tx('create your partner group')
+      : tx('create your family group'),
     newCodeAction: isBusiness
-      ? 'generate a new partner invite code'
-      : 'generate a new family invite code',
+      ? tx('generate a new partner invite code')
+      : tx('generate a new family invite code'),
     unlinkAction: isBusiness
-      ? 'unlink you from this business'
-      : 'unlink you from this family',
-    approveAction: isBusiness ? 'approve this partner' : 'approve this member',
-    removeAction: isBusiness ? 'remove this partner' : 'remove this member',
+      ? tx('unlink you from this business')
+      : tx('unlink you from this family'),
+    approveAction: isBusiness ? tx('approve this partner') : tx('approve this member'),
+    removeAction: isBusiness ? tx('remove this partner') : tx('remove this member'),
   };
 }
 

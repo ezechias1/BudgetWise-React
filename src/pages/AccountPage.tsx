@@ -1417,7 +1417,7 @@ export default function AccountPage() {
                 ))}
               </div>
               <p className="reminder-hint">
-                {t("We'll remind you {days} {v2} before a bill is due, and once more on the day if it isn't marked paid.", { days: reminder.days, v2: reminder.days === 1 ? 'day' : 'days' })}
+                {t("We'll remind you {days} {v2} before a bill is due, and once more on the day if it isn't marked paid.", { days: reminder.days, v2: reminder.days === 1 ? t('day') : t('days') })}
                 {pushStatus && !pushStatus.subscribed ? t(" Turn on push notifications above to get them.") : ''}
               </p>
               {reminder.error && (

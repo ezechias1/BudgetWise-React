@@ -57,9 +57,9 @@ const COUNTRIES: Array<{ code: string; name: string }> = [
 ];
 
 const TYPE_DESC: Record<Mode, string> = {
-  personal: 'Track your personal spending, savings, and goals.',
+  personal: t('Track your personal spending, savings, and goals.'),
   business: BUSINESS_SOON_NOTE,
-  family: 'Budget together — shared expenses, goals, and chore rewards.',
+  family: t('Budget together — shared expenses, goals, and chore rewards.'),
 };
 
 /**

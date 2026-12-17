@@ -49,16 +49,16 @@ function buildAdvice(goal: SavingsGoal, currency: string): string {
     );
     const needed = remaining / Math.max(1, monthsUntil);
     if (needed > goal.monthly_contribution) {
-      return `You need ${formatCurrency(needed, currency)}/month to hit your deadline. Consider increasing your contribution from ${formatCurrency(goal.monthly_contribution, currency)}.`;
+      return tx('You need {v1}/month to hit your deadline. Consider increasing your contribution from {v2}.', { v1: formatCurrency(needed, currency), v2: formatCurrency(goal.monthly_contribution, currency) });
     }
-    return "You're on track! At your current rate you'll reach this goal before your deadline.";
+    return tx("You're on track! At your current rate you'll reach this goal before your deadline.");
   }
   const monthsLeft =
     goal.monthly_contribution > 0
       ? Math.ceil(remaining / goal.monthly_contribution)
       : 0;
   if (monthsLeft > 0) {
-    return `At ${formatCurrency(goal.monthly_contribution, currency)}/month, you'll reach this goal in about ${monthsLeft} month${monthsLeft === 1 ? '' : 's'}.`;
+    return tx("At {v1}/month, you'll reach this goal in about {monthsLeft} {v3}.", { v1: formatCurrency(goal.monthly_contribution, currency), monthsLeft, v3: monthsLeft === 1 ? tx('month') : tx('months') });
   }
   return '';
 }
