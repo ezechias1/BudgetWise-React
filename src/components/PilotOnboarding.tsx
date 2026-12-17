@@ -117,7 +117,7 @@ export function PilotOnboarding({ children }: { children: ReactNode }) {
                     ))}
                   </ul>
                 )}
-                <BillForm submitLabel="Add bill" onSubmit={addBill} />
+                <BillForm submitLabel="Add bill" onSubmit={addBill} takenNames={bills.map((b) => b.name)} />
               </>
             )}
           </>

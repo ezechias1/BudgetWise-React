@@ -207,6 +207,7 @@ export default function BillsPage() {
           <h2 className="bills-subhead">New bill</h2>
           <BillForm
             submitLabel="Save bill"
+            takenNames={bills.map((x) => x.name)}
             onSubmit={async (b) => {
               const res = await addBill(b);
               if (!res.error) setAdding(false);
@@ -280,6 +281,7 @@ export default function BillsPage() {
                     <BillForm
                       initial={bill}
                       submitLabel="Save changes"
+                      takenNames={bills.filter((x) => x.id !== bill.id).map((x) => x.name)}
                       onSubmit={async (b) => {
                         const res = await updateBill(bill.id, b);
                         if (!res.error) setEditing(null);
