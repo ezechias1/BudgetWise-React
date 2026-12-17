@@ -671,11 +671,8 @@ export default function BankPage() {
             <strong>
               Imported {csvSuccess} transaction{csvSuccess !== 1 ? 's' : ''}.
             </strong>{' '}
-            <Link
-              to="/expenses"
-              style={{ color: 'inherit', textDecoration: 'underline' }}
-            >
-              View in Expenses →
+            <Link to="/dashboard/expenses" className="btn-link">
+              View in Expenses
             </Link>
             {csvFailedRows.length > 0 && (
               <div style={{ marginTop: 8, color: '#ef4444' }}>

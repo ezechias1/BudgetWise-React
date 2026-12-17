@@ -14,6 +14,8 @@ interface OverviewStats {
   savingsPct: number;
   currency: string;
   monthExpenses: Expense[];
+  /** Every expense in the current mode, for sums that span pay cycles. */
+  expenses: Expense[];
   categoryTotals: Record<string, number>;
   /** Deduped + sliced to 8 for the Recent Expenses table. */
   recent: Expense[];
@@ -59,7 +61,12 @@ function dedupeRecent(list: Expense[]): Expense[] {
  * Keeps the page component pure rendering and keeps computations in one
  * place so savings/balance/spent can be reused by other pages.
  */
-export function useOverviewStats(): OverviewStats {
+/**
+ * `householdIncome`: in Family mode with partners, the combined income of
+ * everyone in the family, so every number on the page (income left, the
+ * budget ring, the trend) uses the same figure as Safe to spend.
+ */
+export function useOverviewStats(householdIncome?: number | null): OverviewStats {
   const {
     expenses,
     loading: expensesLoading,
@@ -68,7 +75,8 @@ export function useOverviewStats(): OverviewStats {
     moveExpense,
     refresh,
   } = useExpenses();
-  const { currency, income, savingsGoal, loading: settingsLoading } = useUserSettings();
+  const { currency, income: ownIncome, savingsGoal, loading: settingsLoading } = useUserSettings();
+  const income = householdIncome ?? ownIncome;
 
   return useMemo(() => {
     const currentKey = monthKey();
@@ -150,6 +158,7 @@ export function useOverviewStats(): OverviewStats {
       savingsPct,
       currency,
       monthExpenses,
+      expenses,
       categoryTotals,
       recent,
       trend,

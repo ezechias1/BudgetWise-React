@@ -103,3 +103,30 @@ export interface NewSavingsGoal {
   monthly_contribution: number;
   deadline: string | null;
 }
+
+/**
+ * A regular bill (rent, debit order, loan, subscription) with the day of
+ * the month it goes off. Used by the Bills page and the safe-to-spend sum.
+ */
+export interface Bill {
+  id: string;
+  user_id: string;
+  account_mode: Mode;
+  name: string;
+  amount: number;
+  /** 1–31. A day past the month's end means the month's last day. */
+  due_day: number;
+  category: string;
+  /** 'YYYY-MM' of the last month this bill was marked paid, or null. */
+  last_paid_month: string | null;
+  /** The family group a Family bill is shared with, or null. */
+  group_id?: string | null;
+  created_at: string;
+}
+
+export interface NewBill {
+  name: string;
+  amount: number;
+  due_day: number;
+  category: string;
+}

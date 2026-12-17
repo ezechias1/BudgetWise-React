@@ -16,6 +16,8 @@ export const af: JuniorStrings = {
   login_pin_subtitle: 'Tik die 4 syfers wat jou ouer vir jou gegee het.',
   login_pin_back: 'Nie ek nie — kies iemand anders',
   login_pin_rate_limited: 'Te veel pogings — wag \'n minuut en probeer weer.',
+  login_pin_locked: 'Te veel verkeerde PINs. Probeer weer ná {time}, of vra jou ouer om jou PIN te herstel.',
+  login_pin_error: 'Iets het skeefgeloop. Probeer weer.',
   login_pin_hint_stale: 'Werk dit steeds nie? Vra jou ouer vir \'n nuwe skakel.',
   login_pin_wrong: 'Verkeerde PIN. Probeer weer.',
   login_pin_checking: 'Kontroleer…',

@@ -13,7 +13,6 @@ const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") || "";
 // website the parent visits call this authenticated function via their JWT).
 const ALLOWED_ORIGINS = new Set([
   "https://budget-wise-react.vercel.app",
-  "https://budget-wise-ruby.vercel.app",
   "http://localhost:5173",
   "http://localhost:4173",
 ]);
@@ -35,12 +34,28 @@ function json(origin: string | null, status: number, body: unknown) {
   });
 }
 
-function derivePassword(pin: string, memberId: string): string {
-  // Supabase requires >= 6 chars. Combine PIN with a slice of the member UUID
-  // so two kids with the same PIN don't collide at auth provider level.
-  const suffix = memberId.replace(/-/g, "").slice(0, 8);
-  return `kid_${pin}_${suffix}`;
+const PEPPER = Deno.env.get("KID_PIN_PEPPER") || "";
+
+// Kid passwords are an HMAC of the PIN keyed by KID_PIN_PEPPER, so they can't
+// be worked out from the PIN and the member id. Keep these in step with
+// kid-pin-login.
+async function hmac(message: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(PEPPER),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const sig = new Uint8Array(
+    await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(message)),
+  );
+  return btoa(String.fromCharCode(...sig))
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
+const pinHmac = (memberId: string, pin: string) => hmac(`pin:${memberId}:${pin}`);
+const authPassword = async (memberId: string, pin: string) =>
+  `kid2_${(await hmac(`pw:${memberId}:${pin}`)).slice(0, 40)}`;
 
 serve(async (req) => {
   const origin = req.headers.get("Origin");
@@ -49,6 +64,10 @@ serve(async (req) => {
   }
   if (req.method !== "POST") {
     return json(origin, 405, { error: "POST only" });
+  }
+  if (!PEPPER || PEPPER.length < 32) {
+    console.error("[create-kid-user] KID_PIN_PEPPER is missing or too short");
+    return json(origin, 500, { error: "Kid logins are not set up yet." });
   }
 
   try {
@@ -141,7 +160,7 @@ serve(async (req) => {
     }
 
     const internalEmail = `kid-${memberRow.id}@budgetwise.app`;
-    const password = derivePassword(pin, memberRow.id);
+    const password = await authPassword(memberRow.id, pin);
 
     // Create the child's Supabase auth user
     const { data: userData, error: userErr } = await admin.auth.admin.createUser({
@@ -181,6 +200,27 @@ serve(async (req) => {
           .from("family_members")
           .update({ auth_user_id: null })
           .eq("id", memberRow.id);
+      }
+      return json(origin, 500, { error: "Could not finalise child account." });
+    }
+
+    // Store the PIN's keyed hash so kid-pin-login can check it and count
+    // wrong tries. Failing here would leave a kid who can never sign in, so
+    // roll back like the steps above.
+    const { error: secretErr } = await admin.from("kid_pin_secrets").upsert({
+      member_id: memberRow.id,
+      pin_hmac: await pinHmac(memberRow.id, pin),
+      failed_count: 0,
+      locked_until: null,
+      updated_at: new Date().toISOString(),
+    });
+    if (secretErr) {
+      console.error("[create-kid-user] save PIN hash failed", { parent: parent.id, member: memberRow.id, error: secretErr });
+      await admin.auth.admin.deleteUser(userData.user!.id);
+      if (createdNewMember) {
+        await admin.from("family_members").delete().eq("id", memberRow.id);
+      } else {
+        await admin.from("family_members").update({ auth_user_id: null }).eq("id", memberRow.id);
       }
       return json(origin, 500, { error: "Could not finalise child account." });
     }

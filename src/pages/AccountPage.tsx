@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent 
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { ok } from '@/lib/db';
+import { amountProblem, parseAmount } from '@/lib/money-input';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMode } from '@/contexts/ModeContext';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -14,6 +15,7 @@ import { ENABLE_PRO_SYSTEM, isAdmin, isProUser } from '@/lib/access';
 import { useLinkedAccounts } from '@/hooks/useLinkedAccounts';
 import { IncomeRoutingModal } from '@/components/IncomeRoutingModal';
 import { disablePush, enablePush, getPushStatus, type PushStatus } from '@/lib/push-subscription';
+import { useBillReminderDays, type ReminderDays } from '@/hooks/useBillReminderDays';
 
 // -------- Achievements (mirrors js/app.js:4261 achievementDefs) --------
 interface AchievementDef {
@@ -247,6 +249,7 @@ export default function AccountPage() {
   // Push notifications (Junior Phase 5).
   const [pushStatus, setPushStatus] = useState<PushStatus | null>(null);
   const [pushBusy, setPushBusy] = useState(false);
+  const reminder = useBillReminderDays();
   useEffect(() => {
     void getPushStatus().then(setPushStatus);
   }, []);
@@ -841,14 +844,23 @@ export default function AccountPage() {
 
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
-    setSaving(true);
     setSaveMsg(null);
-    const newIncome = parseFloat(incomeInput) || 0;
+    // Same reading as onboarding: a typo or a minus sign is pointed out,
+    // never saved as an income of 0 or below zero.
+    for (const [label, raw] of [['Monthly income', incomeInput], ['Savings goal', goalInput]] as const) {
+      const problem = raw.trim() ? amountProblem(raw, { allowZero: true }) : '';
+      if (problem) {
+        setSaveMsg({ text: `${label}: ${problem}`, ok: false });
+        return;
+      }
+    }
+    setSaving(true);
+    const newIncome = parseAmount(incomeInput) ?? 0;
     const incomeChanged = newIncome !== income && newIncome > 0;
     const { error } = await updateSettings({
       currency: currencyInput,
       income: newIncome,
-      savings_goal: parseFloat(goalInput) || 0,
+      savings_goal: parseAmount(goalInput) ?? 0,
     });
     setSaving(false);
     setSaveMsg(
@@ -1271,23 +1283,21 @@ export default function AccountPage() {
             <div className="field">
               <label>Monthly Income</label>
               <input
-                type="number"
+                type="text"
+                inputMode="decimal"
                 value={incomeInput}
                 onChange={(e) => setIncomeInput(e.target.value)}
                 placeholder="e.g. 25000"
-                min="0"
-                step="0.01"
               />
             </div>
             <div className="field">
               <label>Monthly Savings Goal</label>
               <input
-                type="number"
+                type="text"
+                inputMode="decimal"
                 value={goalInput}
                 onChange={(e) => setGoalInput(e.target.value)}
                 placeholder="e.g. 5000"
-                min="0"
-                step="0.01"
               />
             </div>
             {saveMsg && (
@@ -1388,6 +1398,34 @@ export default function AccountPage() {
                 </span>
               </div>
             )}
+            <div className="account-row reminder-row">
+              <span className="account-label" id="reminder-days-label">
+                Bill reminders
+              </span>
+              <div className="reminder-days" role="radiogroup" aria-labelledby="reminder-days-label">
+                {([1, 2, 3] as ReminderDays[]).map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    role="radio"
+                    aria-checked={reminder.days === n}
+                    className={`reminder-day${reminder.days === n ? ' is-on' : ''}`}
+                    onClick={() => void reminder.update(n)}
+                  >
+                    {n} {n === 1 ? 'day' : 'days'}
+                  </button>
+                ))}
+              </div>
+              <p className="reminder-hint">
+                {`We'll remind you ${reminder.days} ${reminder.days === 1 ? 'day' : 'days'} before a bill is due, and once more on the day if it isn't marked paid.`}
+                {pushStatus && !pushStatus.subscribed ? ' Turn on push notifications above to get them.' : ''}
+              </p>
+              {reminder.error && (
+                <p className="auth-error" role="alert">
+                  {reminder.error}
+                </p>
+              )}
+            </div>
           </div>
         </div>
 

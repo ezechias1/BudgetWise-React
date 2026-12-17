@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { AddKidModal } from '@/components/AddKidModal';
 import { ShowKidLinkModal } from '@/components/ShowKidLinkModal';
 import { JuniorUpgradeModal } from '@/components/JuniorUpgradeModal';
+import { JUNIOR_ENABLED } from '@/lib/features';
 import { useUserSettings } from '@/hooks/useUserSettings';
 import { useDialogA11y } from '@/hooks/useDialogA11y';
 import { checkJuniorGate, isProUser, JUNIOR_FREE_LIMITS } from '@/lib/access';
@@ -279,6 +280,8 @@ export default function MembersPage() {
           </svg>
           Add Member
         </button>
+        {/* Junior kid logins are paused for the pilot (JUNIOR_ENABLED). */}
+        {JUNIOR_ENABLED && (
         <button
           type="button"
           className="btn-primary"
@@ -312,6 +315,7 @@ export default function MembersPage() {
           </svg>
           Add Junior Kid
         </button>
+        )}
       </div>
       <div className="members-grid" id="membersGrid">
         {members.length === 0 ? (
@@ -429,7 +433,7 @@ export default function MembersPage() {
                   </div>
                 </div>
                 <div className="member-actions">
-                  {m.role === 'child' && m.auth_user_id && (
+                  {JUNIOR_ENABLED && m.role === 'child' && m.auth_user_id && (
                     <button
                       className="btn-edit-member"
                       onClick={() => setLinkForMember(m)}
@@ -452,7 +456,7 @@ export default function MembersPage() {
                       Link
                     </button>
                   )}
-                  {m.role === 'child' && m.auth_user_id && (
+                  {JUNIOR_ENABLED && m.role === 'child' && m.auth_user_id && (
                     <button
                       className="btn-edit-member"
                       onClick={() => handleResetPin(m)}

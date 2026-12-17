@@ -5,7 +5,7 @@ import { useMode } from '@/contexts/ModeContext';
 import { PasswordInput } from '@/components/PasswordInput';
 import type { Mode } from '@/types';
 import { readInviteFromUrl, stashInvite } from '@/lib/family-invite';
-import { BUSINESS_SOON_NOTE, isModeAvailable } from '@/lib/features';
+import { BUSINESS_SOON_NOTE, JUNIOR_ENABLED, PILOT_COUNTRY, isModeAvailable } from '@/lib/features';
 
 type Tab = 'login' | 'signup' | 'forgot' | 'reset';
 
@@ -174,7 +174,7 @@ export default function AuthPage() {
   const [signupName, setSignupName] = useState('');
   const [signupCompany, setSignupCompany] = useState('');
   const [signupFamilyName, setSignupFamilyName] = useState('');
-  const [signupCountry, setSignupCountry] = useState('');
+  const [signupCountry, setSignupCountry] = useState<string>(PILOT_COUNTRY ?? '');
   const [signupEmail, setSignupEmail] = useState('');
   const [signupPassword, setSignupPassword] = useState('');
   const [signupError, setSignupError] = useState('');
@@ -196,7 +196,8 @@ export default function AuthPage() {
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
       const detected = TZ_TO_COUNTRY[tz];
-      if (detected) setSignupCountry(detected);
+      // During the South Africa pilot the country is fixed, so skip this.
+      if (detected && !PILOT_COUNTRY) setSignupCountry(detected);
     } catch {
       /* ignore */
     }
@@ -229,6 +230,10 @@ export default function AuthPage() {
     e.preventDefault();
     setSignupError('');
     setSignupErrorColor('');
+    if (signupPassword.length < 8) {
+      setSignupError('Password must be at least 8 characters.');
+      return;
+    }
     setSubmitting(true);
     const { error } = await signUp(signupEmail, signupPassword, {
       full_name: signupName,
@@ -268,8 +273,8 @@ export default function AuthPage() {
   const handleResetPassword = async (e: FormEvent) => {
     e.preventDefault();
     setResetError('');
-    if (resetPasswordValue.length < 6) {
-      setResetError('Password must be at least 6 characters.');
+    if (resetPasswordValue.length < 8) {
+      setResetError('Password must be at least 8 characters.');
       return;
     }
     if (resetPasswordValue !== resetPasswordConfirm) {
@@ -420,9 +425,9 @@ export default function AuthPage() {
                     id="resetPassword"
                     value={resetPasswordValue}
                     onChange={setResetPasswordValue}
-                    placeholder="Min 6 characters"
+                    placeholder="Min 8 characters"
                     required
-                    minLength={6}
+                    minLength={8}
                   />
                 </div>
                 <div className="field">
@@ -433,7 +438,7 @@ export default function AuthPage() {
                     onChange={setResetPasswordConfirm}
                     placeholder="Re-enter password"
                     required
-                    minLength={6}
+                    minLength={8}
                   />
                 </div>
                 <button type="submit" className="btn-primary" disabled={submitting}>
@@ -601,13 +606,18 @@ export default function AuthPage() {
                     value={signupCountry}
                     onChange={(e) => setSignupCountry(e.target.value)}
                   >
-                    <option value="">Select your country</option>
-                    {COUNTRIES.map((c) => (
+                    {!PILOT_COUNTRY && <option value="">Select your country</option>}
+                    {COUNTRIES.filter((c) => !PILOT_COUNTRY || c.code === PILOT_COUNTRY).map((c) => (
                       <option key={c.code} value={c.code}>
                         {c.name}
                       </option>
                     ))}
                   </select>
+                  {PILOT_COUNTRY && (
+                    <p className="auth-pilot-note">
+                      BudgetWise is open in South Africa first while we test it with a small group.
+                    </p>
+                  )}
                 </div>
 
                 <div className="field">
@@ -627,9 +637,9 @@ export default function AuthPage() {
                     id="signupPassword"
                     value={signupPassword}
                     onChange={setSignupPassword}
-                    placeholder="Min 6 characters"
+                    placeholder="Min 8 characters"
                     required
-                    minLength={6}
+                    minLength={8}
                   />
                 </div>
 
@@ -679,7 +689,7 @@ export default function AuthPage() {
             </button>
             )}
 
-            {tab !== 'reset' && (
+            {tab !== 'reset' && JUNIOR_ENABLED && (
               <a href="/junior/login" className="btn-kid-signin">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
@@ -721,9 +731,11 @@ export default function AuthPage() {
         <a href="/terms.html" style={{ color: '#10b981', textDecoration: 'none', margin: '0 8px' }}>
           Terms of Service
         </a>
-        <a href="/junior/login" style={{ color: '#10b981', textDecoration: 'none', margin: '0 8px' }}>
-          Kid sign in
-        </a>
+        {JUNIOR_ENABLED && (
+          <a href="/junior/login" style={{ color: '#10b981', textDecoration: 'none', margin: '0 8px' }}>
+            Kid sign in
+          </a>
+        )}
       </footer>
     </>
   );

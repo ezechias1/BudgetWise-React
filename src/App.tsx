@@ -11,7 +11,7 @@ import { AuthProvider } from '@/contexts/AuthContext';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { ModeProvider } from '@/contexts/ModeContext';
 import { JuniorLangProvider } from '@/i18n/junior';
-import { BUSINESS_MODE_ENABLED } from '@/lib/features';
+import { BUSINESS_MODE_ENABLED, JUNIOR_ENABLED } from '@/lib/features';
 
 /**
  * Sends business-only pages back to the dashboard while Business mode is
@@ -120,6 +120,8 @@ const FamilyGoalsPage = lazyWithRetry(() => import('@/pages/FamilyGoalsPage'));
 const SpendingTrackerPage = lazyWithRetry(() => import('@/pages/SpendingTrackerPage'));
 const JuniorDashboardPage = lazyWithRetry(() => import('@/pages/JuniorDashboardPage'));
 const HelpPage = lazyWithRetry(() => import('@/pages/HelpPage'));
+const BillsPage = lazyWithRetry(() => import('@/pages/BillsPage'));
+const JuniorPausedPage = lazyWithRetry(() => import('@/pages/junior/JuniorPausedPage'));
 const AdminPage = lazyWithRetry(() => import('@/pages/AdminPage'));
 const JuniorHomePage = lazyWithRetry(() => import('@/pages/junior/JuniorHomePage'));
 const JuniorChoresPage = lazyWithRetry(() => import('@/pages/junior/JuniorChoresPage'));
@@ -166,6 +168,7 @@ export default function App() {
             >
               <Route index element={<OverviewPage />} />
               <Route path="expenses" element={<ExpensesPage />} />
+              <Route path="bills" element={<BillsPage />} />
               <Route path="savings" element={<SavingsPage />} />
               <Route path="currency" element={<CurrencyPage />} />
               <Route path="advice" element={<AdvicePage />} />
@@ -188,9 +191,12 @@ export default function App() {
 
               {/* Family module */}
               <Route path="members" element={<MembersPage />} />
-              <Route path="junior" element={<JuniorDashboardPage />} />
-              <Route path="allowances" element={<AllowancesPage />} />
-              <Route path="chores" element={<ChoresPage />} />
+              {/* Junior pages are paused for the pilot (JUNIOR_ENABLED in
+                  src/lib/features.ts). The pages and kids' data stay; only
+                  the addresses send people back to the dashboard. */}
+              <Route path="junior" element={JUNIOR_ENABLED ? <JuniorDashboardPage /> : <Navigate to="/dashboard" replace />} />
+              <Route path="allowances" element={JUNIOR_ENABLED ? <AllowancesPage /> : <Navigate to="/dashboard" replace />} />
+              <Route path="chores" element={JUNIOR_ENABLED ? <ChoresPage /> : <Navigate to="/dashboard" replace />} />
               <Route path="family-goals" element={<FamilyGoalsPage />} />
               <Route path="spending-tracker" element={<SpendingTrackerPage />} />
 
@@ -206,7 +212,13 @@ export default function App() {
               />
             </Route>
 
+            {/* While Junior is paused, every kid address shows a short note
+                instead (a redirect would loop: kids are sent to /junior). */}
+            {!JUNIOR_ENABLED && <Route path="/junior/*" element={<JuniorPausedPage />} />}
+
             {/* Junior (kid-only) — wrapped in its own language provider */}
+            {JUNIOR_ENABLED && (
+            <>
             <Route
               path="/junior/login"
               element={
@@ -233,6 +245,8 @@ export default function App() {
               <Route path="goals" element={<JuniorGoalsPage />} />
               <Route index element={<Navigate to="home" replace />} />
             </Route>
+            </>
+            )}
 
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

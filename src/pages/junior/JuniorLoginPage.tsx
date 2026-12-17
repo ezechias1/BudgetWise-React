@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import { signInAsKid } from '@/lib/junior-auth';
+import { signInAsKid, formatUnlockTime } from '@/lib/junior-auth';
 import { supabase } from '@/lib/supabase';
 import { listDeviceKids, rememberDeviceKid } from '@/lib/junior-device-kids';
 import { useJuniorLang } from '@/i18n/junior';
@@ -32,13 +32,17 @@ export default function JuniorLoginPage() {
     if (!canSubmit) return;
     setSubmitting(true);
     setError(null);
-    const { status } = await signInAsKid(memberId, pin);
+    const { status, lockedUntil } = await signInAsKid(memberId, pin);
     if (status !== 'ok') {
       // AUDIT Imp #4 / #5: branch on rate-limit, and after a couple of
       // failures hint that the link itself might be dead.
       setAttempts((n) => n + 1);
-      if (status === 'rate_limited') {
+      if (status === 'locked') {
+        setError(t.login_pin_locked.replace('{time}', formatUnlockTime(lockedUntil)));
+      } else if (status === 'rate_limited') {
         setError(t.login_pin_rate_limited);
+      } else if (status === 'error') {
+        setError(t.login_pin_error);
       } else if (attempts + 1 >= 3) {
         setError(t.login_pin_hint_stale);
       } else {

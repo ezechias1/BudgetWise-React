@@ -31,6 +31,9 @@ export interface JuniorStrings {
   login_pin_subtitle: string;
   login_pin_back: string;
   login_pin_rate_limited: string;
+  /** {time} is replaced with the local unlock time. */
+  login_pin_locked: string;
+  login_pin_error: string;
   login_pin_hint_stale: string;
   login_pin_wrong: string;
   login_pin_checking: string;

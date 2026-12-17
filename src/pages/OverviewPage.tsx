@@ -7,7 +7,7 @@ import { useMode } from '@/contexts/ModeContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatCurrency } from '@/lib/format';
 import { CATEGORY_COLORS } from '@/lib/categories';
-import { AVAILABLE_MODES } from '@/lib/features';
+import { AVAILABLE_MODES, SHOW_FEATURE_TOUR } from '@/lib/features';
 import { ExpenseModal } from '@/components/ExpenseModal';
 import { GlobalSearch } from '@/components/GlobalSearch';
 import { TransferMoneyModal } from '@/components/TransferMoneyModal';
@@ -26,11 +26,15 @@ import { useFamilyIncome } from '@/hooks/useFamilyIncome';
 import { FamilyIncomeCard } from '@/components/overview/FamilyIncomeCard';
 import { CrossModeDepositBanner } from '@/components/CrossModeDepositBanner';
 import { OnboardingTour } from '@/components/OnboardingTour';
+import { SafeToSpendCard } from '@/components/SafeToSpendCard';
+import { FamilyMoveBills } from '@/components/family/FamilyMoveBills';
 import { OverviewSkeleton } from '@/components/Skeleton';
 import { supabase } from '@/lib/supabase';
 import { reportWriteFailure } from '@/lib/db';
 import { isPendingTripReview } from '@/lib/trip-review';
 import { TripExpenseReviewPrompt } from '@/components/TripExpenseReviewPrompt';
+import { MAX_AMOUNT } from '@/lib/money-input';
+import { useSingleFlight } from '@/hooks/useSingleFlight';
 
 /**
  * Ports #page-overview from dashboard.html (lines 397-618) plus the
@@ -43,12 +47,16 @@ import { TripExpenseReviewPrompt } from '@/components/TripExpenseReviewPrompt';
  */
 export default function OverviewPage() {
   const navigate = useNavigate();
-  const stats = useOverviewStats();
+  const { mode } = useMode();
+  // Household income per partner. No-ops outside Family mode.
+  const familyIncome = useFamilyIncome();
+  const stats = useOverviewStats(
+    mode === 'family' && familyIncome.hasPartners ? familyIncome.combined : null,
+  );
   // Deliberately taken off `stats` rather than from a second useExpenses():
   // the page renders `stats` exclusively, so mutating a different instance
   // left every write on this page looking like it had done nothing.
   const { addExpense, moveExpense, deleteExpense, refresh } = stats;
-  const { mode } = useMode();
   const { user } = useAuth();
   const { companyName, familyName, currency: userCurrency } = useUserSettings();
   const {
@@ -56,8 +64,6 @@ export default function OverviewPage() {
     totalBalance: bankTotalBalance,
     crossModeAccounts,
   } = useLinkedAccounts();
-  // Household income per partner. No-ops outside Family mode.
-  const familyIncome = useFamilyIncome();
   // Business and Family show which books are open next to the month.
   const contextName =
     mode === 'business'
@@ -135,9 +141,11 @@ export default function OverviewPage() {
     setQuickCategory(modeCategories[0]?.value ?? 'Other');
   }, [mode, modeCategories]);
 
-  const handleQuickAdd = async () => {
-    const amt = parseFloat(quickAmount);
-    if (!amt || amt <= 0) return;
+  const quickOnce = useSingleFlight();
+  const handleQuickAdd = () => void quickOnce(quickAdd);
+  const quickAdd = async () => {
+    const amt = Math.round(parseFloat(quickAmount) * 100) / 100;
+    if (!amt || amt <= 0 || amt > MAX_AMOUNT) return;
     setQuickBusy(true);
     const { expense, error: addError } = await addExpense({
       category: quickCategory,
@@ -298,6 +306,25 @@ export default function OverviewPage() {
           </div>
         </div>
 
+        {/* Pilot home number: safe to spend until payday. Business mode
+            keeps its own dashboard. */}
+        {mode === 'family' && <FamilyMoveBills variant="prompt" />}
+
+        {mode !== 'business' && (
+          <SafeToSpendCard
+            expenses={stats.expenses}
+            income={stats.income}
+            savingsGoal={stats.savingsGoal}
+            currency={stats.currency}
+            onAddCash={() => setModalOpen(true)}
+            onLogExpense={addExpense}
+            lastBankSync={linkedAccounts.reduce<string | null>(
+              (latest, a) => (a.last_synced && (!latest || a.last_synced > latest) ? a.last_synced : latest),
+              null,
+            )}
+          />
+        )}
+
         {/* Stats grid — labels change per mode to match vanilla */}
         <div className="stats-grid">
           {mode === 'family' ? (
@@ -315,11 +342,15 @@ export default function OverviewPage() {
             />
           )}
           <StatCard
-            label={mode === 'business' ? 'Expenses' : 'Spent'}
+            label={mode === 'business' ? 'Expenses' : 'Spent this month'}
             value={formatCurrency(stats.totalSpent, stats.currency)}
           />
           <StatCard
-            label={mode === 'business' ? 'Net profit' : 'Left this month'}
+            label={
+              mode === 'business'
+                ? 'Net profit'
+                : 'Income left this month (before bills)'
+            }
             value={formatCurrency(stats.balance, stats.currency)}
             isKey
           />
@@ -770,7 +801,9 @@ export default function OverviewPage() {
         </div>
       </section>
 
-      <OnboardingTour />
+      {/* The old feature tour is off for the pilot; the short setup
+          (PilotOnboarding) replaces it. */}
+      {SHOW_FEATURE_TOUR && <OnboardingTour />}
 
       <ExpenseModal
         open={modalOpen}

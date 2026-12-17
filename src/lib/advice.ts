@@ -1,9 +1,10 @@
+import type { AdviceIconName } from '@/components/AdviceIcon';
 import { formatCurrency } from './format';
 import type { Expense, SavingsGoal } from '@/types';
 
 export interface AdviceCard {
   type: 'info' | 'success' | 'warning' | 'danger';
-  icon: string;
+  icon: AdviceIconName;
   title: string;
   text: string;
 }
@@ -39,28 +40,28 @@ export function buildAdvice(
   if (income === 0) {
     advice.push({
       type: 'info',
-      icon: '💵',
+      icon: 'cash',
       title: 'Set Your Income',
       text: 'Add your monthly income in Account to get personalized spending advice.',
     });
   } else if (spendPct > 90) {
     advice.push({
       type: 'danger',
-      icon: '⚠️',
+      icon: 'alert',
       title: 'Overspending Alert',
       text: `You've spent ${Math.round(spendPct)}% of your income this month. Look for expenses you can cut immediately.`,
     });
   } else if (spendPct > 70) {
     advice.push({
       type: 'warning',
-      icon: '💡',
+      icon: 'bulb',
       title: 'Watch Your Spending',
       text: `You've used ${Math.round(spendPct)}% of your income. Be mindful of non-essential purchases.`,
     });
   } else {
     advice.push({
       type: 'success',
-      icon: '✅',
+      icon: 'check',
       title: 'Great Spending Habits',
       text: `You've only used ${Math.round(spendPct)}% of your income. You're on track!`,
     });
@@ -71,14 +72,14 @@ export function buildAdvice(
   if (savingsGoal > 0 && saved >= savingsGoal) {
     advice.push({
       type: 'success',
-      icon: '🎉',
+      icon: 'star',
       title: 'Savings Goal Reached!',
       text: `You've saved ${formatCurrency(saved, currency)}, exceeding your goal of ${formatCurrency(savingsGoal, currency)}.`,
     });
   } else if (savingsGoal > 0) {
     advice.push({
       type: 'info',
-      icon: '🎯',
+      icon: 'target',
       title: 'Savings Progress',
       text: `You need ${formatCurrency(savingsGoal - saved, currency)} more to hit your monthly goal.`,
     });
@@ -90,7 +91,7 @@ export function buildAdvice(
     if (foodPct > 25) {
       advice.push({
         type: 'warning',
-        icon: '🍔',
+        icon: 'food',
         title: 'Food Spending High',
         text: `Food is ${Math.round(foodPct)}% of income. Try meal prepping or buying in bulk.`,
       });
@@ -99,7 +100,7 @@ export function buildAdvice(
     if (entPct > 15) {
       advice.push({
         type: 'warning',
-        icon: '🎬',
+        icon: 'film',
         title: 'Entertainment Costs',
         text: `${Math.round(entPct)}% on entertainment. Look for free alternatives.`,
       });
@@ -108,7 +109,7 @@ export function buildAdvice(
     if (housePct > 35) {
       advice.push({
         type: 'danger',
-        icon: '🏠',
+        icon: 'home',
         title: 'Housing Too High',
         text: `Housing is ${Math.round(housePct)}% of income. Experts recommend under 30%.`,
       });
@@ -117,7 +118,7 @@ export function buildAdvice(
   if (catTotals['Subscriptions']) {
     advice.push({
       type: 'info',
-      icon: '📱',
+      icon: 'phone',
       title: 'Review Subscriptions',
       text: `${formatCurrency(catTotals['Subscriptions'], currency)} in subscriptions. Are you using all of them?`,
     });
@@ -128,7 +129,7 @@ export function buildAdvice(
     if (goal.saved_amount >= goal.target_amount) {
       advice.push({
         type: 'success',
-        icon: '🎉',
+        icon: 'star',
         title: `${goal.name} - Complete!`,
         text: `You've saved enough for ${goal.name}. Congratulations!`,
       });
@@ -138,7 +139,7 @@ export function buildAdvice(
       );
       advice.push({
         type: 'info',
-        icon: '💰',
+        icon: 'piggy',
         title: `Saving for ${goal.name}`,
         text: `${formatCurrency(goal.target_amount - goal.saved_amount, currency)} to go. At ${formatCurrency(goal.monthly_contribution, currency)}/month, about ${monthsLeft} month${monthsLeft === 1 ? '' : 's'} left.`,
       });
@@ -154,7 +155,7 @@ export function buildAdvice(
     const onTrack = nPct <= 50 && wPct <= 30;
     advice.push({
       type: 'info',
-      icon: '📊',
+      icon: 'chart',
       title: '50/30/20 Rule',
       text: `Needs: ${Math.round(nPct)}% (50%) | Wants: ${Math.round(wPct)}% (30%) | Savings: ${Math.round(100 - nPct - wPct)}% (20%). ${onTrack ? "You're on track!" : 'Adjust spending to hit these targets.'}`,
     });
@@ -163,7 +164,7 @@ export function buildAdvice(
   if (monthExpenses.length === 0) {
     advice.push({
       type: 'info',
-      icon: '📝',
+      icon: 'note',
       title: 'Start Tracking',
       text: 'No expenses logged this month. Add some to get personalized advice.',
     });
@@ -211,7 +212,7 @@ export function buildComfort(
 
 export interface AIInsight {
   type: 'positive' | 'negative' | 'neutral';
-  icon: string;
+  icon: AdviceIconName;
   title: string;
   text: string;
 }
@@ -244,7 +245,7 @@ export function buildAIInsights(
   const topPct = totalSpent > 0 ? Math.round((catTotals[topCat] / totalSpent) * 100) : 0;
   insights.push({
     type: topPct > 40 ? 'negative' : 'neutral',
-    icon: '📊',
+    icon: 'chart',
     title: `Top Category: ${topCat}`,
     text:
       `${topCat} takes up ${topPct}% of your spending (${formatCurrency(catTotals[topCat], currency)}). ` +
@@ -263,7 +264,7 @@ export function buildAIInsights(
     const projPct = Math.round((projectedTotal / income) * 100);
     insights.push({
       type: projPct > 100 ? 'negative' : projPct > 80 ? 'neutral' : 'positive',
-      icon: '🚀',
+      icon: 'trend-up',
       title: 'Spending Projection',
       text:
         `At your current rate of ${formatCurrency(dailyAvg, currency)}/day, you're on track to spend ${formatCurrency(projectedTotal, currency)} this month (${projPct}% of income). ` +
@@ -296,14 +297,14 @@ export function buildAIInsights(
     if (wkendAvg > wkdayAvg * 1.5) {
       insights.push({
         type: 'negative',
-        icon: '📅',
+        icon: 'calendar',
         title: 'Weekend Spending Spike',
         text: `You spend ${formatCurrency(wkendAvg, currency)} per transaction on weekends vs ${formatCurrency(wkdayAvg, currency)} on weekdays. Weekend impulse spending might be hurting your budget.`,
       });
     } else {
       insights.push({
         type: 'positive',
-        icon: '📅',
+        icon: 'calendar',
         title: 'Consistent Spending Pattern',
         text: "Your weekday and weekend spending are balanced — that's a sign of disciplined habits.",
       });
@@ -316,7 +317,7 @@ export function buildAIInsights(
     const changePct = lastTotal > 0 ? Math.round(((totalSpent - lastTotal) / lastTotal) * 100) : 0;
     insights.push({
       type: changePct > 20 ? 'negative' : changePct < -10 ? 'positive' : 'neutral',
-      icon: changePct > 0 ? '📈' : '📉',
+      icon: changePct > 0 ? 'trend-up' : 'trend-down',
       title: 'Month-over-Month',
       text:
         changePct > 0
@@ -336,7 +337,7 @@ export function buildAIInsights(
   if (freqCat && catCounts[freqCat] > 5) {
     insights.push({
       type: 'neutral',
-      icon: '🔁',
+      icon: 'repeat',
       title: `Frequent: ${freqCat}`,
       text: `You've made ${catCounts[freqCat]} ${freqCat} transactions this month. Small purchases add up — they total ${formatCurrency(catTotals[freqCat], currency)}.`,
     });
@@ -348,7 +349,7 @@ export function buildAIInsights(
     const savePct = Math.round((canSave / income) * 100);
     insights.push({
       type: 'positive',
-      icon: '💰',
+      icon: 'piggy',
       title: 'Savings Potential',
       text:
         `You have ${formatCurrency(canSave, currency)} (${savePct}%) left this month. ` +

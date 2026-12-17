@@ -68,6 +68,9 @@ async function fetchGroupId(userId: string): Promise<string | null> {
       .select('group_id')
       .eq('user_id', userId)
       .eq('approved', true)
+      // Oldest family first, so the same one is picked on every load even if
+      // an old account ended up in two.
+      .order('joined_at', { ascending: true })
       .limit(1);
     if (error) {
       // A failed read must NOT be cached as "this user is in no group":

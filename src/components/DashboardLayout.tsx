@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
+import { MobileTabBar } from './MobileTabBar';
 import { AccountPickerModal } from './AccountPickerModal';
 import { useUserSettings } from '@/hooks/useUserSettings';
 import { isProUser } from '@/lib/access';
+import { familyIsMain } from '@/lib/family-home';
 import { useAutoJoinFamily } from '@/hooks/useAutoJoinFamily';
 import { readStashedInvite } from '@/lib/family-invite';
 import { useJoinConfirmations } from '@/hooks/useJoinConfirmations';
@@ -22,6 +24,9 @@ import {
 } from '@/lib/push-subscription';
 import { setupParentNotificationPolling } from '@/lib/junior-notifications';
 import { maybeFireSundayReminder } from '@/lib/junior-sunday-reminder';
+import { ConsentGate } from './ConsentGate';
+import { PilotOnboarding } from './PilotOnboarding';
+import { BUDGETSMART_ENABLED, JUNIOR_ENABLED } from '@/lib/features';
 import type { Mode } from '@/types';
 
 /**
@@ -34,7 +39,6 @@ import type { Mode } from '@/types';
  * The overlay uses `.active` (vanilla class), not `.visible`.
  */
 export function DashboardLayout() {
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [permissionDismissed, setPermissionDismissed] = useState(false);
   // Whether this device is actually REGISTERED to receive push, which is a
   // different question from whether the browser granted permission — and the
@@ -111,21 +115,30 @@ export function DashboardLayout() {
   }, [user]);
 
   useEffect(() => {
-    if (!pickerPending || settingsLoading) return;
-    setPickerPending(false);
+    if (!pickerPending || settingsLoading || !user) return;
     // Someone arriving on an invite link has already chosen — asking which
     // account to open would be a question they can't meaningfully answer,
     // in front of a household they haven't joined yet. useAutoJoinFamily
     // sets the mode for them.
     if (fromInvite) {
+      setPickerPending(false);
       return;
     }
-    if (userIsPro) {
-      setShowAccountPicker(true);
-    } else {
-      setMode('personal');
-    }
-  }, [pickerPending, settingsLoading, userIsPro, setMode, fromInvite]);
+    let cancelled = false;
+    // Once someone is in a family as its owner, a partner or a parent,
+    // Family is their main account: open there, no question. Personal is
+    // still one tap away in the account switch.
+    void familyIsMain(user.id).then((isMain) => {
+      if (cancelled) return;
+      setPickerPending(false);
+      if (isMain) setMode('family');
+      else if (userIsPro) setShowAccountPicker(true);
+      else setMode('personal');
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [pickerPending, settingsLoading, userIsPro, setMode, fromInvite, user]);
 
   const handlePickAccount = (m: Mode) => {
     setMode(m);
@@ -142,11 +155,10 @@ export function DashboardLayout() {
     setShowAccountPicker(false);
   };
 
-  // Close drawer on navigation + scroll to top of the new page.
+  // Scroll to top of the new page on navigation.
   // Mobile browsers otherwise keep the previous scroll offset, which looks
   // like the new page "opened at the bottom".
   useEffect(() => {
-    setMobileOpen(false);
     // Reset both window and the .main-content container — whichever one
     // is actually the scrollable parent at the current breakpoint.
     window.scrollTo(0, 0);
@@ -154,10 +166,37 @@ export function DashboardLayout() {
     if (main) main.scrollTop = 0;
   }, [location.pathname]);
 
+  // While typing on a phone, the bottom bar would ride up on top of the
+  // keyboard and cover the field, so hide it while a text field has focus.
+  useEffect(() => {
+    const isField = (el: EventTarget | null) =>
+      el instanceof HTMLElement &&
+      (el.tagName === 'TEXTAREA' ||
+        el.tagName === 'SELECT' ||
+        el.isContentEditable ||
+        (el.tagName === 'INPUT' &&
+          !['button', 'checkbox', 'radio', 'submit', 'reset', 'file', 'range', 'color'].includes(
+            (el as HTMLInputElement).type,
+          )));
+    const onIn = (e: FocusEvent) => {
+      if (isField(e.target)) document.body.classList.add('typing');
+    };
+    const onOut = () => document.body.classList.remove('typing');
+    document.addEventListener('focusin', onIn);
+    document.addEventListener('focusout', onOut);
+    return () => {
+      document.removeEventListener('focusin', onIn);
+      document.removeEventListener('focusout', onOut);
+      document.body.classList.remove('typing');
+    };
+  }, []);
+
   // Parent-only: poll for approval nudges queued by kids. Kids shouldn't
   // poll their parent's notifications (nor would RLS let them).
   useEffect(() => {
-    if (!user || kidLoading || isChild) return;
+    // Junior is paused for the pilot: no kid approval polling or Sunday
+    // settle-up reminder while the switch is off.
+    if (!user || kidLoading || isChild || !JUNIOR_ENABLED) return;
     const cleanup = setupParentNotificationPolling(user.id);
     maybeFireSundayReminder(user.id).then(({ fired, totalOwedCents, kidsCount }) => {
       if (fired && totalOwedCents > 0) {
@@ -243,9 +282,19 @@ export function DashboardLayout() {
   const handleEnablePush = async () => {
     if (pushBusy) return;
     setPushBusy(true);
+    // Close the banner the moment Allow is tapped, so it can never sit there
+    // while the browser or the push service is slow to answer. The short note
+    // below says what happened once there is an answer.
+    rememberPushAnswer();
+    setPushNote('Turning on reminders…');
     let result: EnablePushResult = 'failed';
     try {
-      result = await enablePushDetailed();
+      // Ask the browser first (inside the tap), then give registering at
+      // most 15 seconds; a stuck push service counts as "failed".
+      result = await Promise.race([
+        enablePushDetailed(),
+        new Promise<EnablePushResult>((resolve) => setTimeout(() => resolve('failed'), 15000)),
+      ]);
       const next = await getPushStatus().catch(() => null);
       if (next) setPushStatus(next);
     } finally {
@@ -265,26 +314,11 @@ export function DashboardLayout() {
         <AccountPickerModal onPick={handlePickAccount} />
       )}
 
-      <Sidebar mobileOpen={mobileOpen} />
+      {/* Desktop keeps the side menu; phones get the bottom bar instead. */}
+      <Sidebar />
+      {user && !kidLoading && !isChild && !showAccountPicker && !pickerPending && <MobileTabBar />}
 
-      {/* Mobile overlay — clicking it closes the drawer (vanilla behavior) */}
-      <div
-        className={`sidebar-overlay ${mobileOpen ? 'active' : ''}`}
-        onClick={() => setMobileOpen(false)}
-      />
-
-      {/* Mobile header — port of dashboard.html lines 200-209 */}
       <div className="mobile-header">
-        <button
-          type="button"
-          className="menu-toggle"
-          onClick={() => setMobileOpen((o) => !o)}
-          aria-label="Toggle menu"
-        >
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M3 12h18M3 6h18M3 18h18" />
-          </svg>
-        </button>
         <span className="mobile-brand">BudgetWise</span>
         <button
           type="button"
@@ -328,7 +362,7 @@ export function DashboardLayout() {
               You&rsquo;ve joined <strong>{c.name}</strong>
               {c.kind === 'stokvel'
                 ? ' — you can see contributions and payouts now.'
-                : ' — you can see the shared budget now.'}
+                : ' — you can see the shared budget and bills now.'}
             </span>
             <button
               type="button"
@@ -366,8 +400,9 @@ export function DashboardLayout() {
             <span style={{ fontSize: '0.95rem' }}>
               {/* Covers Junior approvals AND stokvel payment reminders now, so
                   it no longer names only the kids. */}
-              Want reminders when the kids need approval, or a stokvel payment is
-              due?
+              {JUNIOR_ENABLED
+                ? 'Want reminders when the kids need approval, or a stokvel payment is due?'
+                : 'Want a heads-up when a bill is due or you’re running short before payday?'}
             </span>
             <div style={{ display: 'flex', gap: 8 }}>
               <button
@@ -413,7 +448,12 @@ export function DashboardLayout() {
         {showAccountPicker || pickerPending ? (
           <div className="page active" aria-busy="true" />
         ) : (
-          <Outlet />
+          // Pilot: privacy consent first, then the short setup, then the app.
+          <ConsentGate>
+            <PilotOnboarding>
+              <Outlet />
+            </PilotOnboarding>
+          </ConsentGate>
         )}
       </main>
 
@@ -421,7 +461,7 @@ export function DashboardLayout() {
           a free-text assistant; hold it back until we know which this is,
           rather than flashing it at a child for a beat. Also hidden behind
           the account picker so it can't be clicked before a mode is chosen. */}
-      {user && !kidLoading && !isChild && !showAccountPicker && !pickerPending && (
+      {BUDGETSMART_ENABLED && user && !kidLoading && !isChild && !showAccountPicker && !pickerPending && (
         <BudgetSmartWidget />
       )}
     </>
