@@ -62,7 +62,7 @@ export function buildAdvice(
       title: 'Watch Your Spending',
       text: `You've used ${Math.round(spendPct)}% of your income. Be mindful of non-essential purchases.`,
     });
-  } else {
+  } else if (monthExpenses.length > 0) {
     advice.push({
       type: 'success',
       icon: 'check',
@@ -153,15 +153,20 @@ export function buildAdvice(
         type: 'info',
         icon: 'piggy',
         title: `Saving for ${goal.name}`,
-        text: `${formatCurrency(goal.target_amount - goal.saved_amount, currency)} to go. At ${formatCurrency(goal.monthly_contribution, currency)}/month, about ${monthsLeft} month${monthsLeft === 1 ? '' : 's'} left.`,
+        text:
+          monthsLeft > 120
+            ? `${formatCurrency(goal.target_amount - goal.saved_amount, currency)} to go. At ${formatCurrency(goal.monthly_contribution, currency)}/month this would take more than 10 years, so a bigger monthly amount would get you there sooner.`
+            : monthsLeft > 24
+              ? `${formatCurrency(goal.target_amount - goal.saved_amount, currency)} to go. At ${formatCurrency(goal.monthly_contribution, currency)}/month, about ${Math.round(monthsLeft / 12)} years left.`
+              : `${formatCurrency(goal.target_amount - goal.saved_amount, currency)} to go. At ${formatCurrency(goal.monthly_contribution, currency)}/month, about ${monthsLeft} month${monthsLeft === 1 ? '' : 's'} left.`,
       });
     }
   }
 
   // 5. 50/30/20 rule. Savings is what was actually put away (Savings
   // category). Giving (tithe, stokvel) is shown on its own, never counted
-  // as savings or as something to cut.
-  if (income > 0) {
+  // as savings or as something to cut. Skipped until something is logged.
+  if (income > 0 && monthExpenses.length > 0) {
     const needs = NEEDS_CATS.reduce((s, c) => s + (catTotals[c] ?? 0), 0);
     const wants = WANTS_CATS.reduce((s, c) => s + (catTotals[c] ?? 0), 0);
     const giving = GIVING_CATS.reduce((s, c) => s + (catTotals[c] ?? 0), 0);
