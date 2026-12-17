@@ -36,8 +36,8 @@ const STEPS: TourStep[] = [
   {
     target: '.tabbar-more, .sidebar-footer',
     title: 'More',
-    text: 'More has Savings, Advice, Help, your account, light or dark, and log out. The round button switches between Personal and Family.',
-    desktopText: 'Your account, light or dark, and log out are down here. Switch between Personal and Family at the top of the menu.',
+    text: 'More has Savings, Advice, Help, your account, light or dark, and log out. The round button switches between Personal and Family. In Family, Family & invites is where you invite your partner.',
+    desktopText: 'Your account, light or dark, and log out are down here. Switch between Personal and Family at the top of the menu. In Family, invite your partner from Family & invites.',
   },
 ];
 

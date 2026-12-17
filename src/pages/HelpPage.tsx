@@ -204,7 +204,7 @@ export default function HelpPage() {
           <h3>Moving from single to a family</h3>
           <p>
             Started on Personal and now sharing a home? One of you opens{' '}
-            <strong>Spending Tracker</strong> in Family and sends the invite code or link. The other
+            <strong>Family &amp; invites</strong> in Family and sends the invite code or link. The other
             person taps it, and you <strong>approve</strong> them as your partner or a parent. From
             then on BudgetWise opens in Family for both of you. Your Personal account is still one
             tap away in the account switch.
@@ -250,7 +250,7 @@ export default function HelpPage() {
           <div className="help-card-icon"><HelpIcon name="check" /></div>
           <h3>Leaving a family</h3>
           <p>
-            Open Spending Tracker and tap <strong>Leave this family</strong>. Shared bills and spending
+            Open Family &amp; invites and tap <strong>Leave this family</strong>. Shared bills and spending
             stay with the family, and your Personal account becomes your main one again. The person
             who started the family can also remove someone.
           </p>

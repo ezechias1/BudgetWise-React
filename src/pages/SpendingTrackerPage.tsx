@@ -106,9 +106,10 @@ function randomCode(): string {
  */
 function copyFor(isBusiness: boolean) {
   return {
+    title: isBusiness ? 'Partners' : 'Family & invites',
     subtitle: isBusiness
       ? 'Track real spending from linked partners'
-      : 'Track real spending from linked family members',
+      : 'Invite your partner or family, choose who joins, and see your income together.',
     codeHeading: isBusiness ? 'Your Partner Invite Code' : 'Your Family Invite Code',
     codeHelp: isBusiness
       ? 'Share this code with a partner. They enter it in their app to link their spending to your business dashboard.'
@@ -646,7 +647,7 @@ export default function SpendingTrackerPage() {
       <section className="page active" id="page-family-tracking">
         <div className="page-header">
           <div>
-            <h1>Spending Tracker</h1>
+            <h1>{t.title}</h1>
             <p className="page-subtitle">Loading...</p>
           </div>
         </div>
@@ -662,7 +663,7 @@ export default function SpendingTrackerPage() {
       <section className="page active" id="page-family-tracking">
         <div className="page-header">
           <div>
-            <h1>Spending Tracker</h1>
+            <h1>{t.title}</h1>
             <p className="page-subtitle">{t.subtitle}</p>
           </div>
         </div>
@@ -700,7 +701,7 @@ export default function SpendingTrackerPage() {
     >
       <div className="page-header">
         <div>
-          <h1>Spending Tracker</h1>
+          <h1>{t.title}</h1>
           <p className="page-subtitle">
             {t.subtitle}
           </p>

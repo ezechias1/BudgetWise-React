@@ -69,7 +69,7 @@ export function useAutoJoinFamily(): AutoJoinResult | null {
         if (cancelled) return;
         setResult({
           kind: 'failed',
-          message: `That invite link didn't work (code ${code}). Ask for a new one, or enter the code on the Spending Tracker page.`,
+          message: `That invite link didn't work (code ${code}). Ask for a new one, or enter the code on the Family & invites page.`,
         });
         return;
       }

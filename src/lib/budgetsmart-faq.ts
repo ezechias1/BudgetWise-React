@@ -292,7 +292,7 @@ export const FAQ: FaqEntry[] = [
     id: 'invite-family',
     question: 'How do I invite someone to my family?',
     answer:
-      'Family mode → Sidebar → Spending Tracker → **Send invite**. That shares a link.\n\nWhoever opens it signs up or logs in and joins automatically — no code to type. You then approve them, and they get a "You\'ve joined" message next time they open the app.',
+      'Family mode → **Family & invites** → **Send invite**. That shares a link.\n\nWhoever opens it signs up or logs in and joins automatically — no code to type. You then approve them, and they get a "You\'ve joined" message next time they open the app.',
     keywords: ['invite', 'add family member', 'invite partner', 'invite spouse', 'join family', 'add someone', 'share budget', 'add my wife', 'add my husband'],
     modes: ['family'],
   },
@@ -308,7 +308,7 @@ export const FAQ: FaqEntry[] = [
     id: 'approve-member',
     question: 'Someone joined but can\'t see anything — why?',
     answer:
-      'They\'re waiting on approval. Joining puts a person in as pending on purpose, so nobody lands in your household without you agreeing.\n\nFamily mode → Sidebar → Spending Tracker → Linked Members, and approve them there.',
+      'They\'re waiting on approval. Joining puts a person in as pending on purpose, so nobody lands in your household without you agreeing.\n\nFamily mode → **Family & invites** → Linked Members, and approve them there.',
     keywords: ['approve', 'pending', 'cant see anything', 'joined but', 'waiting', 'linked members', 'not showing', 'approve member'],
     modes: ['family'],
   },
