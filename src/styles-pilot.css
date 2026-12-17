@@ -423,7 +423,8 @@ body.light .bsheet-backdrop { background: rgba(15, 23, 42, 0.4); }
 }
 
 /* ---------- More panel ---------- */
-.more-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.more-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.more-list > li { min-width: 0; }
 .more-item {
     display: flex; align-items: center; gap: 10px;
     min-height: 52px; padding: 10px 12px;
@@ -433,10 +434,13 @@ body.light .bsheet-backdrop { background: rgba(15, 23, 42, 0.4); }
     color: inherit; text-decoration: none; font-size: 0.92rem; font-weight: 500;
 }
 .more-item svg { flex-shrink: 0; opacity: 0.8; }
-.more-item span:not(.beta-badge) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.more-item .beta-badge { margin-left: auto; flex-shrink: 0; }
+.more-item { min-width: 0; position: relative; }
+.more-item span:not(.beta-badge) { min-width: 0; overflow-wrap: break-word; line-height: 1.25; }
+/* Badge sits on the card's top edge so it never squeezes the label on small phones. */
+.more-item .beta-badge { position: absolute; top: -7px; right: 10px; margin: 0; }
 .more-item.active { color: var(--accent); border-color: rgba(var(--accent-rgb), 0.4); background: rgba(var(--accent-rgb), 0.08); }
 .more-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 340px) { .more-list { grid-template-columns: minmax(0, 1fr); } }
 .more-person {
     display: flex; align-items: center; gap: 12px;
     margin-top: 8px; padding: 14px 4px 10px;
