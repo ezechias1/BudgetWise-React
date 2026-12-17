@@ -1,3 +1,4 @@
+import { t as tx } from '@/i18n/app';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -132,7 +133,7 @@ export function BottomSheet({ open, onClose, title, hideTitle, className, childr
               className="bsheet-close"
               onClick={onClose}
               onPointerDown={(e) => e.stopPropagation()}
-              aria-label="Close"
+              aria-label={tx("Close")}
             >
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M18 6L6 18M6 6l12 12" />

@@ -9,6 +9,7 @@
 // Everything here is plain functions on plain data so it can be checked
 // without a browser or a database.
 
+import { t as tx } from '@/i18n/app';
 import type { Bill, Expense } from '@/types';
 
 /** Local-date ISO string (YYYY-MM-DD). Never toISOString(): that's UTC. */
@@ -217,7 +218,7 @@ export function computeSafeToSpend(input: SafeToSpendInput): SafeToSpend {
   const perDay = safe > 0 ? Math.floor((safe / cycle.daysLeft) * 100) / 100 : 0;
   // "Low" once less than a tenth of the month's income is left to cover the
   // rest of the cycle. A rough line, easy to tune after the pilot.
-  const status: SafeStatus = safe < 0 ? 'short' : safe < input.income * 0.1 ? 'low' : 'good';
+  const status: SafeStatus = safe < 0 ? tx("short") : safe < input.income * 0.1 ? tx("low") : tx("good");
   return {
     cycle,
     income: input.income,

@@ -9,6 +9,7 @@
 // Alerts that arrive while the app is closed need a scheduled server job
 // that sends web push; that is a later step and reuses this wording.
 
+import { t } from '@/i18n/app';
 import { appLocale } from '@/lib/market';
 import { swReadyOrNull } from './push-subscription';
 import { formatCurrency } from './format';
@@ -38,8 +39,8 @@ export function buildMoneyAlerts(s: SafeToSpend, currency: string, reminderDays 
     alerts.push({
       key: 'short',
       tone: 'danger',
-      title: `You're ${formatCurrency(Math.abs(s.safe), currency)} short before payday`,
-      body: 'Your bills and savings target add up to more than is left this cycle.',
+      title: t("You're {v1} short before payday", { v1: formatCurrency(Math.abs(s.safe), currency) }),
+      body: t("Your bills and savings target add up to more than is left this cycle."),
     });
   }
   for (const d of s.billsDue) {
@@ -60,8 +61,8 @@ export function buildMoneyAlerts(s: SafeToSpend, currency: string, reminderDays 
       title: `${d.bill.name} ${when}`,
       body:
         d.inDays < 0
-          ? `${formatCurrency(d.bill.amount, currency)}. Mark it paid once it has gone off.`
-          : `${formatCurrency(d.bill.amount, currency)} goes off soon.`,
+          ? t("{v1}. Mark it paid once it has gone off.", { v1: formatCurrency(d.bill.amount, currency) })
+          : t("{v1} goes off soon.", { v1: formatCurrency(d.bill.amount, currency) }),
       bill: d.bill,
       dueDate: d.dueDate,
     });

@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { useState } from 'react';
 import { useInstallPrompt } from '@/hooks/useInstallPrompt';
 
@@ -38,7 +39,7 @@ export function InstallAppCard() {
       <button
         type="button"
         className="install-card-close"
-        aria-label="Hide install prompt"
+        aria-label={t("Hide install prompt")}
         onClick={() => setDismissed(true)}
       >
         &times;
@@ -49,13 +50,13 @@ export function InstallAppCard() {
           <rect x="5" y="2" width="14" height="20" rx="2" />
           <path d="M12 18h.01" />
         </svg>
-        <strong>Add to your home screen</strong>
+        <strong>{t("Add to your home screen")}</strong>
       </div>
 
       <p className="install-card-copy">
         {state === 'manual'
-          ? 'Reminders — like a stokvel payment due tomorrow — can only reach you once BudgetWise is on your home screen.'
-          : 'Opens like a normal app, works offline, and lets us send you reminders.'}
+          ? t("Reminders — like a stokvel payment due tomorrow — can only reach you once BudgetWise is on your home screen.")
+          : t("Opens like a normal app, works offline, and lets us send you reminders.")}
       </p>
 
       {state === 'prompt' ? (
@@ -65,7 +66,7 @@ export function InstallAppCard() {
           onClick={handleInstall}
           disabled={busy}
         >
-          {busy ? 'Installing…' : 'Install app'}
+          {busy ? t("Installing…") : t("Install app")}
         </button>
       ) : (
         <>
@@ -78,20 +79,20 @@ export function InstallAppCard() {
             onClick={() => setShowIosSteps((s) => !s)}
             aria-expanded={showIosSteps}
           >
-            {showIosSteps ? 'Hide steps' : 'Show me how'}
+            {showIosSteps ? t("Hide steps") : t("Show me how")}
           </button>
           {showIosSteps && (
             <ol className="install-card-steps">
               <li>
-                Tap the Share button
+                {t("Tap the Share button")}
                 <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ verticalAlign: '-2px', margin: '0 3px' }}>
                   <path d="M12 16V4m0 0L8 8m4-4l4 4" />
                   <path d="M4 14v5a2 2 0 002 2h12a2 2 0 002-2v-5" />
                 </svg>
-                at the bottom of Safari
+                {t("at the bottom of Safari")}
               </li>
-              <li>Scroll down and tap <strong>Add to Home Screen</strong></li>
-              <li>Tap <strong>Add</strong>, then open BudgetWise from your home screen</li>
+              <li>{t("Scroll down and tap")}{' '}<strong>{t("Add to Home Screen")}</strong></li>
+              <li>{t("Tap")}{' '}<strong>{t("Add")}</strong>{t(", then open BudgetWise from your home screen")}</li>
             </ol>
           )}
         </>

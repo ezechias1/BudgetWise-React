@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useMode } from '@/contexts/ModeContext';
@@ -50,7 +51,7 @@ export function MobileTabBar() {
 
   return (
     <>
-      <nav className="tabbar" aria-label="Main">
+      <nav className="tabbar" aria-label={t("Main")}>
         {onBar.map((n) => (
           <NavLink
             key={n.to}
@@ -74,7 +75,7 @@ export function MobileTabBar() {
             <circle cx="12" cy="12" r="1.6" />
             <circle cx="19" cy="12" r="1.6" />
           </svg>
-          <span>More</span>
+          <span>{t("More")}</span>
         </button>
         <button
           type="button"
@@ -82,7 +83,7 @@ export function MobileTabBar() {
           onClick={() => setSheet('switch')}
           aria-haspopup="dialog"
           aria-expanded={sheet === 'switch'}
-          aria-label={`Switch account. Now: ${modeName}`}
+          aria-label={t("Switch account. Now: {modeName}", { modeName })}
         >
           <span className="tabbar-switch-circle">
             <ModeIcon mode={mode} size={20} />
@@ -91,7 +92,7 @@ export function MobileTabBar() {
         </button>
       </nav>
 
-      <BottomSheet open={sheet === 'more'} onClose={() => setSheet(null)} title="More">
+      <BottomSheet open={sheet === 'more'} onClose={() => setSheet(null)} title={t("More")}>
         {mode === 'family' && JUNIOR_ENABLED && <FamilyKidsDropdown />}
         <ul className="more-list">
           {[...more, ...(account ? [account] : [])].map((n) => (
@@ -103,7 +104,7 @@ export function MobileTabBar() {
               >
                 {n.icon}
                 <span>{label(n.label, n.fallback)}</span>
-                {n.beta && <span className="beta-badge">Beta</span>}
+                {n.beta && <span className="beta-badge">{t("Beta")}</span>}
               </NavLink>
             </li>
           ))}
@@ -129,20 +130,20 @@ export function MobileTabBar() {
           </div>
           <div className="more-person-text">
             <span className="more-person-name">{person.name}</span>
-            <span className="more-person-plan">{person.isPro ? 'Pro plan' : 'Free plan'}</span>
+            <span className="more-person-plan">{person.isPro ? t("Pro plan") : t("Free plan")}</span>
           </div>
         </div>
         <div className="more-actions">
           <button type="button" className="more-action" onClick={toggleTheme}>
-            {theme === 'light' ? 'Dark mode' : 'Light mode'}
+            {theme === 'light' ? t("Dark mode") : t("Light mode")}
           </button>
           <button type="button" className="more-action is-logout" onClick={() => void person.logout()}>
-            Log out
+            {t("Log out")}
           </button>
         </div>
       </BottomSheet>
 
-      <BottomSheet open={sheet === 'switch'} onClose={() => setSheet(null)} title="Switch account">
+      <BottomSheet open={sheet === 'switch'} onClose={() => setSheet(null)} title={t("Switch account")}>
         <ul className="switch-list">
           {MODE_OPTIONS.map((opt) => {
             const open = isModeAvailable(opt.id);
@@ -161,8 +162,8 @@ export function MobileTabBar() {
                     <ModeIcon mode={opt.id} size={18} />
                   </span>
                   <span className="switch-text">{opt.text}</span>
-                  {open && opt.pro && <span className="pro-mode-tag">PRO</span>}
-                  {!open && <span className="soon-tag">SOON</span>}
+                  {open && opt.pro && <span className="pro-mode-tag">{t("PRO")}</span>}
+                  {!open && <span className="soon-tag">{t("SOON")}</span>}
                   {current && (
                     <svg className="switch-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
                       <path d="M20 6L9 17l-5-5" />

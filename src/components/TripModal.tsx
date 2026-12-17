@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { useEffect, useState, type FormEvent } from 'react';
 import { todayIso } from '@/lib/format';
 import { useDialogA11y } from '@/hooks/useDialogA11y';
@@ -41,11 +42,11 @@ export function TripModal({ open, onClose, onSubmit }: Props) {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !startDate || !endDate) {
-      setError('Please fill in every field.');
+      setError(t("Please fill in every field."));
       return;
     }
     if (endDate < startDate) {
-      setError('End date must be on or after the start date.');
+      setError(t("End date must be on or after the start date."));
       return;
     }
     setSubmitting(true);
@@ -76,29 +77,29 @@ export function TripModal({ open, onClose, onSubmit }: Props) {
     >
       <div className="modal">
         <div className="modal-header">
-          <h2 id="new-trip-title">New Trip</h2>
+          <h2 id="new-trip-title">{t("New Trip")}</h2>
           <button
             type="button"
             className="modal-close"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("Close")}
           >
             ×
           </button>
         </div>
         <form onSubmit={handleSubmit}>
           <div className="field">
-            <label>Trip name</label>
+            <label>{t("Trip name")}</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              placeholder="e.g. Cape Town conference"
+              placeholder={t("e.g. Cape Town conference")}
             />
           </div>
           <div className="field">
-            <label>Start date</label>
+            <label>{t("Start date")}</label>
             <input
               type="date"
               value={startDate}
@@ -107,7 +108,7 @@ export function TripModal({ open, onClose, onSubmit }: Props) {
             />
           </div>
           <div className="field">
-            <label>End date</label>
+            <label>{t("End date")}</label>
             <input
               type="date"
               value={endDate}
@@ -121,7 +122,7 @@ export function TripModal({ open, onClose, onSubmit }: Props) {
             </p>
           )}
           <button type="submit" className="btn-primary" disabled={submitting}>
-            {submitting ? 'Creating…' : 'Create Trip'}
+            {submitting ? t("Creating…") : t("Create Trip")}
           </button>
         </form>
       </div>

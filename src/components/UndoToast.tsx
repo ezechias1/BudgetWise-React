@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { useEffect, useRef, useState } from 'react';
 
 interface Props {
@@ -72,7 +73,7 @@ export function UndoToast({ message, duration = 5000, onUndo, onDismiss }: Props
           flexShrink: 0,
         }}
       >
-        Undo
+        {t("Undo")}
       </button>
       <div
         style={{

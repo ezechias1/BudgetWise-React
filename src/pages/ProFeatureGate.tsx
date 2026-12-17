@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { useUserSettings } from '@/hooks/useUserSettings';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -31,7 +32,7 @@ export default function ProFeatureGate({ title, description }: Props) {
         <div>
           <h1>{title}</h1>
           <p className="page-subtitle">
-            {showUpgrade ? description : 'Coming soon'}
+            {showUpgrade ? description : t("Coming soon")}
           </p>
         </div>
       </div>
@@ -81,7 +82,7 @@ export default function ProFeatureGate({ title, description }: Props) {
         >
           {showUpgrade
             ? description
-            : `${title} is being rebuilt in this React version of BudgetWise. It's fully working on the live site — check back here once it's ported.`}
+            : t("{title} is being rebuilt in this React version of BudgetWise. It's fully working on the live site — check back here once it's ported.", { title })}
         </p>
 
         {showUpgrade ? (
@@ -90,7 +91,7 @@ export default function ProFeatureGate({ title, description }: Props) {
             className="btn-primary"
             onClick={() => navigate('/dashboard/account')}
           >
-            Upgrade to Pro
+            {t("Upgrade to Pro")}
           </button>
         ) : (
           <button
@@ -98,7 +99,7 @@ export default function ProFeatureGate({ title, description }: Props) {
             className="btn-primary"
             onClick={() => navigate('/dashboard')}
           >
-            Back to Overview
+            {t("Back to Overview")}
           </button>
         )}
       </div>

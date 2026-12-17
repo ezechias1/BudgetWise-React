@@ -1,3 +1,4 @@
+import { t as tx } from '@/i18n/app';
 import { Doughnut, Bar, Line } from 'react-chartjs-2';
 import { CATEGORY_COLORS, type Category } from '@/lib/categories';
 import { chartColors, chartTooltip, isLight } from '@/lib/chartTheme';
@@ -31,7 +32,7 @@ export function SpendingPieChart({ categoryTotals, onCategoryClick }: PieProps) 
           <circle cx="12" cy="12" r="10" />
           <path d="M12 2a10 10 0 0110 10" />
         </svg>
-        <p>No expenses this month</p>
+        <p>{tx("No expenses this month")}</p>
       </div>
     );
   }
@@ -157,7 +158,7 @@ export function SpendingTrendChart({ trend, income }: TrendProps) {
         labels: trend.map((t) => t.label),
         datasets: [
           {
-            label: 'Spent',
+            label: tx("Spent"),
             data: trend.map((t) => t.total),
             borderColor: '#ef4444',
             backgroundColor: 'rgba(239,68,68,0.12)',
@@ -171,7 +172,7 @@ export function SpendingTrendChart({ trend, income }: TrendProps) {
             borderWidth: 2.5,
           },
           {
-            label: 'Saved',
+            label: tx("Saved"),
             data: trend.map((t) => t.saved),
             borderColor: '#10b981',
             backgroundColor: 'rgba(16,185,129,0.12)',
@@ -185,7 +186,7 @@ export function SpendingTrendChart({ trend, income }: TrendProps) {
             borderWidth: 2.5,
           },
           {
-            label: 'Income',
+            label: tx("Income"),
             data: Array(trend.length).fill(income),
             borderColor: 'rgba(99,102,241,0.6)',
             borderDash: [6, 4],

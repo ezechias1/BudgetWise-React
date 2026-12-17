@@ -238,7 +238,7 @@ export default function AuthPage() {
     setSignupError('');
     setSignupErrorColor('');
     if (signupPassword.length < 8) {
-      setSignupError('Password must be at least 8 characters.');
+      setSignupError(t("Password must be at least 8 characters."));
       return;
     }
     setSubmitting(true);
@@ -255,7 +255,7 @@ export default function AuthPage() {
       return;
     }
     // Matches vanilla flow: show a success message in the error slot (green)
-    setSignupError('Check your email to confirm your account.');
+    setSignupError(t("Check your email to confirm your account."));
     setSignupErrorColor('#10b981');
   };
 
@@ -265,7 +265,7 @@ export default function AuthPage() {
     setSubmitting(true);
     const { error } = await resetPassword(forgotEmail);
     setSubmitting(false);
-    setForgotError(error ?? 'Password reset link sent — check your email.');
+    setForgotError(error ?? t("Password reset link sent — check your email."));
   };
 
   const handleGoogle = async () => {
@@ -281,11 +281,11 @@ export default function AuthPage() {
     e.preventDefault();
     setResetError('');
     if (resetPasswordValue.length < 8) {
-      setResetError('Password must be at least 8 characters.');
+      setResetError(t("Password must be at least 8 characters."));
       return;
     }
     if (resetPasswordValue !== resetPasswordConfirm) {
-      setResetError('Passwords do not match.');
+      setResetError(t("Passwords do not match."));
       return;
     }
     setSubmitting(true);
@@ -326,16 +326,15 @@ export default function AuthPage() {
                 <path d="M16 2.5L20 3L18.5 6.5" fill="white" stroke="none" />
               </svg>
             </div>
-            <h1>BudgetWise</h1>
+            <h1>{t("BudgetWise")}</h1>
           </div>
           <h2>
-            Take control of
+            {t("Take control of")}
             <br />
-            your <span className="gradient-text">finances</span>
+            {t("your")}{' '}<span className="gradient-text">{t("finances")}</span>
           </h2>
           <p className="hero-sub">
-            Track expenses, set savings goals, and get smart advice on how to manage your
-            money better.
+            {t("Track expenses, set savings goals, and get smart advice on how to manage your money better.")}
           </p>
           <div className="features-list">
             {[
@@ -369,15 +368,14 @@ export default function AuthPage() {
                 policy and the query. */}
             {inviteCode && (tab === 'signup' || tab === 'login') && (
               <div className="auth-invite-banner" role="status">
-                <strong>You&rsquo;ve been invited to a family</strong>
+                <strong>{t("You’ve been invited to a family")}</strong>
                 <span>
                   {tab === 'signup'
-                    ? 'Create your account and you’ll join automatically — no code to type. Already use BudgetWise? Log in instead and you’ll join the same way.'
-                    : 'Log in and you’ll join automatically — no code to type. Everything you already have stays yours.'}
+                    ? t("Create your account and you’ll join automatically — no code to type. Already use BudgetWise? Log in instead and you’ll join the same way.")
+                    : t("Log in and you’ll join automatically — no code to type. Everything you already have stays yours.")}
                 </span>
                 <span className="auth-invite-privacy">
-                  Only what you put in Family mode is shared. Your Personal and
-                  Business budgets stay private.
+                  {t("Only what you put in Family mode is shared. Your Personal and Business budgets stay private.")}
                 </span>
               </div>
             )}
@@ -393,7 +391,7 @@ export default function AuthPage() {
                     setForgotError('');
                   }}
                 >
-                  Log In
+                  {t("Log In")}
                 </button>
                 <button
                   type="button"
@@ -405,41 +403,41 @@ export default function AuthPage() {
                     setForgotError('');
                   }}
                 >
-                  Sign Up
+                  {t("Sign Up")}
                 </button>
               </div>
             )}
 
             {tab === 'reset' && (
               <form className="auth-form" onSubmit={handleResetPassword}>
-                <h2 style={{ marginBottom: 12 }}>Set a new password</h2>
+                <h2 style={{ marginBottom: 12 }}>{t("Set a new password")}</h2>
                 <p className="forgot-desc">
-                  Choose a new password for your account. You'll be signed in after saving.
+                  {t("Choose a new password for your account. You'll be signed in after saving.")}
                 </p>
                 <div className="field">
-                  <label>New password</label>
+                  <label>{t("New password")}</label>
                   <PasswordInput
                     id="resetPassword"
                     value={resetPasswordValue}
                     onChange={setResetPasswordValue}
-                    placeholder="Min 8 characters"
+                    placeholder={t("Min 8 characters")}
                     required
                     minLength={8}
                   />
                 </div>
                 <div className="field">
-                  <label>Confirm new password</label>
+                  <label>{t("Confirm new password")}</label>
                   <PasswordInput
                     id="resetPasswordConfirm"
                     value={resetPasswordConfirm}
                     onChange={setResetPasswordConfirm}
-                    placeholder="Re-enter password"
+                    placeholder={t("Re-enter password")}
                     required
                     minLength={8}
                   />
                 </div>
                 <button type="submit" className="btn-primary" disabled={submitting}>
-                  {submitting ? 'Saving…' : 'Save new password'}
+                  {submitting ? t("Saving…") : t("Save new password")}
                 </button>
                 {resetError && <p className="auth-error">{resetError}</p>}
               </form>
@@ -448,27 +446,27 @@ export default function AuthPage() {
             {tab === 'login' && (
               <form className="auth-form" onSubmit={handleLogin}>
                 <div className="field">
-                  <label>Email</label>
+                  <label>{t("Email")}</label>
                   <input
                     type="email"
                     value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)}
                     required
-                    placeholder="you@example.com"
+                    placeholder={t("you@example.com")}
                   />
                 </div>
                 <div className="field">
-                  <label>Password</label>
+                  <label>{t("Password")}</label>
                   <PasswordInput
                     id="loginPassword"
                     value={loginPassword}
                     onChange={setLoginPassword}
-                    placeholder="Enter password"
+                    placeholder={t("Enter password")}
                     required
                   />
                 </div>
                 <button type="submit" className="btn-primary" disabled={submitting}>
-                  {submitting ? 'Logging in…' : 'Log In'}
+                  {submitting ? t("Logging in…") : t("Log In")}
                 </button>
                 {loginError && <p className="auth-error">{loginError}</p>}
                 <p className="forgot-link">
@@ -479,7 +477,7 @@ export default function AuthPage() {
                       setTab('forgot');
                     }}
                   >
-                    Forgot your password?
+                    {t("Forgot your password?")}
                   </a>
                 </p>
               </form>
@@ -488,20 +486,20 @@ export default function AuthPage() {
             {tab === 'forgot' && (
               <form className="auth-form" onSubmit={handleForgot}>
                 <p className="forgot-desc">
-                  Enter your email and we'll send you a link to reset your password.
+                  {t("Enter your email and we'll send you a link to reset your password.")}
                 </p>
                 <div className="field">
-                  <label>Email</label>
+                  <label>{t("Email")}</label>
                   <input
                     type="email"
                     value={forgotEmail}
                     onChange={(e) => setForgotEmail(e.target.value)}
                     required
-                    placeholder="you@example.com"
+                    placeholder={t("you@example.com")}
                   />
                 </div>
                 <button type="submit" className="btn-primary" disabled={submitting}>
-                  {submitting ? 'Sending…' : 'Send Reset Link'}
+                  {submitting ? t("Sending…") : t("Send Reset Link")}
                 </button>
                 {forgotError && <p className="auth-error">{forgotError}</p>}
                 <p className="forgot-link">
@@ -512,7 +510,7 @@ export default function AuthPage() {
                       setTab('login');
                     }}
                   >
-                    Back to Log In
+                    {t("Back to Log In")}
                   </a>
                 </p>
               </form>
@@ -521,7 +519,7 @@ export default function AuthPage() {
             {tab === 'signup' && (
               <form className="auth-form" onSubmit={handleSignup}>
                 <div className="field">
-                  <label>Account Type</label>
+                  <label>{t("Account Type")}</label>
                   <div className="account-type-toggle">
                     {(['personal', 'business', 'family'] as const).map((t) => {
                       // Left visible so people looking for a business account
@@ -540,18 +538,18 @@ export default function AuthPage() {
                         aria-disabled={!open}
                         title={open ? undefined : BUSINESS_SOON_NOTE}
                       >
-                        {t === 'personal' && 'Personal'}
+                        {t === 'personal' && t("Personal")}
                         {t === 'business' && (
                           <>
-                            Business{' '}
+                            {t("Business")}{' '}
                             <span className={open ? 'pro-tag' : 'soon-tag'}>
-                              {open ? 'PRO' : 'SOON'}
+                              {open ? t("PRO") : t("SOON")}
                             </span>
                           </>
                         )}
                         {t === 'family' && (
                           <>
-                            Family <span className="pro-tag">PRO</span>
+                            {t("Family")}{' '}<span className="pro-tag">{t("PRO")}</span>
                           </>
                         )}
                       </button>
@@ -562,48 +560,48 @@ export default function AuthPage() {
                 </div>
 
                 <div className="field">
-                  <label>Full Name</label>
+                  <label>{t("Full Name")}</label>
                   <input
                     type="text"
                     value={signupName}
                     onChange={(e) => setSignupName(e.target.value)}
                     required
-                    placeholder="Your name"
+                    placeholder={t("Your name")}
                   />
                 </div>
 
                 {signupType === 'business' && (
                   <div className="field">
-                    <label>Company Name</label>
+                    <label>{t("Company Name")}</label>
                     <input
                       type="text"
                       value={signupCompany}
                       onChange={(e) => setSignupCompany(e.target.value)}
-                      placeholder="Your company name"
+                      placeholder={t("Your company name")}
                     />
                   </div>
                 )}
 
                 {signupType === 'family' && (
                   <div className="field">
-                    <label>Family Name</label>
+                    <label>{t("Family Name")}</label>
                     <input
                       type="text"
                       value={signupFamilyName}
                       onChange={(e) => setSignupFamilyName(e.target.value)}
-                      placeholder="e.g. The Smiths"
+                      placeholder={t("e.g. The Smiths")}
                     />
                   </div>
                 )}
 
                 <div className="field">
-                  <label>Country</label>
+                  <label>{t("Country")}</label>
                   <select
                     className="auth-select"
                     value={signupCountry}
                     onChange={(e) => setSignupCountry(e.target.value)}
                   >
-                    {!PILOT_COUNTRY && <option value="">Select your country</option>}
+                    {!PILOT_COUNTRY && <option value="">{t("Select your country")}</option>}
                     {COUNTRIES.filter((c) => !PILOT_COUNTRY || c.code === PILOT_COUNTRY).map((c) => (
                       <option key={c.code} value={c.code}>
                         {c.name}
@@ -613,37 +611,37 @@ export default function AuthPage() {
                   {PILOT_COUNTRY && (
                     <p className="auth-pilot-note">
                       {isSouthAfrica()
-                        ? 'BudgetWise is open in South Africa first while we test it with a small group.'
+                        ? t("BudgetWise is open in South Africa first while we test it with a small group.")
                         : t('This is a test version for your country. It isn’t open to the public yet.')}
                     </p>
                   )}
                 </div>
 
                 <div className="field">
-                  <label>Email</label>
+                  <label>{t("Email")}</label>
                   <input
                     type="email"
                     value={signupEmail}
                     onChange={(e) => setSignupEmail(e.target.value)}
                     required
-                    placeholder="you@example.com"
+                    placeholder={t("you@example.com")}
                   />
                 </div>
 
                 <div className="field">
-                  <label>Password</label>
+                  <label>{t("Password")}</label>
                   <PasswordInput
                     id="signupPassword"
                     value={signupPassword}
                     onChange={setSignupPassword}
-                    placeholder="Min 8 characters"
+                    placeholder={t("Min 8 characters")}
                     required
                     minLength={8}
                   />
                 </div>
 
                 <button type="submit" className="btn-primary" disabled={submitting}>
-                  {submitting ? 'Creating…' : 'Create Account'}
+                  {submitting ? t("Creating…") : t("Create Account")}
                 </button>
                 {signupError && (
                   <p className="auth-error" style={signupErrorColor ? { color: signupErrorColor } : undefined}>
@@ -655,7 +653,7 @@ export default function AuthPage() {
 
             {tab !== 'reset' && (
               <div className="divider">
-                <span>or</span>
+                <span>{t("or")}</span>
               </div>
             )}
 
@@ -684,7 +682,7 @@ export default function AuthPage() {
                   d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
                 />
               </svg>
-              <span>Continue with Google</span>
+              <span>{t("Continue with Google")}</span>
             </button>
             )}
 
@@ -695,8 +693,8 @@ export default function AuthPage() {
                   <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                 </svg>
                 <span>
-                  Kid sign in
-                  <span className="btn-kid-signin-sub">Use the 4-digit PIN your parent gave you</span>
+                  {t("Kid sign in")}
+                  <span className="btn-kid-signin-sub">{t("Use the 4-digit PIN your parent gave you")}</span>
                 </span>
               </a>
             )}
@@ -706,10 +704,10 @@ export default function AuthPage() {
                 Signing up is the moment they actually matter. */}
             {tab !== 'reset' && (
               <p className="auth-legal">
-                {tab === 'signup' ? 'By creating an account you agree to our ' : 'By signing in you agree to our '}
-                <a href="/terms.html">Terms of Service</a>
-                {' and '}
-                <a href="/privacy.html">Privacy Policy</a>.
+                {tab === 'signup' ? t("By creating an account you agree to our ") : t("By signing in you agree to our ")}
+                <a href="/terms.html">{t("Terms of Service")}</a>
+                {t(" and ")}
+                <a href="/privacy.html">{t("Privacy Policy")}</a>.
               </p>
             )}
           </div>
@@ -725,14 +723,14 @@ export default function AuthPage() {
         }}
       >
         <a href="/privacy.html" style={{ color: '#10b981', textDecoration: 'none', margin: '0 8px' }}>
-          Privacy Policy
+          {t("Privacy Policy")}
         </a>
         <a href="/terms.html" style={{ color: '#10b981', textDecoration: 'none', margin: '0 8px' }}>
-          Terms of Service
+          {t("Terms of Service")}
         </a>
         {JUNIOR_ENABLED && (
           <a href="/junior/login" style={{ color: '#10b981', textDecoration: 'none', margin: '0 8px' }}>
-            Kid sign in
+            {t("Kid sign in")}
           </a>
         )}
       </footer>

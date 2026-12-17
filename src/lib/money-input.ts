@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 // Reading money typed by a person.
 //
 // Fields use type="text" with a decimal keypad rather than type="number":
@@ -25,8 +26,8 @@ export function parseAmount(raw: string): number | null {
 /** An error sentence for an amount field, or '' when it's fine. */
 export function amountProblem(raw: string, opts: { allowZero?: boolean } = {}): string {
   const n = parseAmount(raw);
-  if (n === null) return 'Enter an amount as a number, like 1500 or 1500.50.';
-  if (n === 0 && !opts.allowZero) return 'Enter an amount above zero.';
-  if (n > MAX_AMOUNT) return 'That amount looks too big. Check it and try again.';
+  if (n === null) return t('Enter an amount as a number, like 1500 or 1500.50.');
+  if (n === 0 && !opts.allowZero) return t('Enter an amount above zero.');
+  if (n > MAX_AMOUNT) return t('That amount looks too big. Check it and try again.');
   return '';
 }

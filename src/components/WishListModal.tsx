@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '@/lib/supabase';
 import { ok } from '@/lib/db';
@@ -124,7 +125,7 @@ export function WishListModal({ open, onClose, currency }: Props) {
     >
       <div className="modal" style={{ maxWidth: 460 }}>
         <div className="modal-header">
-          <h2 id="wish-list-title">Wish List</h2>
+          <h2 id="wish-list-title">{t("Wish List")}</h2>
           <button className="modal-close" onClick={onClose}>
             ×
           </button>
@@ -144,7 +145,7 @@ export function WishListModal({ open, onClose, currency }: Props) {
               fontWeight: 600,
             }}
           >
-            🎉 Wish achieved! You saved enough for <strong>{celebrated}</strong>!
+            {t("🎉 Wish achieved! You saved enough for")}{' '}<strong>{celebrated}</strong>!
           </div>
         )}
 
@@ -159,7 +160,7 @@ export function WishListModal({ open, onClose, currency }: Props) {
                 padding: 20,
               }}
             >
-              No wishes yet. Add something you're saving for!
+              {t("No wishes yet. Add something you're saving for!")}
             </p>
           ) : (
             wishes.map((w) => {
@@ -188,7 +189,7 @@ export function WishListModal({ open, onClose, currency }: Props) {
                         className="btn-wish-save"
                         onClick={() => handleSave(w.id)}
                       >
-                        + Save
+                        {t("+ Save")}
                       </button>
                     )}
                     <button
@@ -215,17 +216,17 @@ export function WishListModal({ open, onClose, currency }: Props) {
           }}
         >
           <div className="field" style={{ flex: 2 }}>
-            <label>Item</label>
+            <label>{t("Item")}</label>
             <input
               type="text"
               required
-              placeholder="e.g. New headphones"
+              placeholder={t("e.g. New headphones")}
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
           </div>
           <div className="field" style={{ flex: 1 }}>
-            <label>Cost</label>
+            <label>{t("Cost")}</label>
             <input
               type="number"
               required
@@ -241,7 +242,7 @@ export function WishListModal({ open, onClose, currency }: Props) {
             className="btn-primary"
             style={{ padding: '10px 16px', marginBottom: 2 }}
           >
-            Add
+            {t("Add")}
           </button>
         </form>
       </div>

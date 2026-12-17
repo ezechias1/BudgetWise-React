@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { useMemo } from 'react';
 import { useOverviewStats } from '@/hooks/useOverviewStats';
 import { useSavingsGoals } from '@/hooks/useSavingsGoals';
@@ -39,44 +40,44 @@ export default function AdvicePage() {
     <section className="page active" id="page-advice">
       <div className="page-header">
         <div>
-          <h1>Smart Advice</h1>
-          <p className="page-subtitle">Personalized tips based on your spending</p>
+          <h1>{t("Smart Advice")}</h1>
+          <p className="page-subtitle">{t("Personalized tips based on your spending")}</p>
         </div>
       </div>
 
       {/* Salary Insight */}
       <div className="chart-card full-width comfort-card">
-        <h3>Salary Insight</h3>
+        <h3>{t("Salary Insight")}</h3>
         <p className="comfort-subtitle">
-          Based on your spending habits, here's what you should be earning
+          {t("Based on your spending habits, here's what you should be earning")}
         </p>
         <div className="comfort-grid">
           <div className="comfort-item">
-            <span className="comfort-label">Monthly Expenses</span>
+            <span className="comfort-label">{t("Monthly Expenses")}</span>
             <span className="comfort-value">
               {formatCurrency(comfort.monthlyExpenses, stats.currency)}
             </span>
           </div>
           <div className="comfort-item">
-            <span className="comfort-label">+ 20% Emergency Buffer</span>
+            <span className="comfort-label">{t("+ 20% Emergency Buffer")}</span>
             <span className="comfort-value">
               {formatCurrency(comfort.buffer, stats.currency)}
             </span>
           </div>
           <div className="comfort-item">
-            <span className="comfort-label">+ 15% Savings</span>
+            <span className="comfort-label">{t("+ 15% Savings")}</span>
             <span className="comfort-value">
               {formatCurrency(comfort.savingsLine, stats.currency)}
             </span>
           </div>
           <div className="comfort-item comfort-total">
-            <span className="comfort-label">Comfortable Monthly Income</span>
+            <span className="comfort-label">{t("Comfortable Monthly Income")}</span>
             <span className="comfort-value">
               {formatCurrency(comfort.comfortMonthly, stats.currency)}
             </span>
           </div>
           <div className="comfort-item comfort-total">
-            <span className="comfort-label">Comfortable Yearly Income</span>
+            <span className="comfort-label">{t("Comfortable Yearly Income")}</span>
             <span className="comfort-value">
               {formatCurrency(comfort.comfortYearly, stats.currency)}
             </span>
@@ -102,7 +103,7 @@ export default function AdvicePage() {
           className="ai-insights-header"
           style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}
         >
-          <h3 style={{ margin: 0 }}>AI Spending Insights</h3>
+          <h3 style={{ margin: 0 }}>{t("AI Spending Insights")}</h3>
           <span
             className="ai-badge"
             style={{
@@ -114,13 +115,13 @@ export default function AdvicePage() {
               fontWeight: 600,
             }}
           >
-            Smart Analysis
+            {t("Smart Analysis")}
           </span>
         </div>
         <div className="ai-insights-body">
           {aiInsights.length === 0 ? (
             <p className="ai-placeholder">
-              Add expenses to unlock AI-powered insights about your spending patterns.
+              {t("Add expenses to unlock AI-powered insights about your spending patterns.")}
             </p>
           ) : (
             <div

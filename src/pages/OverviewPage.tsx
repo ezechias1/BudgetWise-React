@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { appLocale } from '@/lib/market';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -133,8 +134,8 @@ export default function OverviewPage() {
       }
     } catch (err) {
       console.error('Receipt scan failed:', err);
-      const msg = err instanceof Error ? err.message : 'OCR library failed to load';
-      alert(`Could not scan the receipt (${msg}). Opening manual entry instead.`);
+      const msg = err instanceof Error ? err.message : t("OCR library failed to load");
+      alert(t("Could not scan the receipt ({msg}). Opening manual entry instead.", { msg }));
       setScanDefaults(undefined);
       setModalOpen(true);
     } finally {
@@ -242,10 +243,10 @@ export default function OverviewPage() {
             </h2>
             <p>
               {mode === 'business'
-                ? "Let's review your business performance"
+                ? t("Let's review your business performance")
                 : mode === 'family'
-                  ? "Here's your family budget snapshot"
-                  : 'Your budget overview awaits'}
+                  ? t("Here's your family budget snapshot")
+                  : t("Your budget overview awaits")}
             </p>
           </div>
         </div>
@@ -276,7 +277,7 @@ export default function OverviewPage() {
               type="button"
               className="summary-dismiss"
               onClick={() => setComparisonDismissed(true)}
-              aria-label="Dismiss"
+              aria-label={t("Dismiss")}
               style={{
                 background: 'transparent',
                 border: 'none',
@@ -300,7 +301,7 @@ export default function OverviewPage() {
 
         <div className="page-header">
           <div>
-            <h1>Overview</h1>
+            <h1>{t("Overview")}</h1>
             <p className="page-subtitle">{monthLabel}</p>
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
@@ -310,7 +311,7 @@ export default function OverviewPage() {
             <input
               ref={receiptInputRef}
               type="file"
-              aria-label="Upload a receipt photo to scan"
+              aria-label={t("Upload a receipt photo to scan")}
               accept="image/*"
               capture="environment"
               onChange={handleReceiptFile}
@@ -337,7 +338,7 @@ export default function OverviewPage() {
                 <line x1="7" y1="12" x2="17" y2="12" />
                 <line x1="7" y1="16" x2="13" y2="16" />
               </svg>
-              <span className="btn-scan-label">Scan</span>
+              <span className="btn-scan-label">{t("Scan")}</span>
             </button>
             <button
               type="button"
@@ -354,7 +355,7 @@ export default function OverviewPage() {
               >
                 <path d="M12 5v14m-7-7h14" />
               </svg>
-              Add Expense
+              {t("Add Expense")}
             </button>
           </div>
         </div>
@@ -389,7 +390,7 @@ export default function OverviewPage() {
           ) : (
             <StatCard
               label={
-                mode === 'business' ? 'Monthly Revenue' : 'Monthly Income'
+                mode === 'business' ? t("Monthly Revenue") : t("Monthly Income")
               }
               value={formatCurrency(stats.income, stats.currency)}
               iconClass="stat-green"
@@ -399,15 +400,15 @@ export default function OverviewPage() {
             />
           )}
           <StatCard
-            label={mode === 'business' ? 'Total Expenses' : 'Spent this month'}
+            label={mode === 'business' ? t("Total Expenses") : t("Spent this month")}
             value={formatCurrency(stats.totalSpent, stats.currency)}
             iconClass="stat-red"
             icon={<path d="M18 15l-6-6-6 6" />}
           />
           <StatCard
-            label={mode === 'business' ? 'Net Profit' : 'Left this month'}
+            label={mode === 'business' ? t("Net Profit") : t("Left this month")}
             value={formatCurrency(stats.balance, stats.currency)}
-            sub={mode === 'business' ? undefined : 'Before bills'}
+            sub={mode === 'business' ? undefined : t("Before bills")}
             iconClass="stat-blue"
             icon={
               <>
@@ -418,7 +419,7 @@ export default function OverviewPage() {
           />
           <StatCard
             label={
-              mode === 'business' ? 'Budget Surplus' : 'Saved This Month'
+              mode === 'business' ? t("Budget Surplus") : t("Saved This Month")
             }
             value={formatCurrency(stats.saved, stats.currency)}
             iconClass="stat-purple"
@@ -441,7 +442,7 @@ export default function OverviewPage() {
               }}
             >
               <h3 style={{ margin: 0, fontSize: '0.88rem', fontWeight: 700 }}>
-                My Accounts
+                {t("My Accounts")}
               </h3>
               <span
                 style={{
@@ -449,7 +450,7 @@ export default function OverviewPage() {
                   opacity: 0.5,
                 }}
               >
-                Total: {formatCurrency(bankTotalBalance, userCurrency)}
+                {t("Total:")}{' '}{formatCurrency(bankTotalBalance, userCurrency)}
               </span>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -499,7 +500,7 @@ export default function OverviewPage() {
                           gap: 6,
                         }}
                       >
-                        {acc.institution_name || 'Bank'}
+                        {acc.institution_name || t("Bank")}
                         {acc.mask && (
                           <span
                             style={{
@@ -521,7 +522,7 @@ export default function OverviewPage() {
                               borderRadius: 4,
                             }}
                           >
-                            Main
+                            {t("Main")}
                           </span>
                         )}
                       </div>
@@ -531,7 +532,7 @@ export default function OverviewPage() {
                           opacity: 0.45,
                         }}
                       >
-                        {acc.account_subtype || acc.account_type || 'Account'}
+                        {acc.account_subtype || acc.account_type || t("Account")}
                       </div>
                     </div>
                     <div style={{ fontWeight: 700, fontSize: '0.88rem', flexShrink: 0 }}>
@@ -578,7 +579,7 @@ export default function OverviewPage() {
             <path d="M7 23l-4-4 4-4" />
             <path d="M21 13v2a4 4 0 01-4 4H3" />
           </svg>
-          Transfer Money
+          {t("Transfer Money")}
         </button>
 
         {/* Quick Add Expense — port of dashboard.html:498-507 */}
@@ -586,7 +587,7 @@ export default function OverviewPage() {
           <select
             id="quickCategory"
             className="quick-select"
-            aria-label="Category for quick expense"
+            aria-label={t("Category for quick expense")}
             value={quickCategory}
             onChange={(ev) => setQuickCategory(ev.target.value)}
           >
@@ -599,7 +600,7 @@ export default function OverviewPage() {
           <input
             type="number"
             id="quickAmount"
-            placeholder="Amount"
+            placeholder={t("Amount")}
             min="0"
             step="0.01"
             className="quick-input"
@@ -609,7 +610,7 @@ export default function OverviewPage() {
           <input
             type="text"
             id="quickDesc"
-            placeholder="Description"
+            placeholder={t("Description")}
             className="quick-input quick-desc"
             value={quickDesc}
             onChange={(ev) => setQuickDesc(ev.target.value)}
@@ -636,14 +637,14 @@ export default function OverviewPage() {
             >
               <path d="M12 5v14m-7-7h14" />
             </svg>
-            Add
+            {t("Add")}
           </button>
         </div>
 
         {/* Charts row */}
         <div className="charts-grid">
           <div className="chart-card">
-            <h3>Spending by Category</h3>
+            <h3>{t("Spending by Category")}</h3>
             <div className="chart-container">
               <SpendingPieChart
                 categoryTotals={stats.categoryTotals}
@@ -652,7 +653,7 @@ export default function OverviewPage() {
             </div>
           </div>
           <div className="chart-card">
-            <h3>Income vs Expenses</h3>
+            <h3>{t("Income vs Expenses")}</h3>
             <div className="chart-container">
               <IncomeVsExpensesChart
                 income={stats.income}
@@ -675,7 +676,7 @@ export default function OverviewPage() {
         {/* Savings / Budget progress — label changes in business mode */}
         <div className="chart-card full-width">
           <h3>
-            {mode === 'business' ? 'Budget Target Progress' : 'Savings Goal Progress'}
+            {mode === 'business' ? t("Budget Target Progress") : t("Savings Goal Progress")}
           </h3>
           <div className="savings-progress-bar">
             <div className="progress-track">
@@ -685,15 +686,15 @@ export default function OverviewPage() {
               />
             </div>
             <div className="progress-labels">
-              <span>Saved: {formatCurrency(stats.saved, stats.currency)}</span>
-              <span>Goal: {formatCurrency(stats.savingsGoal, stats.currency)}</span>
+              <span>{t("Saved:")}{' '}{formatCurrency(stats.saved, stats.currency)}</span>
+              <span>{t("Goal:")}{' '}{formatCurrency(stats.savingsGoal, stats.currency)}</span>
             </div>
           </div>
         </div>
 
         {/* Trend */}
         <div className="chart-card full-width">
-          <h3>Spending Trends (6 Months)</h3>
+          <h3>{t("Spending Trends (6 Months)")}</h3>
           <div className="chart-container chart-wide">
             <SpendingTrendChart trend={stats.trend} income={stats.income} />
           </div>
@@ -722,7 +723,7 @@ export default function OverviewPage() {
                 }}
               >
                 <span style={{ fontSize: '1.1rem' }}>📈</span>
-                <span>New activity this month vs {prevLabel}.</span>
+                <span>{t("New activity this month vs")}{' '}{prevLabel}.</span>
               </div>
             );
           }
@@ -738,10 +739,10 @@ export default function OverviewPage() {
               </span>
               <span>
                 {same
-                  ? `Same spending as ${prevLabel}.`
+                  ? t("Same spending as {prevLabel}.", { prevLabel })
                   : down
-                    ? `Spending is down ${Math.abs(diffPct)}% vs ${prevLabel}.`
-                    : `Spending is up ${diffPct}% vs ${prevLabel}.`}
+                    ? t("Spending is down {v1}% vs {prevLabel}.", { v1: Math.abs(diffPct), prevLabel })
+                    : t("Spending is up {diffPct}% vs {prevLabel}.", { diffPct, prevLabel })}
               </span>
             </div>
           );
@@ -749,7 +750,7 @@ export default function OverviewPage() {
 
         {/* Recent transactions */}
         <div className="chart-card full-width">
-          <h3>Recent Expenses</h3>
+          <h3>{t("Recent Expenses")}</h3>
           <div className="table-wrap">
             {stats.recent.length === 0 ? (
               <div className="empty-state empty-state-action">
@@ -764,23 +765,23 @@ export default function OverviewPage() {
                 >
                   <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
                 </svg>
-                <p>No expenses yet</p>
+                <p>{t("No expenses yet")}</p>
                 <button
                   type="button"
                   className="empty-action-btn"
                   onClick={() => setModalOpen(true)}
                 >
-                  Add Your First Expense
+                  {t("Add Your First Expense")}
                 </button>
               </div>
             ) : (
               <table className="expense-table">
                 <thead>
                   <tr>
-                    <th>Date</th>
-                    <th>Category</th>
-                    <th>Description</th>
-                    <th>Amount</th>
+                    <th>{t("Date")}</th>
+                    <th>{t("Category")}</th>
+                    <th>{t("Description")}</th>
+                    <th>{t("Amount")}</th>
                     <th></th>
                   </tr>
                 </thead>
@@ -812,7 +813,7 @@ export default function OverviewPage() {
                                 type="button"
                                 className="btn-move-expense"
                                 onClick={() => setMoveTargetId(e.id)}
-                                title="Move to another account"
+                                title={t("Move to another account")}
                                 style={{
                                   background: 'rgba(59,130,246,0.1)',
                                   border: '1px solid rgba(59,130,246,0.2)',
@@ -839,13 +840,13 @@ export default function OverviewPage() {
                                   <path d="M18 8l4 4-4 4" />
                                   <path d="M2 12h20" />
                                 </svg>
-                                Move
+                                {t("Move")}
                               </button>
                               <button
                                 type="button"
                                 className="btn-delete"
                                 onClick={async () => {
-                                  if (!confirm('Delete this expense?')) return;
+                                  if (!confirm(t("Delete this expense?"))) return;
                                   // Was discarded: a delete that removed no row
                                   // still cleared the row from the screen.
                                   const { error: delError } = await deleteExpense(e.id);
@@ -908,7 +909,7 @@ export default function OverviewPage() {
         >
           <div className="modal">
             <div className="modal-header">
-              <h2 id="overview-sort-title">Sort this expense</h2>
+              <h2 id="overview-sort-title">{t("Sort this expense")}</h2>
             </div>
             <TripExpenseReviewPrompt
               expense={pendingReview}
@@ -950,7 +951,7 @@ export default function OverviewPage() {
             }}
           />
           <div style={{ fontSize: '1rem', fontWeight: 600 }}>
-            Scanning receipt…
+            {t("Scanning receipt…")}
           </div>
           <div
             style={{
@@ -960,10 +961,9 @@ export default function OverviewPage() {
               textAlign: 'center',
             }}
           >
-            Running OCR on your image. This may take a few seconds the first
-            time while the library loads.
+            {t("Running OCR on your image. This may take a few seconds the first time while the library loads.")}
           </div>
-          <style>{`@keyframes receipt-scan-spin { to { transform: rotate(360deg); } }`}</style>
+          <style>{t("@keyframes receipt-scan-spin { to { transform: rotate(360deg); } }")}</style>
         </div>
       )}
 
@@ -996,7 +996,7 @@ export default function OverviewPage() {
             onClick={(ev) => ev.stopPropagation()}
             style={{ maxWidth: 400 }}
           >
-            <h2 id="move-expense-title" style={{ marginTop: 0 }}>Move Expense</h2>
+            <h2 id="move-expense-title" style={{ marginTop: 0 }}>{t("Move Expense")}</h2>
             <div className="drill-day" style={{ marginBottom: 16 }}>
               <div style={{ fontWeight: 600 }}>{moveTarget.category}</div>
               <div className="drill-item" style={{ fontSize: '0.85rem' }}>
@@ -1006,7 +1006,7 @@ export default function OverviewPage() {
                 {moveTarget.date}
               </div>
             </div>
-            <p className="modal-desc" style={{ marginBottom: 12 }}>Move to:</p>
+            <p className="modal-desc" style={{ marginBottom: 12 }}>{t("Move to:")}</p>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {AVAILABLE_MODES
                 .filter((m) => m !== mode)
@@ -1027,7 +1027,7 @@ export default function OverviewPage() {
               onClick={() => setMoveTargetId(null)}
               style={{ marginTop: 16, width: '100%' }}
             >
-              Cancel
+              {t("Cancel")}
             </button>
           </div>
         </div>

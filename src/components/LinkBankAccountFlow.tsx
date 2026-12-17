@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
@@ -30,7 +31,7 @@ const REGIONS: RegionOption[] = [
     provider: 'stitch',
     ready: true,
     flag: '🇿🇦',
-    title: 'South Africa',
+    title: t("South Africa"),
     providerLabel: 'Powered by Stitch',
     banks: 'FNB, Capitec, Standard Bank, Absa, Nedbank, TymeBank, Bidvest',
   },
@@ -38,7 +39,7 @@ const REGIONS: RegionOption[] = [
     provider: 'mono',
     ready: false,
     flag: '🇳🇬 🇬🇭 🇰🇪',
-    title: 'Nigeria, Ghana & Kenya',
+    title: t("Nigeria, Ghana & Kenya"),
     providerLabel: 'Powered by Mono',
     banks: 'GTBank, Access, Zenith, Ecobank, M-Pesa',
   },
@@ -46,7 +47,7 @@ const REGIONS: RegionOption[] = [
     provider: 'belvo',
     ready: false,
     flag: '🇧🇷 🇲🇽 🇨🇴',
-    title: 'Brazil, Mexico & Colombia',
+    title: t("Brazil, Mexico & Colombia"),
     providerLabel: 'Powered by Belvo',
     banks: 'Nubank, BBVA, Bancolombia, Itau',
   },
@@ -54,7 +55,7 @@ const REGIONS: RegionOption[] = [
     provider: 'basiq',
     ready: false,
     flag: '🇦🇺 🇳🇿',
-    title: 'Australia & New Zealand',
+    title: t("Australia & New Zealand"),
     providerLabel: 'Powered by Basiq',
     banks: 'CommBank, ANZ, Westpac, ASB',
   },
@@ -62,7 +63,7 @@ const REGIONS: RegionOption[] = [
     provider: 'setu',
     ready: false,
     flag: '🇮🇳',
-    title: 'India',
+    title: t("India"),
     providerLabel: 'Powered by Setu',
     banks: 'SBI, HDFC, ICICI, Axis, Kotak, PNB, UPI',
   },
@@ -70,7 +71,7 @@ const REGIONS: RegionOption[] = [
     provider: 'lean',
     ready: false,
     flag: '🇦🇪 🇸🇦 🇧🇭 🇴🇲 🇰🇼 🇶🇦',
-    title: 'Middle East',
+    title: t("Middle East"),
     providerLabel: 'Powered by Lean Technologies',
     banks: 'Emirates NBD, Al Rajhi, FAB, Mashreq, KFH',
   },
@@ -78,7 +79,7 @@ const REGIONS: RegionOption[] = [
     provider: 'brankas',
     ready: false,
     flag: '🇸🇬 🇵🇭 🇮🇩 🇹🇭 🇻🇳',
-    title: 'Southeast Asia',
+    title: t("Southeast Asia"),
     providerLabel: 'Powered by Brankas',
     banks: 'DBS, BDO, BCA, GCash, GrabPay, OVO',
   },
@@ -86,7 +87,7 @@ const REGIONS: RegionOption[] = [
     provider: 'moneytree',
     ready: false,
     flag: '🇯🇵 🇰🇷 🇹🇼 🇭🇰',
-    title: 'East Asia',
+    title: t("East Asia"),
     providerLabel: 'Powered by Moneytree',
     banks: 'MUFG, Mizuho, SMBC, Shinhan, Cathay, HSBC HK',
   },
@@ -94,7 +95,7 @@ const REGIONS: RegionOption[] = [
     provider: 'mono-ext',
     ready: false,
     flag: '🇹🇿 🇺🇬 🇷🇼 🇪🇬 🇲🇦 🇨🇮',
-    title: 'Rest of Africa',
+    title: t("Rest of Africa"),
     providerLabel: 'Powered by Mono',
     banks: 'M-Pesa, Equity Bank, CIB Egypt, Attijariwafa, Ecobank',
   },
@@ -167,14 +168,14 @@ export function LinkBankAccountFlow({ mode, isBusinessCard, onLinked, showConnec
       });
       if (error || !data?.authorize_url) {
         alert(
-          'Error connecting to Stitch: ' +
-            (data?.error || error?.message || 'Please try again.')
+          t("Error connecting to Stitch: ") +
+            (data?.error || error?.message || t("Please try again."))
         );
         return;
       }
       window.location.href = data.authorize_url;
     } catch (err) {
-      alert('Connection error: ' + (err as Error).message);
+      alert(t("Connection error: ") + (err as Error).message);
     } finally {
       setConnecting(false);
     }
@@ -192,9 +193,9 @@ export function LinkBankAccountFlow({ mode, isBusinessCard, onLinked, showConnec
   const handleRegionClick = (r: RegionOption) => {
     if (!r.ready) {
       alert(
-        'This region is coming soon! We are working on integrating ' +
+        t("This region is coming soon! We are working on integrating ") +
           r.title +
-          '. Stay tuned.'
+          t(". Stay tuned.")
       );
       return;
     }
@@ -223,7 +224,7 @@ export function LinkBankAccountFlow({ mode, isBusinessCard, onLinked, showConnec
       is_business: isBusinessCard,
     });
     if (error) {
-      alert('Error adding account: ' + error.message);
+      alert(t("Error adding account: ") + error.message);
       return;
     }
     setShowSAModal(false);
@@ -257,7 +258,7 @@ export function LinkBankAccountFlow({ mode, isBusinessCard, onLinked, showConnec
   return (
     <>
       <button type="button" className="btn-export" onClick={() => setShowSAModal(true)}>
-        Add Manually
+        {t("Add Manually")}
       </button>
       {showConnect && (
         <button
@@ -276,7 +277,7 @@ export function LinkBankAccountFlow({ mode, isBusinessCard, onLinked, showConnec
           >
             <path d="M12 5v14m-7-7h14" />
           </svg>
-          {connecting ? 'Connecting...' : 'Add Account'}
+          {connecting ? t("Connecting...") : t("Add Account")}
         </button>
       )}
 
@@ -292,7 +293,7 @@ export function LinkBankAccountFlow({ mode, isBusinessCard, onLinked, showConnec
         >
           <div className="modal">
             <div className="modal-header">
-              <h2 id="select-region-title">Select Your Region</h2>
+              <h2 id="select-region-title">{t("Select Your Region")}</h2>
               <button
                 className="modal-close"
                 onClick={() => setShowRegionModal(false)}
@@ -307,7 +308,7 @@ export function LinkBankAccountFlow({ mode, isBusinessCard, onLinked, showConnec
                 fontSize: '0.85rem',
               }}
             >
-              Choose your region or search for your bank.
+              {t("Choose your region or search for your bank.")}
             </p>
             <div className="bank-search-wrap" style={{ marginBottom: 16 }}>
               <svg
@@ -331,7 +332,7 @@ export function LinkBankAccountFlow({ mode, isBusinessCard, onLinked, showConnec
               <input
                 type="text"
                 className="quick-input"
-                placeholder="Search for your bank..."
+                placeholder={t("Search for your bank...")}
                 style={{ paddingLeft: 36, width: '100%' }}
                 value={regionSearch}
                 onChange={(e) => setRegionSearch(e.target.value)}
@@ -346,7 +347,7 @@ export function LinkBankAccountFlow({ mode, isBusinessCard, onLinked, showConnec
                   marginBottom: 12,
                 }}
               >
-                No regions matched "{regionSearch}".
+                {t("No regions matched \"")}{regionSearch}".
               </p>
             )}
             <div className="region-grid">
@@ -364,7 +365,7 @@ export function LinkBankAccountFlow({ mode, isBusinessCard, onLinked, showConnec
                       'region-status ' + (r.ready ? 'ready' : 'soon')
                     }
                   >
-                    {r.ready ? (r.manual ? 'Manual Entry' : 'Ready') : 'Coming Soon'}
+                    {r.ready ? (r.manual ? t("Manual Entry") : t("Ready")) : t("Coming Soon")}
                   </span>
                   <div className="region-flag">{r.flag}</div>
                   <strong>{r.title}</strong>
@@ -389,7 +390,7 @@ export function LinkBankAccountFlow({ mode, isBusinessCard, onLinked, showConnec
         >
           <div className="modal">
             <div className="modal-header">
-              <h2 id="add-sa-bank-title">Add South African Bank</h2>
+              <h2 id="add-sa-bank-title">{t("Add South African Bank")}</h2>
               <button
                 className="modal-close"
                 onClick={() => {
@@ -407,7 +408,7 @@ export function LinkBankAccountFlow({ mode, isBusinessCard, onLinked, showConnec
                 fontSize: '0.85rem',
               }}
             >
-              Select your bank, then enter your account details.
+              {t("Select your bank, then enter your account details.")}
             </p>
             <div className="bank-search-wrap" style={{ marginBottom: 12 }}>
               <svg
@@ -431,7 +432,7 @@ export function LinkBankAccountFlow({ mode, isBusinessCard, onLinked, showConnec
               <input
                 type="text"
                 className="quick-input"
-                placeholder="Search SA banks..."
+                placeholder={t("Search SA banks...")}
                 style={{ paddingLeft: 36, width: '100%' }}
                 value={saSearch}
                 onChange={(e) => setSaSearch(e.target.value)}
@@ -464,27 +465,27 @@ export function LinkBankAccountFlow({ mode, isBusinessCard, onLinked, showConnec
             {selectedSABank && (
               <form onSubmit={handleSASubmit} style={{ marginTop: 20 }}>
                 <div className="field">
-                  <label>Account Name</label>
+                  <label>{t("Account Name")}</label>
                   <input
                     type="text"
                     value={saAccountName}
                     onChange={(e) => setSaAccountName(e.target.value)}
-                    placeholder="e.g. My Cheque Account"
+                    placeholder={t("e.g. My Cheque Account")}
                   />
                 </div>
                 <div className="field">
-                  <label>Account Type</label>
+                  <label>{t("Account Type")}</label>
                   <select
                     value={saAccountType}
                     onChange={(e) => setSaAccountType(e.target.value)}
                   >
-                    <option value="cheque">Cheque / Current</option>
-                    <option value="savings">Savings</option>
-                    <option value="credit">Credit Card</option>
+                    <option value="cheque">{t("Cheque / Current")}</option>
+                    <option value="savings">{t("Savings")}</option>
+                    <option value="credit">{t("Credit Card")}</option>
                   </select>
                 </div>
                 <div className="field">
-                  <label>Current Balance (ZAR)</label>
+                  <label>{t("Current Balance (ZAR)")}</label>
                   <input
                     type="number"
                     step="0.01"
@@ -498,7 +499,7 @@ export function LinkBankAccountFlow({ mode, isBusinessCard, onLinked, showConnec
                   className="btn-primary"
                   style={{ width: '100%', marginTop: 12 }}
                 >
-                  Add Account
+                  {t("Add Account")}
                 </button>
               </form>
             )}

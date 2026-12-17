@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { formatCurrency } from '@/lib/format';
 import type { Expense } from '@/types';
 
@@ -25,7 +26,7 @@ export function TripExpenseReviewPrompt({ expense, currency, onChoose, submittin
         </div>
       </div>
       <p className="trip-review-standalone-question">
-        Was this paid for with your own money, or a business card?
+        {t("Was this paid for with your own money, or a business card?")}
       </p>
       <div className="trip-review-standalone-actions">
         <button
@@ -34,7 +35,7 @@ export function TripExpenseReviewPrompt({ expense, currency, onChoose, submittin
           disabled={submitting}
           onClick={() => onChoose(true)}
         >
-          Business
+          {t("Business")}
         </button>
         <button
           type="button"
@@ -42,7 +43,7 @@ export function TripExpenseReviewPrompt({ expense, currency, onChoose, submittin
           disabled={submitting}
           onClick={() => onChoose(false)}
         >
-          Personal
+          {t("Personal")}
         </button>
       </div>
     </div>

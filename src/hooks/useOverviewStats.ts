@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { appLocale } from '@/lib/market';
 import { useMemo } from 'react';
 import { useExpenses } from './useExpenses';
@@ -128,12 +129,12 @@ export function useOverviewStats(householdIncome?: number | null): OverviewStats
       // plain money instead of a percentage.
       const thinLastMonth = prevExpenses.length < 3 || Math.abs(diff) > 200;
       if (thinLastMonth) {
-        monthCompareText = `You've spent ${formatCurrency(totalSpent, currency)} this month, and ${formatCurrency(prevTotal, currency)} last month.`;
+        monthCompareText = t("You've spent {v1} this month, and {v2} last month.", { v1: formatCurrency(totalSpent, currency), v2: formatCurrency(prevTotal, currency) });
       } else {
         monthCompareText =
           diff < 0
-            ? `You spent ${Math.abs(diff)}% less this month vs last month.`
-            : `You spent ${diff}% more this month vs last month.`;
+            ? t('You spent {v1}% less this month vs last month.', { v1: Math.abs(diff) })
+            : t('You spent {v1}% more this month vs last month.', { v1: diff });
 
         // Biggest category change >15% — matches vanilla 4036-4056
         const prevCats: Record<string, number> = {};
@@ -152,7 +153,11 @@ export function useOverviewStats(householdIncome?: number | null): OverviewStats
           }
         }
         if (biggestChange && Math.abs(biggestPct) > 15 && Math.abs(biggestPct) <= 200) {
-          monthCompareText += ` ${biggestChange} is ${biggestPct > 0 ? 'up' : 'down'} ${Math.abs(Math.round(biggestPct))}%.`;
+          monthCompareText +=
+            ' ' +
+            (biggestPct > 0
+              ? t('{cat} is up {v1}%.', { cat: t(biggestChange), v1: Math.abs(Math.round(biggestPct)) })
+              : t('{cat} is down {v1}%.', { cat: t(biggestChange), v1: Math.abs(Math.round(biggestPct)) }));
         }
       }
     }

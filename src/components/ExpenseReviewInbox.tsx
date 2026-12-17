@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { useState } from 'react';
 import { usePendingExpenses } from '@/hooks/usePendingExpenses';
 import { useUserSettings } from '@/hooks/useUserSettings';
@@ -41,16 +42,15 @@ export function ExpenseReviewInbox({ queue, onReviewed }: Props) {
   };
 
   if (loading) {
-    return <p style={{ opacity: 0.6 }}>Loading transactions to review…</p>;
+    return <p style={{ opacity: 0.6 }}>{t("Loading transactions to review…")}</p>;
   }
 
   if (pending.length === 0) {
     return (
       <div style={{ textAlign: 'center', padding: '40px 20px', opacity: 0.6 }}>
-        <p style={{ fontWeight: 600, marginBottom: 4 }}>Nothing to review</p>
+        <p style={{ fontWeight: 600, marginBottom: 4 }}>{t("Nothing to review")}</p>
         <p style={{ fontSize: '0.85rem' }}>
-          Imported transactions will appear here for you to categorise before
-          they count towards your budget.
+          {t("Imported transactions will appear here for you to categorise before they count towards your budget.")}
         </p>
       </div>
     );
@@ -76,7 +76,7 @@ export function ExpenseReviewInbox({ queue, onReviewed }: Props) {
             >
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontWeight: 700 }}>
-                  {p.description || 'Unknown merchant'}
+                  {p.description || t("Unknown merchant")}
                 </div>
                 <div style={{ fontSize: '0.78rem', opacity: 0.6 }}>
                   {p.date} · {SOURCE_LABELS[p.source] ?? p.source}
@@ -99,10 +99,9 @@ export function ExpenseReviewInbox({ queue, onReviewed }: Props) {
                   fontSize: '0.8rem',
                 }}
               >
-                Looks like the same transaction as{' '}
-                <strong>{p.duplicateOf.description}</strong> on{' '}
-                {p.duplicateOf.date}, which is already in your budget.
-                Dismiss this one to avoid counting it twice.
+                {t("Looks like the same transaction as")}{' '}
+                <strong>{p.duplicateOf.description}</strong>{' '}{t("on")}{' '}
+                {p.duplicateOf.date}{t(", which is already in your budget. Dismiss this one to avoid counting it twice.")}
               </div>
             )}
 
@@ -140,7 +139,7 @@ export function ExpenseReviewInbox({ queue, onReviewed }: Props) {
                   opacity: 0.7,
                 }}
               >
-                Dismiss
+                {t("Dismiss")}
               </button>
             </div>
           </div>

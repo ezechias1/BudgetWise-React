@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { useEffect, useState } from 'react';
 import { usePendingTripReviews } from '@/hooks/usePendingTripReviews';
 
@@ -36,10 +37,10 @@ export function TripReviewBanner() {
   return (
     <div role="status" className="trip-review-banner">
       <span>
-        You have {count} trip {count === 1 ? 'expense' : 'expenses'} to review.{' '}
-        <a href="/dashboard/expenses?tab=trips">Review now →</a>
+        {t("You have")}{' '}{count}{' '}{t("trip")}{' '}{count === 1 ? t("expense") : t("expenses")}{' '}{t("to review.")}{' '}
+        <a href="/dashboard/expenses?tab=trips">{t("Review now →")}</a>
       </span>
-      <button onClick={() => setVisible(false)} aria-label="Dismiss">×</button>
+      <button onClick={() => setVisible(false)} aria-label={t("Dismiss")}>×</button>
     </div>
   );
 }

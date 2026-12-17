@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { appLocale } from '@/lib/market';
 import { plainError } from '@/lib/db';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -96,7 +97,7 @@ export default function BillsPage() {
     const { error } = await addBill({ name: s.name, amount: s.amount, due_day: s.day, category: s.category });
     addingRef.current = false;
     setAddingName(null);
-    if (error) setMessage(`Couldn't add ${s.name}: ${error}`);
+    if (error) setMessage(t("Couldn't add {name}: {error}", { name: s.name, error }));
   };
 
   const markPaid = async (bill: Bill, state: BillState, alsoLogExpense: boolean) => {
@@ -119,12 +120,12 @@ export default function BillsPage() {
     const claim = await claimPaid(bill.id, monthOf(state.date));
     if (claim.error) {
       setBusyId(null);
-      setMessage(`Couldn't mark it paid: ${plainError(claim.error)}`);
+      setMessage(t("Couldn't mark it paid: {v1}", { v1: plainError(claim.error) }));
       return;
     }
     if (!claim.claimed) {
       setBusyId(null);
-      setMessage(`${bill.name} was already marked paid.`);
+      setMessage(t("{name} was already marked paid.", { name: bill.name }));
       return;
     }
     if (alsoLogExpense) {
@@ -138,7 +139,7 @@ export default function BillsPage() {
       if (error) {
         await updateBill(bill.id, { last_paid_month: claim.previous });
         setBusyId(null);
-        setMessage(`Couldn't log the payment: ${plainError(error)}`);
+        setMessage(t("Couldn't log the payment: {v1}", { v1: plainError(error) }));
         return;
       }
     }
@@ -152,50 +153,49 @@ export default function BillsPage() {
     const { error } = await updateBill(bill.id, { last_paid_month: null });
     busyRef.current = false;
     setBusyId(null);
-    if (error) setMessage(`Couldn't undo: ${error}`);
+    if (error) setMessage(t("Couldn't undo: {error}", { error }));
   };
 
   const remove = async (bill: Bill) => {
-    if (!window.confirm(`Remove ${bill.name} from your bills? Past expenses stay as they are.`)) return;
+    if (!window.confirm(t("Remove {name} from your bills? Past expenses stay as they are.", { name: bill.name }))) return;
     const { error } = await deleteBill(bill.id);
-    if (error) setMessage(`Couldn't remove it: ${error}`);
+    if (error) setMessage(t("Couldn't remove it: {error}", { error }));
   };
 
   return (
     <section className="page active" id="page-bills">
       <div className="page-header">
         <div>
-          <h1>Bills</h1>
+          <h1>{t("Bills")}</h1>
           <p className="page-subtitle">
-            Your fixed monthly payments. Safe to spend keeps this money aside until you mark each one paid.
+            {t("Your fixed monthly payments. Safe to spend keeps this money aside until you mark each one paid.")}
           </p>
         </div>
         {available && !adding && (
           <button type="button" className="btn-primary" onClick={() => setAdding(true)}>
-            + Add bill
+            {t("+ Add bill")}
           </button>
         )}
       </div>
 
       {!available && (
         <div className="chart-card pilot-note" role="status">
-          Bills will start working once the database update for the pilot is applied. Nothing you have now is
-          affected.
+          {t("Bills will start working once the database update for the pilot is applied. Nothing you have now is affected.")}
         </div>
       )}
 
       <div className="chart-card bills-payday">
-        <label htmlFor="bills-payday">When do you get paid?</label>
+        <label htmlFor="bills-payday">{t("When do you get paid?")}</label>
         <PaydayPicker
           id="bills-payday"
           value={pilot.settings.paydayDay}
           onChange={async (day) => {
             setPaydaySaved('');
             const { error } = await pilot.update({ paydayDay: day });
-            setPaydaySaved(error ? `Saved on this device only: ${error}` : 'Payday saved.');
+            setPaydaySaved(error ? t("Saved on this device only: {error}", { error }) : t("Payday saved."));
           }}
         />
-        <p className="bills-hint">Safe to spend counts down to this day each month. You can change it any time.</p>
+        <p className="bills-hint">{t("Safe to spend counts down to this day each month. You can change it any time.")}</p>
         {paydaySaved && <p className="bills-saved" role="status">{paydaySaved}</p>}
       </div>
 
@@ -205,7 +205,7 @@ export default function BillsPage() {
 
       {adding && (
         <div className="chart-card">
-          <h2 className="bills-subhead">New bill</h2>
+          <h2 className="bills-subhead">{t("New bill")}</h2>
           <BillForm
             submitLabel="Save bill"
             takenNames={bills.map((x) => x.name)}
@@ -221,15 +221,15 @@ export default function BillsPage() {
 
       {available && suggestions.length > 0 && (
         <div className="chart-card bills-suggest">
-          <h2 className="bills-subhead">From your repeating expenses</h2>
-          <p className="bills-hint">These repeat every month. Add them so Safe to spend keeps the money aside.</p>
+          <h2 className="bills-subhead">{t("From your repeating expenses")}</h2>
+          <p className="bills-hint">{t("These repeat every month. Add them so Safe to spend keeps the money aside.")}</p>
           <ul className="suggest-list">
             {suggestions.map((s) => (
               <li key={s.name} className="suggest-row">
                 <div className="suggest-text">
                   <span className="suggest-name">{s.name}</span>
                   <span className="suggest-meta">
-                    {formatCurrency(s.amount, currency)} · around the {ordinal(s.day)}
+                    {formatCurrency(s.amount, currency)}{' '}{t("· around the")}{' '}{ordinal(s.day)}
                   </span>
                 </div>
                 <button
@@ -238,13 +238,13 @@ export default function BillsPage() {
                   disabled={addingName !== null}
                   onClick={() => void addSuggestion(s)}
                 >
-                  {addingName === s.name ? 'Adding…' : 'Add'}
+                  {addingName === s.name ? t("Adding…") : t("Add")}
                 </button>
                 <button
                   type="button"
                   className="icon-btn suggest-hide"
-                  aria-label={`Don't suggest ${s.name} again`}
-                  title="Don't suggest this again"
+                  aria-label={t("Don't suggest {name} again", { name: s.name })}
+                  title={t("Don't suggest this again")}
                   onClick={() => {
                     hide(s.name);
                     setJustHidden(s.name);
@@ -262,15 +262,15 @@ export default function BillsPage() {
 
       <div className="chart-card">
         <div className="bills-total">
-          <span>{bills.length} {bills.length === 1 ? 'bill' : 'bills'} a month</span>
+          <span>{bills.length} {bills.length === 1 ? t("bill") : t("bills")}{' '}{t("a month")}</span>
           <strong>{formatCurrency(total, currency)}</strong>
         </div>
 
         {loading ? (
-          <p className="bills-hint">Loading…</p>
+          <p className="bills-hint">{t("Loading…")}</p>
         ) : bills.length === 0 ? (
           <div className="empty-state">
-            <p>No bills yet. Add rent, your car, phone or anything that goes off every month.</p>
+            <p>{t("No bills yet. Add rent, your car, phone or anything that goes off every month.")}</p>
           </div>
         ) : (
           <ul className="bills-list">
@@ -313,7 +313,7 @@ export default function BillsPage() {
                         disabled={busyId === bill.id}
                         onClick={() => void undoPaid(bill)}
                       >
-                        Undo paid
+                        {t("Undo paid")}
                       </button>
                     ) : state.kind === 'none' ? null : (
                       <>
@@ -322,26 +322,26 @@ export default function BillsPage() {
                           className="btn-primary btn-small"
                           disabled={busyId === bill.id}
                           onClick={() => void markPaid(bill, state, true)}
-                          title="Marks it paid and adds it to your expenses"
+                          title={t("Marks it paid and adds it to your expenses")}
                         >
-                          Mark paid
+                          {t("Mark paid")}
                         </button>
                         <button
                           type="button"
                           className="btn-link"
                           disabled={busyId === bill.id}
                           onClick={() => void markPaid(bill, state, false)}
-                          title="Marks it paid without adding a new expense"
+                          title={t("Marks it paid without adding a new expense")}
                         >
-                          Already logged
+                          {t("Already logged")}
                         </button>
                       </>
                     )}
                     <button type="button" className="btn-link" onClick={() => setEditing(bill.id)}>
-                      Edit
+                      {t("Edit")}
                     </button>
                     <button type="button" className="btn-link bills-remove" onClick={() => void remove(bill)}>
-                      Remove
+                      {t("Remove")}
                     </button>
                   </div>
                 </li>
@@ -354,7 +354,7 @@ export default function BillsPage() {
       {justHidden && (
         <UndoToast
           key={justHidden}
-          message={`${justHidden} won't be suggested again.`}
+          message={t("{justHidden} won't be suggested again.", { justHidden })}
           onUndo={undoHide}
           onDismiss={closeToast}
         />
@@ -375,10 +375,10 @@ function rank(s: BillState): number {
 
 function describe(s: BillState): string {
   const when = s.date.toLocaleDateString(appLocale(), DATE_FMT);
-  if (s.kind === 'paid') return s.logged ? `Logged as an expense this cycle` : `Paid for ${when}`;
-  if (s.kind === 'none') return `Not due before payday · next ${when}`;
-  if (s.inDays < 0) return `Overdue: was due ${when}`;
-  if (s.inDays === 0) return 'Due today';
-  if (s.inDays === 1) return 'Due tomorrow';
+  if (s.kind === 'paid') return s.logged ? t("Logged as an expense this cycle") : t("Paid for {when}", { when });
+  if (s.kind === 'none') return t("Not due before payday · next {when}", { when });
+  if (s.inDays < 0) return t("Overdue: was due {when}", { when });
+  if (s.inDays === 0) return t("Due today");
+  if (s.inDays === 1) return t("Due tomorrow");
   return `Due ${when}`;
 }

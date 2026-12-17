@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
@@ -62,7 +63,7 @@ export function FamilyMoveBills({ variant }: { variant: 'prompt' | 'page' }) {
     if (variant === 'prompt') return null;
     return (
       <button type="button" className="btn-link" onClick={() => setOpen(true)} style={{ marginBottom: 12 }}>
-        Move a Personal bill into Family
+        {t("Move a Personal bill into Family")}
       </button>
     );
   }
@@ -82,11 +83,11 @@ export function FamilyMoveBills({ variant }: { variant: 'prompt' | 'page' }) {
       .eq('account_mode', 'personal');
     setBusy(false);
     if (error) {
-      setNote(`Couldn't move them: ${error.message}`);
+      setNote(t("Couldn't move them: {message}", { message: error.message }));
       return;
     }
     setPersonal((prev) => prev.filter((b) => !picked.includes(b.id)));
-    setNote(`${picked.length === 1 ? 'Moved 1 bill' : `Moved ${picked.length} bills`} into Family.`);
+    setNote(t("{v1} into Family.", { v1: picked.length === 1 ? 'Moved 1 bill' : `Moved ${picked.length} bills` }));
     setPicked([]);
     announceBillsChanged();
     remember();
@@ -94,10 +95,9 @@ export function FamilyMoveBills({ variant }: { variant: 'prompt' | 'page' }) {
 
   return (
     <div className="chart-card family-move-bills" style={{ marginBottom: 16 }}>
-      <h2 className="bills-subhead" style={{ marginBottom: 4 }}>Bring shared bills into Family?</h2>
+      <h2 className="bills-subhead" style={{ marginBottom: 4 }}>{t("Bring shared bills into Family?")}</h2>
       <p className="bills-hint" style={{ marginBottom: 12 }}>
-        Tick the bills you now share, like rent. They'll be paid from the Family account and everyone in the
-        family gets the reminders. Anything you don't tick stays in your Personal account.
+        {t("Tick the bills you now share, like rent. They'll be paid from the Family account and everyone in the family gets the reminders. Anything you don't tick stays in your Personal account.")}
       </p>
       <div style={{ display: 'grid', gap: 6, marginBottom: 12 }}>
         {personal.map((b) => (
@@ -108,7 +108,7 @@ export function FamilyMoveBills({ variant }: { variant: 'prompt' | 'page' }) {
             <input type="checkbox" checked={picked.includes(b.id)} onChange={() => toggle(b.id)} />
             <span style={{ flex: 1, fontWeight: 600 }}>{b.name}</span>
             <span style={{ opacity: 0.7 }}>
-              {formatCurrency(Number(b.amount), currency)} · day {b.due_day}
+              {formatCurrency(Number(b.amount), currency)}{' '}{t("· day")}{' '}{b.due_day}
             </span>
           </label>
         ))}
@@ -120,10 +120,10 @@ export function FamilyMoveBills({ variant }: { variant: 'prompt' | 'page' }) {
       )}
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <button type="button" className="btn-primary" disabled={picked.length === 0 || busy} onClick={move}>
-          {busy ? 'Moving…' : picked.length === 0 ? 'Tick a bill to move' : `Move ${picked.length} to Family`}
+          {busy ? t("Moving…") : picked.length === 0 ? t("Tick a bill to move") : t("Move {length} to Family", { length: picked.length })}
         </button>
         <button type="button" className="btn-secondary" onClick={remember}>
-          {variant === 'prompt' ? 'Not now' : 'Done'}
+          {variant === 'prompt' ? t("Not now") : t("Done")}
         </button>
       </div>
     </div>

@@ -103,7 +103,7 @@ export default function BankPage() {
   // a server-only shared secret, not a user JWT. Manual/legacy accounts
   // still get the balance-entry "Update" flow below.
   const handleSync = async () => {
-    alert('Stitch accounts sync automatically every 15–30 minutes.');
+    alert(t("Stitch accounts sync automatically every 15–30 minutes."));
   };
 
   const handleUpdateBalance = async (acc: LinkedAccount) => {
@@ -130,7 +130,7 @@ export default function BankPage() {
 
   const handleRemove = async (acc: LinkedAccount) => {
     if (!user) return;
-    if (!confirm('Remove this account? Transaction history will be kept.')) return;
+    if (!confirm(t("Remove this account? Transaction history will be kept."))) return;
     // Silently failed before: the delete discarded both its error and its
     // result, so a blocked removal left the account linked while the card
     // disappeared until the next visit. .select() returns the rows actually
@@ -213,14 +213,14 @@ export default function BankPage() {
         setCsvPreview([]);
         setCsvSkipped(result.skippedCount);
         setCsvError(
-          'No expense rows found. Make sure the file has Date, Description, and Amount/Debit columns.'
+          t("No expense rows found. Make sure the file has Date, Description, and Amount/Debit columns.")
         );
         return;
       }
       setCsvPreview(result.transactions);
       setCsvSkipped(result.skippedCount);
     } catch (err) {
-      setCsvError('Could not read file: ' + (err as Error).message);
+      setCsvError(t("Could not read file: ") + (err as Error).message);
     }
   };
 
@@ -318,16 +318,16 @@ export default function BankPage() {
       {/* Total Balance Banner */}
       {hasAccounts && (
         <div className="bank-balance-banner" id="bankBalanceBanner">
-          <div className="balance-label">Total Balance</div>
+          <div className="balance-label">{t("Total Balance")}</div>
           <div className="balance-amount" id="totalBankBalance">
             {fmt(totalBalance)}
           </div>
           <div className="balance-sub" id="bankAccountCount">
-            {linkedAccounts.length} account
-            {linkedAccounts.length !== 1 ? 's' : ''} linked
+            {linkedAccounts.length}{' '}{t("account")}
+            {linkedAccounts.length !== 1 ? 's' : ''}{' '}{t("linked")}
             {primaryAccount && (
               <span style={{ marginLeft: 8, color: '#10b981' }}>
-                · Main: {primaryAccount.institution_name} ****{primaryAccount.mask}
+                {t("· Main:")}{' '}{primaryAccount.institution_name} ****{primaryAccount.mask}
               </span>
             )}
           </div>
@@ -356,7 +356,7 @@ export default function BankPage() {
             <div className={'bank-card ' + cardType} key={acc.id} style={isPrimary ? { border: '2px solid #10b981' } : undefined}>
               <div className="bank-card-top">
                 <span className="bank-card-institution">
-                  {acc.institution_name || 'Bank'}
+                  {acc.institution_name || t("Bank")}
                   {isPrimary && (
                     <span
                       style={{
@@ -370,7 +370,7 @@ export default function BankPage() {
                         verticalAlign: 'middle',
                       }}
                     >
-                      ★ Main
+                      {t("★ Main")}
                     </span>
                   )}
                 </span>
@@ -380,7 +380,7 @@ export default function BankPage() {
               <div className="bank-card-bottom">
                 <div>
                   <div className="bank-card-balance-label">
-                    {acc.account_type === 'credit' ? 'Balance Owed' : 'Available'}
+                    {acc.account_type === 'credit' ? t("Balance Owed") : t("Available")}
                   </div>
                   <div className="bank-card-balance">
                     {fmt(acc.balance_current || 0)}
@@ -393,7 +393,7 @@ export default function BankPage() {
                       data-id={acc.id}
                       onClick={() => handleUpdateBalance(acc)}
                     >
-                      Update
+                      {t("Update")}
                     </button>
                   ) : (
                     <button
@@ -401,7 +401,7 @@ export default function BankPage() {
                       data-id={acc.id}
                       onClick={() => handleSync()}
                     >
-                      Sync
+                      {t("Sync")}
                     </button>
                   )}
                   {!isPrimary && (
@@ -409,7 +409,7 @@ export default function BankPage() {
                       className="btn-set-primary"
                       onClick={() => setPrimary(acc.id)}
                     >
-                      ★ Set Main
+                      {t("★ Set Main")}
                     </button>
                   )}
                   <button
@@ -417,7 +417,7 @@ export default function BankPage() {
                     data-id={acc.id}
                     onClick={() => handleRemove(acc)}
                   >
-                    Remove
+                    {t("Remove")}
                   </button>
                 </div>
               </div>
@@ -444,10 +444,9 @@ export default function BankPage() {
               </svg>
               {BANK_CONNECT_ENABLED ? (
                 <>
-                  <h3>Connect Your Bank Account</h3>
+                  <h3>{t("Connect Your Bank Account")}</h3>
                   <p>
-                    Link your bank to automatically import transactions. We support
-                    banks across 5 regions worldwide.
+                    {t("Link your bank to automatically import transactions. We support banks across 5 regions worldwide.")}
                   </p>
                 </>
               ) : (
@@ -557,7 +556,7 @@ export default function BankPage() {
               }}
             >
               {isSouthAfrica()
-                ? 'Upload a CSV from FNB, Capitec, Standard Bank, Absa, Nedbank, TymeBank or Bidvest. We auto-detect columns and categorize each transaction.'
+                ? t("Upload a CSV from FNB, Capitec, Standard Bank, Absa, Nedbank, TymeBank or Bidvest. We auto-detect columns and categorize each transaction.")
                 : t('Upload a CSV statement from your bank. We auto-detect columns and categorize each transaction.')}
             </p>
             {mode !== 'business' && (
@@ -594,7 +593,7 @@ export default function BankPage() {
               onClick={() => csvInputRef.current?.click()}
               disabled={csvImporting}
             >
-              {csvPreview.length > 0 ? 'Choose Different File' : 'Choose CSV File'}
+              {csvPreview.length > 0 ? t("Choose Different File") : t("Choose CSV File")}
             </button>
             {(csvPreview.length > 0 || csvError || csvSuccess !== null) && (
               <button
@@ -610,7 +609,7 @@ export default function BankPage() {
                   padding: '6px 12px',
                 }}
               >
-                Clear
+                {t("Clear")}
               </button>
             )}
           </div>
@@ -618,12 +617,11 @@ export default function BankPage() {
 
         {csvFileName && (
           <p style={{ fontSize: '0.8rem', opacity: 0.6, marginBottom: 8 }}>
-            File: <strong>{csvFileName}</strong>
+            {t("File:")}{' '}<strong>{csvFileName}</strong>
             {csvSkipped > 0 && (
               <>
                 {' — '}
-                {csvSkipped} row{csvSkipped !== 1 ? 's' : ''} skipped (credits,
-                empty, or zero-amount)
+                {csvSkipped}{' '}{t("row")}{csvSkipped !== 1 ? 's' : ''}{' '}{t("skipped (credits, empty, or zero-amount)")}
               </>
             )}
           </p>
@@ -660,25 +658,25 @@ export default function BankPage() {
             }}
           >
             <strong>
-              Imported {csvSuccess} transaction{csvSuccess !== 1 ? 's' : ''}.
+              {t("Imported")}{' '}{csvSuccess}{' '}{t("transaction")}{csvSuccess !== 1 ? 's' : ''}.
             </strong>{' '}
             <Link to="/dashboard/expenses" className="btn-link">
-              View in Expenses
+              {t("View in Expenses")}
             </Link>
             {csvFailedRows.length > 0 && (
               <div style={{ marginTop: 8, color: '#ef4444' }}>
                 <strong>
-                  {csvFailedRows.length} row
-                  {csvFailedRows.length !== 1 ? 's' : ''} failed:
+                  {csvFailedRows.length}{' '}{t("row")}
+                  {csvFailedRows.length !== 1 ? 's' : ''}{' '}{t("failed:")}
                 </strong>
                 <ul style={{ margin: '6px 0 0 20px', fontSize: '0.8rem' }}>
                   {csvFailedRows.slice(0, 10).map((f) => (
                     <li key={f.row}>
-                      Row {f.row} — {f.description}: {f.error}
+                      {t("Row")}{' '}{f.row} — {f.description}: {f.error}
                     </li>
                   ))}
                   {csvFailedRows.length > 10 && (
-                    <li>…and {csvFailedRows.length - 10} more</li>
+                    <li>{t("…and")}{' '}{csvFailedRows.length - 10}{' '}{t("more")}</li>
                   )}
                 </ul>
               </div>
@@ -709,11 +707,11 @@ export default function BankPage() {
                       textAlign: 'left',
                     }}
                   >
-                    <th style={{ padding: '8px 10px' }}>Date</th>
-                    <th style={{ padding: '8px 10px' }}>Description</th>
-                    <th style={{ padding: '8px 10px' }}>Category</th>
+                    <th style={{ padding: '8px 10px' }}>{t("Date")}</th>
+                    <th style={{ padding: '8px 10px' }}>{t("Description")}</th>
+                    <th style={{ padding: '8px 10px' }}>{t("Category")}</th>
                     <th style={{ padding: '8px 10px', textAlign: 'right' }}>
-                      Amount
+                      {t("Amount")}
                     </th>
                     <th style={{ padding: '8px 10px', width: 32 }}></th>
                   </tr>
@@ -781,7 +779,7 @@ export default function BankPage() {
                             cursor: 'pointer',
                             fontSize: '1rem',
                           }}
-                          aria-label="Remove row"
+                          aria-label={t("Remove row")}
                         >
                           ×
                         </button>
@@ -805,15 +803,15 @@ export default function BankPage() {
               <div style={{ fontSize: '0.85rem', opacity: 0.8 }}>
                 {csvPreview.length > 20 && (
                   <span>
-                    Showing first 20 of {csvPreview.length} rows.{' '}
+                    {t("Showing first 20 of")}{' '}{csvPreview.length}{' '}{t("rows.")}{' '}
                   </span>
                 )}
-                <strong>{csvPreview.length}</strong> transaction
-                {csvPreview.length !== 1 ? 's' : ''} · Total{' '}
+                <strong>{csvPreview.length}</strong>{' '}{t("transaction")}
+                {csvPreview.length !== 1 ? 's' : ''}{' '}{t("· Total")}{' '}
                 <strong>{fmt(csvTotalAmount)}</strong>
                 {csvImportKind === 'business' && mode !== 'business' && (
                   <div style={{ marginTop: 4, opacity: 0.6 }}>
-                    Every row will be marked Business immediately — no review needed.
+                    {t("Every row will be marked Business immediately — no review needed.")}
                   </div>
                 )}
               </div>
@@ -825,9 +823,7 @@ export default function BankPage() {
               >
                 {csvImporting
                   ? `Importing ${csvProgress} / ${csvPreview.length}...`
-                  : `Import ${csvPreview.length} Transaction${
-                      csvPreview.length !== 1 ? 's' : ''
-                    }`}
+                  : t("Import {length} Transaction{v2}", { length: csvPreview.length, v2: csvPreview.length !== 1 ? 's' : '' })}
               </button>
             </div>
 

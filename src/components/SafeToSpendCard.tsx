@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { appLocale } from '@/lib/market';
 import { plainError } from '@/lib/db';
 import { ordinal } from './BillForm';
@@ -57,7 +58,7 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
     const claim = await claimPaid(bill.id, monthOf(due));
     let err = claim.error;
     if (!err && !claim.claimed) {
-      setPayError(`${bill.name} was already marked paid.`);
+      setPayError(t("{name} was already marked paid.", { name: bill.name }));
     } else if (!err) {
       const logged = await onLogExpense({
         amount: Number(bill.amount),
@@ -73,7 +74,7 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
     }
     payingRef.current = false;
     setPayingId(null);
-    if (err) setPayError(`Couldn't mark ${bill.name} paid: ${plainError(err)}`);
+    if (err) setPayError(t("Couldn't mark {name} paid: {v2}", { name: bill.name, v2: plainError(err) }));
   };
 
   const s = useMemo(
@@ -102,22 +103,22 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
   const payday = s.cycle.nextPayday.toLocaleDateString(appLocale(), DATE_FMT);
   const noIncome = income <= 0;
   const lateCount = s.billsDue.filter((d) => d.inDays < 0).length;
-  const heading = `Safe to spend until ${settings.paydayDay ? `payday, ${payday}` : payday}`;
+  const heading = t("Safe to spend until {v1}", { v1: settings.paydayDay ? `payday, ${payday}` : payday });
   const amount = `${s.safe < 0 ? '−' : ''}${formatCurrency(Math.abs(s.safe), currency)}`;
   const subline =
     s.status === 'short'
-      ? `You're ${formatCurrency(Math.abs(s.safe), currency)} short before payday.`
-      : `About ${formatCurrency(s.perDay, currency)} a day · ${s.cycle.daysLeft} ${s.cycle.daysLeft === 1 ? 'day' : 'days'} left`;
+      ? t("You're {v1} short before payday.", { v1: formatCurrency(Math.abs(s.safe), currency) })
+      : t("About {v1} a day · {daysLeft} {v3} left", { v1: formatCurrency(s.perDay, currency), daysLeft: s.cycle.daysLeft, v3: s.cycle.daysLeft === 1 ? 'day' : 'days' });
 
   if (noIncome) {
     return (
       <section className="sts-card sts-compact sts-empty" aria-labelledby="sts-title">
         <h2 id="sts-title" className="sts-label">
-          Safe to spend
+          {t("Safe to spend")}
         </h2>
         <p className="sts-empty-text">
-          Add your monthly income to see what's safe to spend.{' '}
-          <Link to="/dashboard/account">Add income</Link>
+          {t("Add your monthly income to see what's safe to spend.")}{' '}
+          <Link to="/dashboard/account">{t("Add income")}</Link>
         </p>
       </section>
     );
@@ -140,7 +141,7 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
           <span className="sts-sub">{subline}</span>
           {nextBills.length > 0 && (
             <span className="sts-next">
-              <span className="sts-next-title">Next bills</span>
+              <span className="sts-next-title">{t("Next bills")}</span>
               {nextBills.map((b) => (
                 <span key={b.bill.id} className="sts-next-row">
                   <span className="sts-next-name">{b.bill.name}</span>
@@ -154,11 +155,11 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
           {lateCount > 0 && (
             <span className="sts-flag">
               <span className="sts-flag-dot" aria-hidden="true" />
-              {lateCount} {lateCount === 1 ? 'bill' : 'bills'} late
+              {lateCount} {lateCount === 1 ? t("bill") : t("bills")}{' '}{t("late")}
             </span>
           )}
           <span className="sts-more" aria-hidden="true">
-            Details
+            {t("Details")}
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M9 6l6 6-6 6" />
             </svg>
@@ -172,27 +173,27 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
 
         <dl className="sts-sum">
           <div>
-            <dt>Income</dt>
+            <dt>{t("Income")}</dt>
             <dd>{formatCurrency(s.income, currency)}</dd>
           </div>
           <div>
-            <dt>Spent so far</dt>
+            <dt>{t("Spent so far")}</dt>
             <dd>{minus(s.spent)}{formatCurrency(s.spent, currency)}</dd>
           </div>
           <div>
             <dt>
-              {s.billsDue.length} {s.billsDue.length === 1 ? 'bill' : 'bills'} still to pay
+              {s.billsDue.length} {s.billsDue.length === 1 ? t("bill") : t("bills")}{' '}{t("still to pay")}
             </dt>
             <dd>{minus(s.billsDueTotal)}{formatCurrency(s.billsDueTotal, currency)}</dd>
           </div>
           {s.savingsReserved > 0 && (
             <div>
-              <dt>Savings still to put away</dt>
+              <dt>{t("Savings still to put away")}</dt>
               <dd>{minus(s.savingsReserved)}{formatCurrency(s.savingsReserved, currency)}</dd>
             </div>
           )}
           <div className="sts-sum-total">
-            <dt>Safe to spend</dt>
+            <dt>{t("Safe to spend")}</dt>
             <dd>{amount}</dd>
           </div>
         </dl>
@@ -200,7 +201,7 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
         {alerts.length > 0 && (
           <section className="sts-attn" aria-labelledby="sts-attn-title">
             <h3 id="sts-attn-title" className="sts-attn-title">
-              Needs your attention
+              {t("Needs your attention")}
             </h3>
             <ul className="sts-attn-list">
               {alerts.map((a) => (
@@ -216,7 +217,7 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
                       disabled={payingId !== null}
                       onClick={() => void markPaid(a.bill!, a.dueDate!)}
                     >
-                      {payingId === a.bill.id ? 'Saving…' : 'Mark paid'}
+                      {payingId === a.bill.id ? t("Saving…") : t("Mark paid")}
                     </button>
                   )}
                 </li>
@@ -240,10 +241,10 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
               onAddCash();
             }}
           >
-            + Add cash spend
+            {t("+ Add cash spend")}
           </button>
           <Link to="/dashboard/bills" className="btn-link">
-            See all bills
+            {t("See all bills")}
           </Link>
         </div>
 
@@ -251,18 +252,18 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
           <div className="sts-payday-row">
             <p>
               {settings.paydayDay
-                ? `Payday is the ${ordinal(settings.paydayDay)} of each month.`
-                : 'This counts to the end of the month.'}
+                ? t("Payday is the {v1} of each month.", { v1: ordinal(settings.paydayDay) })
+                : t("This counts to the end of the month.")}
             </p>
             <Link to="/dashboard/bills#bills-payday" className="btn-link">
-              {settings.paydayDay ? 'Change payday' : 'Set payday'}
+              {settings.paydayDay ? t("Change payday") : t("Set payday")}
             </Link>
           </div>
           <p>
             {lastBankSync
-              ? `Uses what you've logged and bank data from ${new Date(lastBankSync).toLocaleDateString(appLocale(), DATE_FMT)}.`
-              : "Uses only what you've logged."}{' '}
-            Spending you haven't added isn't counted yet. Information only, not financial advice.
+              ? t("Uses what you've logged and bank data from {v1}.", { v1: new Date(lastBankSync).toLocaleDateString(appLocale(), DATE_FMT) })
+              : t("Uses only what you've logged.")}{' '}
+            {t("Spending you haven't added isn't counted yet. Information only, not financial advice.")}
           </p>
         </div>
       </BottomSheet>
@@ -272,8 +273,8 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
 
 /** "today", "tomorrow", "in 3 days", or a date once it's more than a week off. */
 function whenText(inDays: number, date: Date): string {
-  if (inDays <= 0) return 'today';
-  if (inDays === 1) return 'tomorrow';
+  if (inDays <= 0) return t("today");
+  if (inDays === 1) return t("tomorrow");
   if (inDays <= 7) return `in ${inDays} days`;
   return date.toLocaleDateString(appLocale(), DATE_FMT);
 }

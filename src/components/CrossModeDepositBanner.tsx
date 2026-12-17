@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { useState } from 'react';
 import type { CrossModeAccount } from '@/hooks/useLinkedAccounts';
 
@@ -22,7 +23,7 @@ export function CrossModeDepositBanner({ crossModeAccounts, currentMode }: Props
   if (visible.length === 0) return null;
 
   const modeLabel = (m: string) =>
-    m === 'business' ? 'Business' : m === 'family' ? 'Family' : 'Personal';
+    m === 'business' ? t("Business") : m === 'family' ? t("Family") : t("Personal");
 
   return (
     <>
@@ -48,9 +49,7 @@ export function CrossModeDepositBanner({ crossModeAccounts, currentMode }: Props
           >
             <span style={{ fontSize: '1.1rem', flexShrink: 0 }}>🔀</span>
             <p style={{ flex: 1, margin: 0, color: 'inherit', lineHeight: 1.4 }}>
-              <strong>{c.institution_name} ****{c.mask}</strong> is linked to
-              both {modeLabel(currentMode)} and {otherModes.join(' & ')}.
-              When money comes in, make sure to log it under the right mode.
+              <strong>{c.institution_name} ****{c.mask}</strong>{' '}{t("is linked to both")}{' '}{modeLabel(currentMode)}{' '}{t("and")}{' '}{otherModes.join(' & ')}{t(". When money comes in, make sure to log it under the right mode.")}
             </p>
             <button
               onClick={() =>
@@ -66,7 +65,7 @@ export function CrossModeDepositBanner({ crossModeAccounts, currentMode }: Props
                 padding: 0,
                 flexShrink: 0,
               }}
-              aria-label="Dismiss"
+              aria-label={t("Dismiss")}
             >
               ×
             </button>

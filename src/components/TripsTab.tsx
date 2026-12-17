@@ -1,3 +1,4 @@
+import { t as tx } from '@/i18n/app';
 import { useCallback, useEffect, useState } from 'react';
 import { TripModal } from '@/components/TripModal';
 import { LinkBankAccountFlow } from '@/components/LinkBankAccountFlow';
@@ -56,12 +57,12 @@ export function TripsTab() {
   const selectedTrip = trips.find((t) => t.id === selectedTripId) ?? null;
 
   const handleDelete = async (trip: Trip) => {
-    if (!confirm(`Delete "${trip.name}"? Its expenses stay, just untagged from the trip.`)) {
+    if (!confirm(tx("Delete \"{name}\"? Its expenses stay, just untagged from the trip.", { name: trip.name }))) {
       return;
     }
     const res = await deleteTrip(trip.id);
     if (res.error) {
-      alert(`Delete failed: ${res.error}`);
+      alert(tx("Delete failed: {error}", { error: res.error }));
       return;
     }
     if (selectedTripId === trip.id) setSelectedTripId(null);
@@ -84,16 +85,16 @@ export function TripsTab() {
       <div className="chart-card full-width trips-panel">
       <div className="trips-panel-header">
         <div>
-          <h3>Trips</h3>
+          <h3>{tx("Trips")}</h3>
           <p className="page-subtitle" style={{ margin: '4px 0 0' }}>
-            Track spend for a trip, then sort business from personal later.
+            {tx("Track spend for a trip, then sort business from personal later.")}
           </p>
         </div>
         <button type="button" className="btn-add" onClick={() => setModalOpen(true)}>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M12 5v14m-7-7h14" />
           </svg>
-          New Trip
+          {tx("New Trip")}
         </button>
       </div>
 
@@ -104,7 +105,7 @@ export function TripsTab() {
       )}
 
       {loading ? (
-        <p style={{ padding: 24, opacity: 0.4 }}>Loading…</p>
+        <p style={{ padding: 24, opacity: 0.4 }}>{tx("Loading…")}</p>
       ) : trips.length === 0 ? (
         <div className="empty-state empty-state-action">
           <svg
@@ -119,9 +120,9 @@ export function TripsTab() {
             <path d="M3 11l18-5v12L3 14v-3z" />
             <path d="M11.6 16.8L14 20" />
           </svg>
-          <p>No trips yet</p>
+          <p>{tx("No trips yet")}</p>
           <button type="button" className="empty-action-btn" onClick={() => setModalOpen(true)}>
-            Create a Trip
+            {tx("Create a Trip")}
           </button>
         </div>
       ) : (
@@ -148,7 +149,7 @@ export function TripsTab() {
                 <div className="trip-card-actions">
                   {reviewCount > 0 && (
                     <span className="trip-badge trip-badge-review">
-                      {reviewCount} to review
+                      {reviewCount}{' '}{tx("to review")}
                     </span>
                   )}
                   <button
@@ -193,7 +194,7 @@ function BusinessCardsSection() {
 
   const handleRemove = async (acc: LinkedAccount) => {
     if (!user) return;
-    if (!confirm('Remove this business card? Transaction history will be kept.')) return;
+    if (!confirm(tx("Remove this business card? Transaction history will be kept."))) return;
     // Silently failed before: the delete discarded both its error and its
     // result, so a blocked removal left the card linked while the list
     // re-rendered without it — the user only found out on their next visit.
@@ -223,10 +224,9 @@ function BusinessCardsSection() {
     <div className="chart-card full-width trips-panel" style={{ marginBottom: 20 }}>
       <div className="trips-panel-header">
         <div>
-          <h3>Business Cards</h3>
+          <h3>{tx("Business Cards")}</h3>
           <p className="page-subtitle" style={{ margin: '4px 0 0' }}>
-            Company credit cards for trip expenses. Spend outside a trip's dates
-            never appears in the app.
+            {tx("Company credit cards for trip expenses. Spend outside a trip's dates never appears in the app.")}
           </p>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
@@ -235,10 +235,10 @@ function BusinessCardsSection() {
       </div>
 
       {loading ? (
-        <p style={{ padding: '16px 0', opacity: 0.4 }}>Loading…</p>
+        <p style={{ padding: '16px 0', opacity: 0.4 }}>{tx("Loading…")}</p>
       ) : businessCards.length === 0 ? (
         <p style={{ padding: '16px 0', opacity: 0.5, fontSize: '0.85rem' }}>
-          No business cards linked yet.
+          {tx("No business cards linked yet.")}
         </p>
       ) : (
         <div className="trip-list">
@@ -246,7 +246,7 @@ function BusinessCardsSection() {
             <div key={acc.id} className="trip-card" style={{ cursor: 'default' }}>
               <div className="trip-card-main">
                 <div className="trip-card-name">
-                  {acc.institution_name || 'Bank'} ****{acc.mask}
+                  {acc.institution_name || tx("Bank")} ****{acc.mask}
                 </div>
                 <div className="trip-card-dates">{acc.account_name}</div>
               </div>
@@ -293,7 +293,7 @@ function TripDetail({ trip, currency, income, onBack }: TripDetailProps) {
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M15 18l-6-6 6-6" />
             </svg>
-            All Trips
+            {tx("All Trips")}
           </button>
           <h3 style={{ margin: '10px 0 0' }}>{trip.name}</h3>
           <p className="page-subtitle" style={{ margin: '4px 0 0' }}>
@@ -305,7 +305,7 @@ function TripDetail({ trip, currency, income, onBack }: TripDetailProps) {
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4m4-5l5 5 5-5m-5 5V3" />
             </svg>
-            Export CSV
+            {tx("Export CSV")}
           </button>
           <button type="button" className="btn-export" onClick={handleExportPDF}>
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2">
@@ -314,26 +314,26 @@ function TripDetail({ trip, currency, income, onBack }: TripDetailProps) {
               <line x1="16" y1="13" x2="8" y2="13" />
               <line x1="16" y1="17" x2="8" y2="17" />
             </svg>
-            Export PDF
+            {tx("Export PDF")}
           </button>
         </div>
       </div>
 
       <div className="trip-split">
         <div className="trip-split-item">
-          <span className="trip-split-label">Business</span>
+          <span className="trip-split-label">{tx("Business")}</span>
           <span className="trip-split-value">{formatCurrency(business, currency)}</span>
         </div>
         <div className="trip-split-item">
-          <span className="trip-split-label">Personal</span>
+          <span className="trip-split-label">{tx("Personal")}</span>
           <span className="trip-split-value">{formatCurrency(personal, currency)}</span>
         </div>
         <div className="trip-split-item">
-          <span className="trip-split-label">Total</span>
+          <span className="trip-split-label">{tx("Total")}</span>
           <span className="trip-split-value">{formatCurrency(total, currency)}</span>
         </div>
         <div className="trip-split-item">
-          <span className="trip-split-label">Needs review</span>
+          <span className="trip-split-label">{tx("Needs review")}</span>
           <span className={`trip-split-value${reviewCount > 0 ? ' trip-split-value-warn' : ''}`}>
             {reviewCount}
           </span>
@@ -348,20 +348,20 @@ function TripDetail({ trip, currency, income, onBack }: TripDetailProps) {
 
       <div className="table-wrap">
         {loading ? (
-          <p style={{ padding: 24, opacity: 0.4 }}>Loading…</p>
+          <p style={{ padding: 24, opacity: 0.4 }}>{tx("Loading…")}</p>
         ) : expenses.length === 0 ? (
           <div className="empty-state">
-            <p>No expenses tagged to this trip yet</p>
+            <p>{tx("No expenses tagged to this trip yet")}</p>
           </div>
         ) : (
           <table className="expense-table">
             <thead>
               <tr>
-                <th>Date</th>
-                <th>Category</th>
-                <th>Description</th>
-                <th>Amount</th>
-                <th>Type</th>
+                <th>{tx("Date")}</th>
+                <th>{tx("Category")}</th>
+                <th>{tx("Description")}</th>
+                <th>{tx("Amount")}</th>
+                <th>{tx("Type")}</th>
               </tr>
             </thead>
             <tbody>
@@ -380,7 +380,7 @@ function TripDetail({ trip, currency, income, onBack }: TripDetailProps) {
                     <td>
                       {e.business_expense === null ? (
                         <div className="trip-review-prompt">
-                          <span>Business or personal?</span>
+                          <span>{tx("Business or personal?")}</span>
                           <button
                             type="button"
                             className="trip-review-btn"
@@ -393,7 +393,7 @@ function TripDetail({ trip, currency, income, onBack }: TripDetailProps) {
                               }
                             }}
                           >
-                            Business
+                            {tx("Business")}
                           </button>
                           <button
                             type="button"
@@ -405,7 +405,7 @@ function TripDetail({ trip, currency, income, onBack }: TripDetailProps) {
                               }
                             }}
                           >
-                            Personal
+                            {tx("Personal")}
                           </button>
                         </div>
                       ) : (
@@ -418,9 +418,9 @@ function TripDetail({ trip, currency, income, onBack }: TripDetailProps) {
                               reportWriteFailure('put this expense back into review', res.error);
                             }
                           }}
-                          title="Click to mark for review again"
+                          title={tx("Click to mark for review again")}
                         >
-                          {e.business_expense ? 'Business' : 'Personal'}
+                          {e.business_expense ? tx("Business") : tx("Personal")}
                         </button>
                       )}
                     </td>

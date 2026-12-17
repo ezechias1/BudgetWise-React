@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { formatCurrency } from '@/lib/format';
 
 interface Props {
@@ -18,7 +19,7 @@ export function BudgetRing({ income, totalSpent, balance, currency }: Props) {
 
   return (
     <div className="chart-card full-width" id="budgetRingCard">
-      <h3>Budget Usage</h3>
+      <h3>{t("Budget Usage")}</h3>
       <div className="budget-ring-wrap">
         <div className="budget-ring">
           <svg viewBox="0 0 120 120" width="120" height="120">
@@ -34,23 +35,23 @@ export function BudgetRing({ income, totalSpent, balance, currency }: Props) {
           </svg>
           <div className="budget-ring-text">
             <span className="budget-ring-pct">{Math.round(pct)}%</span>
-            <span className="budget-ring-label">spent</span>
+            <span className="budget-ring-label">{t("spent")}</span>
           </div>
         </div>
         <div className="budget-ring-details">
           <div className="ring-detail">
             <span className="ring-dot" style={{ background: '#10b981' }} />
-            <span className="ring-detail-label">Income</span>
+            <span className="ring-detail-label">{t("Income")}</span>
             <span className="ring-detail-value">{formatCurrency(income, currency)}</span>
           </div>
           <div className="ring-detail">
             <span className="ring-dot" style={{ background: '#ef4444' }} />
-            <span className="ring-detail-label">Spent</span>
+            <span className="ring-detail-label">{t("Spent")}</span>
             <span className="ring-detail-value">{formatCurrency(totalSpent, currency)}</span>
           </div>
           <div className="ring-detail">
             <span className="ring-dot" style={{ background: '#3b82f6' }} />
-            <span className="ring-detail-label">Balance</span>
+            <span className="ring-detail-label">{t("Balance")}</span>
             <span className="ring-detail-value">{formatCurrency(balance, currency)}</span>
           </div>
         </div>

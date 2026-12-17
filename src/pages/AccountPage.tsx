@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { appLocale } from '@/lib/market';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -34,15 +35,15 @@ interface AchievementDef {
 }
 
 const ACHIEVEMENTS: AchievementDef[] = [
-  { id: 'first_expense', icon: '\u{1F31F}', title: 'First Step', desc: 'Logged your first expense', check: (c) => c.expensesCount >= 1 },
-  { id: 'ten_expenses', icon: '\u{1F4DD}', title: 'Tracker', desc: 'Logged 10 expenses', check: (c) => c.expensesCount >= 10 },
-  { id: 'fifty_expenses', icon: '\u{1F4DA}', title: 'Bookkeeper', desc: 'Logged 50 expenses', check: (c) => c.expensesCount >= 50 },
-  { id: 'hundred_expenses', icon: '\u{1F3C6}', title: 'Centurion', desc: 'Logged 100 expenses', check: (c) => c.expensesCount >= 100 },
-  { id: 'goal_reached', icon: '\u{1F389}', title: 'Goal Smasher', desc: 'Reached a savings goal', check: (c) => c.goalReached },
-  { id: 'under_budget', icon: '\u{1F4B0}', title: 'Budget Boss', desc: 'Spent less than income this month', check: (c) => c.underBudget },
-  { id: 'streak_7', icon: '\u{1F525}', title: 'Week Warrior', desc: '7-day logging streak', check: (c) => c.streakDays >= 7 },
-  { id: 'streak_30', icon: '\u2B50', title: 'Monthly Master', desc: '30-day logging streak', check: (c) => c.streakDays >= 30 },
-  { id: 'five_categories', icon: '\u{1F3A8}', title: 'Diversified', desc: 'Used 5+ categories', check: (c) => c.categoriesUsed >= 5 },
+  { id: 'first_expense', icon: '\u{1F31F}', title: t("First Step"), desc: t("Logged your first expense"), check: (c) => c.expensesCount >= 1 },
+  { id: 'ten_expenses', icon: '\u{1F4DD}', title: t("Tracker"), desc: t("Logged 10 expenses"), check: (c) => c.expensesCount >= 10 },
+  { id: 'fifty_expenses', icon: '\u{1F4DA}', title: t("Bookkeeper"), desc: t("Logged 50 expenses"), check: (c) => c.expensesCount >= 50 },
+  { id: 'hundred_expenses', icon: '\u{1F3C6}', title: t("Centurion"), desc: t("Logged 100 expenses"), check: (c) => c.expensesCount >= 100 },
+  { id: 'goal_reached', icon: '\u{1F389}', title: t("Goal Smasher"), desc: t("Reached a savings goal"), check: (c) => c.goalReached },
+  { id: 'under_budget', icon: '\u{1F4B0}', title: t("Budget Boss"), desc: t("Spent less than income this month"), check: (c) => c.underBudget },
+  { id: 'streak_7', icon: '\u{1F525}', title: t("Week Warrior"), desc: t("7-day logging streak"), check: (c) => c.streakDays >= 7 },
+  { id: 'streak_30', icon: '\u2B50', title: t("Monthly Master"), desc: t("30-day logging streak"), check: (c) => c.streakDays >= 30 },
+  { id: 'five_categories', icon: '\u{1F3A8}', title: t("Diversified"), desc: t("Used 5+ categories"), check: (c) => c.categoriesUsed >= 5 },
 ];
 
 // -------- Automations (6 toggles) --------
@@ -52,12 +53,12 @@ interface AutomationDef {
   desc: string;
 }
 const AUTOMATIONS: AutomationDef[] = [
-  { key: 'auto_categorize', title: 'Auto-Categorize', desc: 'Smart-guess a category for new expenses based on the description.' },
-  { key: 'auto_savings', title: 'Auto-Savings', desc: 'Move a slice of leftover income to your savings goals each month.' },
-  { key: 'bill_reminders', title: 'Bill Reminders', desc: 'Get a heads-up before recurring bills are due.' },
-  { key: 'weekly_summary', title: 'Weekly Summary', desc: 'Receive a weekly digest of your spending and savings.' },
-  { key: 'payday_auto_split', title: 'Payday Auto-Split', desc: 'Split incoming salary across budgets the moment it lands.' },
-  { key: 'low_balance_warning', title: 'Low Balance Warning', desc: 'Alert me when my remaining budget drops below a safe threshold.' },
+  { key: 'auto_categorize', title: t("Auto-Categorize"), desc: t("Smart-guess a category for new expenses based on the description.") },
+  { key: 'auto_savings', title: t("Auto-Savings"), desc: t("Move a slice of leftover income to your savings goals each month.") },
+  { key: 'bill_reminders', title: t("Bill Reminders"), desc: t("Get a heads-up before recurring bills are due.") },
+  { key: 'weekly_summary', title: t("Weekly Summary"), desc: t("Receive a weekly digest of your spending and savings.") },
+  { key: 'payday_auto_split', title: t("Payday Auto-Split"), desc: t("Split incoming salary across budgets the moment it lands.") },
+  { key: 'low_balance_warning', title: t("Low Balance Warning"), desc: t("Alert me when my remaining budget drops below a safe threshold.") },
 ];
 
 // -------- Backup / restore --------
@@ -116,7 +117,7 @@ async function restoreOwnedRows(
     .eq('user_id', uid);
   if (readErr) {
     return {
-      error: `${table}: could not read what you currently have (${readErr.message}) — nothing was changed.`,
+      error: t("{table}: could not read what you currently have ({message}) — nothing was changed.", { table, message: readErr.message }),
     };
   }
 
@@ -167,7 +168,7 @@ async function restoreOwnedRows(
   }
   if (failure) {
     await rollback();
-    return { error: `${table}: ${failure} Nothing was removed — what you already had is untouched.` };
+    return { error: t("{table}: {failure} Nothing was removed — what you already had is untouched.", { table, failure }) };
   }
 
   // Only now is it safe to clear what the backup replaces.
@@ -180,7 +181,7 @@ async function restoreOwnedRows(
       .in('id', oldIds.slice(i, i + RESTORE_CHUNK));
     if (error) {
       return {
-        warning: `${table}: the backup is restored, but the rows it replaces could not be removed (${error.message}) — expect duplicates.`,
+        warning: t("{table}: the backup is restored, but the rows it replaces could not be removed ({message}) — expect duplicates.", { table, message: error.message }),
       };
     }
   }
@@ -306,7 +307,7 @@ export default function AccountPage() {
         // rebuilding the JSONB from empty client state on the next toggle
         // would wipe the stored keys. Leave the switches disabled instead.
         console.error('[automations read failed]', error.message);
-        alert(`Could not load your automation settings: ${error.message}`);
+        alert(t("Could not load your automation settings: {message}", { message: error.message }));
         try {
           setTitheEnabled(localStorage.getItem('bw-tithe-enabled') === '1');
         } catch (_) {}
@@ -362,7 +363,7 @@ export default function AccountPage() {
       .upsert({ user_id: user.id, automations: nextRaw }, { onConflict: 'user_id' });
     if (error) {
       setAutomations((prev) => ({ ...prev, [key]: !next[key] }));
-      alert(`Failed to save automation: ${error.message}`);
+      alert(t("Failed to save automation: {message}", { message: error.message }));
       return;
     }
     automationsRaw.current = nextRaw;
@@ -373,7 +374,7 @@ export default function AccountPage() {
     ev.target.value = '';
     if (!file || !user) return;
     if (file.size > 2 * 1024 * 1024) {
-      alert('Image too large — please pick one under 2MB.');
+      alert(t("Image too large — please pick one under 2MB."));
       return;
     }
     setAvatarUploading(true);
@@ -415,7 +416,7 @@ export default function AccountPage() {
       await refreshSettings();
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
-      alert(`Upload failed: ${msg}`);
+      alert(t("Upload failed: {msg}", { msg }));
     } finally {
       setAvatarUploading(false);
     }
@@ -460,7 +461,7 @@ export default function AccountPage() {
     }
     const { error } = await supabase.auth.updateUser({ data: { full_name: trimmed } });
     if (error) {
-      alert(`Error updating name: ${error.message}`);
+      alert(t("Error updating name: {message}", { message: error.message }));
       return;
     }
     setProfileName(trimmed);
@@ -475,10 +476,10 @@ export default function AccountPage() {
     }
     const { error } = await supabase.auth.updateUser({ email: trimmed });
     if (error) {
-      alert(`Error updating email: ${error.message}`);
+      alert(t("Error updating email: {message}", { message: error.message }));
       return;
     }
-    alert(`Confirmation email sent to ${trimmed}`);
+    alert(t("Confirmation email sent to {trimmed}", { trimmed }));
     setEditingEmail(false);
   };
 
@@ -497,42 +498,42 @@ export default function AccountPage() {
       // out of their SELECTs on purpose: plaid_access_token and pin_hash are
       // live credentials and this file lands in the Downloads folder.
       const reads: Array<{ key: string; label: string; run: () => TableRead }> = [
-        { key: 'user_settings', label: 'settings', run: () => supabase.from('user_settings').select('*').eq('user_id', uid) },
-        { key: 'expenses', label: 'expenses', run: () => supabase.from('expenses').select('*').eq('user_id', uid) },
-        { key: 'savings_goals', label: 'savings goals', run: () => supabase.from('savings_goals').select('*').eq('user_id', uid) },
-        { key: 'custom_categories', label: 'custom categories', run: () => supabase.from('custom_categories').select('*').eq('user_id', uid) },
-        { key: 'trips', label: 'trips', run: () => supabase.from('trips').select('*').eq('user_id', uid) },
-        { key: 'family_groups', label: 'family group', run: () => supabase.from('family_groups').select('*').eq('owner_id', uid) },
+        { key: 'user_settings', label: t("settings"), run: () => supabase.from('user_settings').select('*').eq('user_id', uid) },
+        { key: 'expenses', label: t("expenses"), run: () => supabase.from('expenses').select('*').eq('user_id', uid) },
+        { key: 'savings_goals', label: t("savings goals"), run: () => supabase.from('savings_goals').select('*').eq('user_id', uid) },
+        { key: 'custom_categories', label: t("custom categories"), run: () => supabase.from('custom_categories').select('*').eq('user_id', uid) },
+        { key: 'trips', label: t("trips"), run: () => supabase.from('trips').select('*').eq('user_id', uid) },
+        { key: 'family_groups', label: t("family group"), run: () => supabase.from('family_groups').select('*').eq('owner_id', uid) },
         {
           key: 'family_members',
-          label: 'family members',
+          label: t("family members"),
           run: () =>
             supabase
               .from('family_members')
               .select('id, user_id, name, role, age, color, allowance, spent, earned, created_at, group_id, date_of_birth, jar_split')
               .eq('user_id', uid),
         },
-        { key: 'family_links', label: 'linked members', run: () => supabase.from('family_links').select('*').eq('user_id', uid) },
-        { key: 'family_chores', label: 'chores', run: () => supabase.from('family_chores').select('*').eq('user_id', uid) },
-        { key: 'family_goals', label: 'family goals', run: () => supabase.from('family_goals').select('*').eq('user_id', uid) },
-        { key: 'kid_ledger', label: 'kid earnings ledger', run: () => supabase.from('kid_ledger').select('*').eq('user_id', uid) },
-        { key: 'kid_mission_rewards', label: 'mission rewards', run: () => supabase.from('kid_mission_rewards').select('*').eq('user_id', uid) },
-        { key: 'kid_money_requests', label: 'kid money requests', run: () => supabase.from('kid_money_requests').select('*').eq('user_id', uid) },
+        { key: 'family_links', label: t("linked members"), run: () => supabase.from('family_links').select('*').eq('user_id', uid) },
+        { key: 'family_chores', label: t("chores"), run: () => supabase.from('family_chores').select('*').eq('user_id', uid) },
+        { key: 'family_goals', label: t("family goals"), run: () => supabase.from('family_goals').select('*').eq('user_id', uid) },
+        { key: 'kid_ledger', label: t("kid earnings ledger"), run: () => supabase.from('kid_ledger').select('*').eq('user_id', uid) },
+        { key: 'kid_mission_rewards', label: t("mission rewards"), run: () => supabase.from('kid_mission_rewards').select('*').eq('user_id', uid) },
+        { key: 'kid_money_requests', label: t("kid money requests"), run: () => supabase.from('kid_money_requests').select('*').eq('user_id', uid) },
         {
           key: 'linked_accounts',
-          label: 'bank links',
+          label: t("bank links"),
           run: () =>
             supabase
               .from('linked_accounts')
               .select('id, user_id, account_id, account_name, account_type, account_subtype, institution_name, mask, balance_current, balance_available, currency_code, last_synced, created_at, account_mode, is_primary, is_business')
               .eq('user_id', uid),
         },
-        { key: 'stokvel_groups', label: 'stokvel groups', run: () => supabase.from('stokvel_groups').select('*').eq('owner_id', uid) },
-        { key: 'stokvel_members', label: 'stokvel memberships', run: () => supabase.from('stokvel_members').select('*').eq('user_id', uid) },
-        { key: 'stokvel_contributions', label: 'stokvel contributions', run: () => supabase.from('stokvel_contributions').select('*').eq('user_id', uid) },
-        { key: 'stokvel_payouts', label: 'stokvel payouts', run: () => supabase.from('stokvel_payouts').select('*').eq('recipient_id', uid) },
-        { key: 'invoices', label: 'invoices', run: () => supabase.from('invoices').select('*').eq('user_id', uid) },
-        { key: 'clients', label: 'clients', run: () => supabase.from('clients').select('*').eq('user_id', uid) },
+        { key: 'stokvel_groups', label: t("stokvel groups"), run: () => supabase.from('stokvel_groups').select('*').eq('owner_id', uid) },
+        { key: 'stokvel_members', label: t("stokvel memberships"), run: () => supabase.from('stokvel_members').select('*').eq('user_id', uid) },
+        { key: 'stokvel_contributions', label: t("stokvel contributions"), run: () => supabase.from('stokvel_contributions').select('*').eq('user_id', uid) },
+        { key: 'stokvel_payouts', label: t("stokvel payouts"), run: () => supabase.from('stokvel_payouts').select('*').eq('recipient_id', uid) },
+        { key: 'invoices', label: t("invoices"), run: () => supabase.from('invoices').select('*').eq('user_id', uid) },
+        { key: 'clients', label: t("clients"), run: () => supabase.from('clients').select('*').eq('user_id', uid) },
       ];
       const results = await Promise.all(reads.map((r) => r.run()));
       // Refuse to write a file if any query errored: `data` is null on
@@ -545,7 +546,7 @@ export default function AccountPage() {
       });
       if (failed.length > 0) {
         alert(
-          `Backup failed — no file was created. Nothing was read for:\n\n${failed.join('\n')}\n\nPlease try again.`,
+          t("Backup failed — no file was created. Nothing was read for:\n\n{v1}\n\nPlease try again.", { v1: failed.join('\n') }),
         );
         return;
       }
@@ -576,15 +577,15 @@ export default function AccountPage() {
       a.click();
       URL.revokeObjectURL(url);
       alert(
-        `Backup downloaded — ${totalRows} rows across ${reads.length} tables.\n\n` +
-          'Restore from Backup puts back your settings, expenses and savings goals. ' +
-          'Everything else in the file (family, chores, kid ledger, trips, bank links, stokvel) ' +
-          'is saved as a record only and cannot be put back from inside the app.\n\n' +
-          'Bank access tokens and kid PINs are deliberately left out of the file.',
+        t("Backup downloaded — {totalRows} rows across {length} tables.\n\n", { totalRows, length: reads.length }) +
+          t("Restore from Backup puts back your settings, expenses and savings goals. ") +
+          t("Everything else in the file (family, chores, kid ledger, trips, bank links, stokvel) ") +
+          t("is saved as a record only and cannot be put back from inside the app.\n\n") +
+          t("Bank access tokens and kid PINs are deliberately left out of the file."),
       );
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      alert(`Backup failed: ${msg}`);
+      alert(t("Backup failed: {msg}", { msg }));
     }
   };
 
@@ -609,23 +610,23 @@ export default function AccountPage() {
       try {
         backup = JSON.parse(text);
       } catch {
-        alert('Invalid backup file: not valid JSON.');
+        alert(t("Invalid backup file: not valid JSON."));
         return;
       }
       if (Number(backup.version) !== 1 && Number(backup.version) !== 2) {
-        alert('Invalid backup file: unsupported version (expected 1 or 2).');
+        alert(t("Invalid backup file: unsupported version (expected 1 or 2)."));
         return;
       }
       if (!Array.isArray(backup.expenses)) {
-        alert('Invalid backup file: expenses must be an array.');
+        alert(t("Invalid backup file: expenses must be an array."));
         return;
       }
       if (backup.savings_goals != null && !Array.isArray(backup.savings_goals)) {
-        alert('Invalid backup file: savings_goals must be an array.');
+        alert(t("Invalid backup file: savings_goals must be an array."));
         return;
       }
       if (backup.user_settings != null && !Array.isArray(backup.user_settings)) {
-        alert('Invalid backup file: user_settings must be an array.');
+        alert(t("Invalid backup file: user_settings must be an array."));
         return;
       }
       // Reject cross-account restore by default — if the caller really wants
@@ -633,7 +634,7 @@ export default function AccountPage() {
       if (backup.user_id && backup.user_id !== user.id) {
         if (
           !confirm(
-            'This backup was exported by a different account. Restoring will overwrite your data with theirs. Continue?',
+            t("This backup was exported by a different account. Restoring will overwrite your data with theirs. Continue?"),
           )
         ) {
           return;
@@ -645,7 +646,7 @@ export default function AccountPage() {
         : 'unknown date';
       if (
         !confirm(
-          `This will replace your settings, expenses and savings goals with the backup from ${stamp}. Anything else in the file is a record only and will not be put back. Continue?`,
+          t("This will replace your settings, expenses and savings goals with the backup from {stamp}. Anything else in the file is a record only and will not be put back. Continue?", { stamp }),
         )
       )
         return;
@@ -710,18 +711,18 @@ export default function AccountPage() {
       }
       if (errs.length > 0) {
         alert(
-          `Restore did not fully complete:\n\n${errs.join('\n')}\n\nNothing was lost — anything that could not be restored left the rows you already had in place, and your backup file is still valid.`,
+          t("Restore did not fully complete:\n\n{v1}\n\nNothing was lost — anything that could not be restored left the rows you already had in place, and your backup file is still valid.", { v1: errs.join('\n') }),
         );
       } else if (warnings.length > 0) {
-        alert(`Restore complete, with one thing to check:\n\n${warnings.join('\n')}`);
+        alert(t("Restore complete, with one thing to check:\n\n{v1}", { v1: warnings.join('\n') }));
       } else {
-        alert('Restore complete.');
+        alert(t("Restore complete."));
       }
       // AUDIT Imp #23: refresh the three affected hooks in place.
       await Promise.all([refreshExpenses(), refreshGoals(), refreshSettings()]);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      alert(`Restore failed: ${msg}`);
+      alert(t("Restore failed: {msg}", { msg }));
     } finally {
       if (restoreInputRef.current) restoreInputRef.current.value = '';
     }
@@ -731,11 +732,11 @@ export default function AccountPage() {
     if (!user) return;
     if (
       !confirm(
-        'This will permanently delete all your expenses and savings goals (family, chores, and bank links are kept). Are you sure?',
+        t("This will permanently delete all your expenses and savings goals (family, chores, and bank links are kept). Are you sure?"),
       )
     )
       return;
-    if (!confirm('This cannot be undone. Click OK to confirm.')) return;
+    if (!confirm(t("This cannot be undone. Click OK to confirm."))) return;
     const uid = user.id;
     // AUDIT Imp #7: surface partial-failure so user knows if one step died.
     const errs: string[] = [];
@@ -744,10 +745,10 @@ export default function AccountPage() {
     const { error: goalErr } = await supabase.from('savings_goals').delete().eq('user_id', uid);
     if (goalErr) errs.push(`savings_goals: ${goalErr.message}`);
     if (errs.length > 0) {
-      alert(`Deletion partially failed — some data may remain:\n\n${errs.join('\n')}`);
+      alert(t("Deletion partially failed — some data may remain:\n\n{v1}", { v1: errs.join('\n') }));
       return;
     }
-    alert('All expenses and savings goals deleted.');
+    alert(t("All expenses and savings goals deleted."));
     // AUDIT Imp #23: refresh in place.
     await Promise.all([refreshExpenses(), refreshGoals()]);
   };
@@ -758,7 +759,7 @@ export default function AccountPage() {
     if (!user) return;
     if (
       !confirm(
-        'Purge EVERYTHING: expenses, savings, trips, family, chores, stokvel, bank links, kid logins and progress, invoices, clients, settings — and this sign-in itself. You will not be able to log back in. This cannot be undone. Continue?',
+        t("Purge EVERYTHING: expenses, savings, trips, family, chores, stokvel, bank links, kid logins and progress, invoices, clients, settings — and this sign-in itself. You will not be able to log back in. This cannot be undone. Continue?"),
       )
     )
       return;
@@ -792,7 +793,7 @@ export default function AccountPage() {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${session?.access_token ?? ''}`,
           },
-          body: JSON.stringify({ confirm: 'PURGE' }),
+          body: JSON.stringify({ confirm: t("PURGE") }),
         },
       );
       body = (await res.json().catch(() => null)) as typeof body;
@@ -802,7 +803,7 @@ export default function AccountPage() {
       // had no idea whether it had run.
       const msg = err instanceof Error ? err.message : String(err);
       alert(
-        `Could not reach the server (${msg}).\n\nWe cannot tell whether the purge ran. Reload and check your data before trying again.`,
+        t("Could not reach the server ({msg}).\n\nWe cannot tell whether the purge ran. Reload and check your data before trying again.", { msg }),
       );
       return;
     }
@@ -817,7 +818,7 @@ export default function AccountPage() {
     // every single invocation and this success branch was dead code for every
     // user, while their data really was being deleted behind an "errors" alert.
     if (res.status === 200 && body?.ok) {
-      alert('Account purged, including this login. You will be signed out.');
+      alert(t("Account purged, including this login. You will be signed out."));
       await leave();
       return;
     }
@@ -828,13 +829,13 @@ export default function AccountPage() {
       // Sign out regardless: the account really is deleted, so leaving them on
       // a dashboard reading from stale in-memory hooks is the worse outcome.
       alert(
-        `Your account and data were deleted, but these child logins could not be removed:\n\n${errs}\n\nSigning you out now. Please send this message to support so the rest can be cleared.`,
+        t("Your account and data were deleted, but these child logins could not be removed:\n\n{errs}\n\nSigning you out now. Please send this message to support so the rest can be cleared.", { errs }),
       );
       await leave();
       return;
     }
     alert(
-      `Purge failed: ${body?.error ?? res.statusText}\n\nNothing was deleted and you are still signed in.`,
+      t("Purge failed: {v1}\n\nNothing was deleted and you are still signed in.", { v1: body?.error ?? res.statusText }),
     );
   };
 
@@ -866,8 +867,8 @@ export default function AccountPage() {
     setSaving(false);
     setSaveMsg(
       error
-        ? { text: `Save failed: ${error}`, ok: false }
-        : { text: 'Saved', ok: true },
+        ? { text: t("Save failed: {error}", { error }), ok: false }
+        : { text: t("Saved"), ok: true },
     );
     // Show income routing modal if income changed and user has bank accounts
     if (!error && incomeChanged && linkedAccts.length > 0) {
@@ -892,7 +893,7 @@ export default function AccountPage() {
       redirectTo: `${window.location.origin}/`,
     });
     if (error) alert(`Error: ${error.message}`);
-    else alert('Password reset link sent — check your email.');
+    else alert(t("Password reset link sent — check your email."));
   };
 
   const fullName = (user?.user_metadata?.full_name as string | undefined) ?? '—';
@@ -965,8 +966,8 @@ export default function AccountPage() {
     <section className="page active" id="page-account">
       <div className="page-header">
         <div>
-          <h1>Account</h1>
-          <p className="page-subtitle">Your profile and settings</p>
+          <h1>{t("Account")}</h1>
+          <p className="page-subtitle">{t("Your profile and settings")}</p>
         </div>
       </div>
 
@@ -994,7 +995,7 @@ export default function AccountPage() {
             className="avatar-camera-btn"
             onClick={() => avatarInputRef.current?.click()}
             disabled={avatarUploading}
-            aria-label="Change profile picture"
+            aria-label={t("Change profile picture")}
             style={{
               position: 'absolute',
               right: 2,
@@ -1066,7 +1067,7 @@ export default function AccountPage() {
         >
           <img
             src={effectiveAvatar}
-            alt="Profile"
+            alt={t("Profile")}
             style={{
               maxWidth: '90vw',
               maxHeight: '90vh',
@@ -1085,17 +1086,16 @@ export default function AccountPage() {
         <div className="pro-card">
           <div className="pro-card-inner">
             <div className="pro-card-left">
-              <div className="pro-plan-badge" style={{ background: 'linear-gradient(135deg, #f59e0b, #ef4444)', color: '#fff' }}>PRO</div>
+              <div className="pro-plan-badge" style={{ background: 'linear-gradient(135deg, #f59e0b, #ef4444)', color: '#fff' }}>{t("PRO")}</div>
               <div className="pro-card-text">
-                <h3>{admin ? 'You\u2019re on Pro' : 'You\u2019re on Pro'}</h3>
+                <h3>{admin ? t("You’re on Pro") : t("You’re on Pro")}</h3>
                 {admin && (
                   <p style={{ fontSize: '0.75rem', opacity: 0.7, marginBottom: 4 }}>
-                    Founder
+                    {t("Founder")}
                   </p>
                 )}
                 <p>
-                  Everything is unlocked — Business &amp; Family modes, bank sync,
-                  alerts, and priority support.
+                  {t("Everything is unlocked — Business & Family modes, bank sync, alerts, and priority support.")}
                 </p>
               </div>
             </div>
@@ -1105,21 +1105,20 @@ export default function AccountPage() {
         <div className="pro-card">
           <div className="pro-card-inner">
             <div className="pro-card-left">
-              <div className="pro-plan-badge">FREE</div>
+              <div className="pro-plan-badge">{t("FREE")}</div>
               <div className="pro-card-text">
-                <h3>Upgrade to Pro</h3>
+                <h3>{t("Upgrade to Pro")}</h3>
                 <p>
-                  Unlock bank sync, Business &amp; Family modes, push alerts, and
-                  priority support.
+                  {t("Unlock bank sync, Business & Family modes, push alerts, and priority support.")}
                 </p>
               </div>
             </div>
             <button
               type="button"
               className="btn-upgrade"
-              onClick={() => alert('Upgrade flow — coming in a later round.')}
+              onClick={() => alert(t("Upgrade flow — coming in a later round."))}
             >
-              Upgrade Now
+              {t("Upgrade Now")}
             </button>
           </div>
         </div>
@@ -1128,10 +1127,10 @@ export default function AccountPage() {
       <div className="account-grid">
         {/* Account details */}
         <div className="chart-card full-width">
-          <h3>Account Details</h3>
+          <h3>{t("Account Details")}</h3>
           <div className="account-details">
             <div className="account-row">
-              <span className="account-label">Full Name</span>
+              <span className="account-label">{t("Full Name")}</span>
               <span className="account-value">
                 {editingName ? (
                   <>
@@ -1146,7 +1145,7 @@ export default function AccountPage() {
                       className="btn-change-inline"
                       onClick={saveName}
                     >
-                      Save
+                      {t("Save")}
                     </button>
                     <button
                       type="button"
@@ -1154,7 +1153,7 @@ export default function AccountPage() {
                       onClick={() => setEditingName(false)}
                       style={{ marginLeft: 4 }}
                     >
-                      Cancel
+                      {t("Cancel")}
                     </button>
                   </>
                 ) : (
@@ -1169,14 +1168,14 @@ export default function AccountPage() {
                       }}
                       style={{ marginLeft: 8 }}
                     >
-                      Edit
+                      {t("Edit")}
                     </button>
                   </>
                 )}
               </span>
             </div>
             <div className="account-row">
-              <span className="account-label">Email</span>
+              <span className="account-label">{t("Email")}</span>
               <span className="account-value">
                 {editingEmail ? (
                   <>
@@ -1191,7 +1190,7 @@ export default function AccountPage() {
                       className="btn-change-inline"
                       onClick={saveEmail}
                     >
-                      Save
+                      {t("Save")}
                     </button>
                     <button
                       type="button"
@@ -1199,7 +1198,7 @@ export default function AccountPage() {
                       onClick={() => setEditingEmail(false)}
                       style={{ marginLeft: 4 }}
                     >
-                      Cancel
+                      {t("Cancel")}
                     </button>
                   </>
                 ) : (
@@ -1214,41 +1213,41 @@ export default function AccountPage() {
                       }}
                       style={{ marginLeft: 8 }}
                     >
-                      Change
+                      {t("Change")}
                     </button>
                   </>
                 )}
               </span>
             </div>
             <div className="account-row">
-              <span className="account-label">Sign-in Method</span>
+              <span className="account-label">{t("Sign-in Method")}</span>
               <span className="account-value">{provider}</span>
             </div>
             <div className="account-row">
-              <span className="account-label">Member Since</span>
+              <span className="account-label">{t("Member Since")}</span>
               <span className="account-value">{memberSince}</span>
             </div>
             <div className="account-row">
-              <span className="account-label">Currency</span>
+              <span className="account-label">{t("Currency")}</span>
               <span className="account-value">{currency}</span>
             </div>
             <div className="account-row">
-              <span className="account-label">Monthly Income</span>
+              <span className="account-label">{t("Monthly Income")}</span>
               <span className="account-value">
                 {formatCurrency(income, currency)}
               </span>
             </div>
             <div className="account-row">
-              <span className="account-label">Savings Goal</span>
+              <span className="account-label">{t("Savings Goal")}</span>
               <span className="account-value">
                 {formatCurrency(savingsGoal, currency)}
               </span>
             </div>
             <div className="account-row" id="titheRow">
-              <span className="account-label">Tithe (10%)</span>
+              <span className="account-label">{t("Tithe (10%)")}</span>
               <span className="account-value tithe-value">
                 <span>
-                  {titheEnabled ? formatCurrency(income * 0.1, currency) : 'Off'}
+                  {titheEnabled ? formatCurrency(income * 0.1, currency) : t("Off")}
                 </span>
                 <label className="tithe-toggle">
                   <input
@@ -1265,10 +1264,10 @@ export default function AccountPage() {
 
         {/* Update budget inline form */}
         <div className="chart-card full-width">
-          <h3>Update Budget &amp; Currency</h3>
+          <h3>{t("Update Budget & Currency")}</h3>
           <form onSubmit={handleSave} className="inline-form">
             <div className="field">
-              <label>Currency</label>
+              <label>{t("Currency")}</label>
               <select
                 className="input"
                 value={currencyInput}
@@ -1282,7 +1281,7 @@ export default function AccountPage() {
               </select>
             </div>
             <div className="field">
-              <label>Monthly Income</label>
+              <label>{t("Monthly Income")}</label>
               <input
                 type="text"
                 inputMode="decimal"
@@ -1292,7 +1291,7 @@ export default function AccountPage() {
               />
             </div>
             <div className="field">
-              <label>Monthly Savings Goal</label>
+              <label>{t("Monthly Savings Goal")}</label>
               <input
                 type="text"
                 inputMode="decimal"
@@ -1313,25 +1312,25 @@ export default function AccountPage() {
               </p>
             )}
             <button type="submit" className="btn-primary" disabled={saving}>
-              {saving ? 'Saving…' : 'Save Changes'}
+              {saving ? t("Saving…") : t("Save Changes")}
             </button>
           </form>
         </div>
 
         {/* Quick stats */}
         <div className="chart-card full-width">
-          <h3>Quick Stats</h3>
+          <h3>{t("Quick Stats")}</h3>
           <div className="account-details">
             <div className="account-row">
-              <span className="account-label">Total Expenses Logged</span>
+              <span className="account-label">{t("Total Expenses Logged")}</span>
               <span className="account-value">{expenses.length}</span>
             </div>
             <div className="account-row">
-              <span className="account-label">Categories Used</span>
+              <span className="account-label">{t("Categories Used")}</span>
               <span className="account-value">{categoriesUsed}</span>
             </div>
             <div className="account-row">
-              <span className="account-label">Savings Goals</span>
+              <span className="account-label">{t("Savings Goals")}</span>
               <span className="account-value">{goals.length}</span>
             </div>
           </div>
@@ -1339,19 +1338,19 @@ export default function AccountPage() {
 
         {/* Appearance */}
         <div className="chart-card full-width">
-          <h3>Appearance</h3>
+          <h3>{t("Appearance")}</h3>
           <div className="account-details">
             <div className="account-row">
-              <span className="account-label">Theme</span>
+              <span className="account-label">{t("Theme")}</span>
               <span className="account-value">
-                {theme === 'dark' ? 'Dark' : 'Light'}
+                {theme === 'dark' ? t("Dark") : t("Light")}
                 <button
                   type="button"
                   className="btn-change-inline"
                   onClick={toggleTheme}
                   style={{ marginLeft: 8 }}
                 >
-                  Toggle
+                  {t("Toggle")}
                 </button>
               </span>
             </div>
@@ -1360,33 +1359,33 @@ export default function AccountPage() {
 
         {/* Notifications (Junior Phase 5) */}
         <div className="chart-card full-width">
-          <h3>Notifications</h3>
+          <h3>{t("Notifications")}</h3>
           <div className="account-details">
             {!pushStatus && (
               <div className="account-row">
-                <span className="account-label">Push notifications</span>
-                <span className="account-value">Loading…</span>
+                <span className="account-label">{t("Push notifications")}</span>
+                <span className="account-value">{t("Loading…")}</span>
               </div>
             )}
             {pushStatus && !pushStatus.supported && (
               <div className="account-row">
-                <span className="account-label">Push notifications</span>
-                <span className="account-value">Not supported on this browser</span>
+                <span className="account-label">{t("Push notifications")}</span>
+                <span className="account-value">{t("Not supported on this browser")}</span>
               </div>
             )}
             {pushStatus && pushStatus.supported && pushStatus.permission === 'denied' && (
               <div className="account-row">
-                <span className="account-label">Push notifications</span>
+                <span className="account-label">{t("Push notifications")}</span>
                 <span className="account-value">
-                  Blocked. Re-enable in browser settings, then toggle on here.
+                  {t("Blocked. Re-enable in browser settings, then toggle on here.")}
                 </span>
               </div>
             )}
             {pushStatus && pushStatus.supported && pushStatus.permission !== 'denied' && (
               <div className="account-row">
-                <span className="account-label">Push notifications</span>
+                <span className="account-label">{t("Push notifications")}</span>
                 <span className="account-value">
-                  {pushStatus.subscribed ? 'On' : 'Off'}
+                  {pushStatus.subscribed ? t("On") : t("Off")}
                   <button
                     type="button"
                     className="btn-change-inline"
@@ -1394,14 +1393,14 @@ export default function AccountPage() {
                     disabled={pushBusy}
                     style={{ marginLeft: 8 }}
                   >
-                    {pushStatus.subscribed ? 'Turn off' : 'Turn on'}
+                    {pushStatus.subscribed ? t("Turn off") : t("Turn on")}
                   </button>
                 </span>
               </div>
             )}
             <div className="account-row reminder-row">
               <span className="account-label" id="reminder-days-label">
-                Bill reminders
+                {t("Bill reminders")}
               </span>
               <div className="reminder-days" role="radiogroup" aria-labelledby="reminder-days-label">
                 {([1, 2, 3] as ReminderDays[]).map((n) => (
@@ -1413,13 +1412,13 @@ export default function AccountPage() {
                     className={`reminder-day${reminder.days === n ? ' is-on' : ''}`}
                     onClick={() => void reminder.update(n)}
                   >
-                    {n} {n === 1 ? 'day' : 'days'}
+                    {n} {n === 1 ? t("day") : t("days")}
                   </button>
                 ))}
               </div>
               <p className="reminder-hint">
-                {`We'll remind you ${reminder.days} ${reminder.days === 1 ? 'day' : 'days'} before a bill is due, and once more on the day if it isn't marked paid.`}
-                {pushStatus && !pushStatus.subscribed ? ' Turn on push notifications above to get them.' : ''}
+                {t("We'll remind you {days} {v2} before a bill is due, and once more on the day if it isn't marked paid.", { days: reminder.days, v2: reminder.days === 1 ? 'day' : 'days' })}
+                {pushStatus && !pushStatus.subscribed ? t(" Turn on push notifications above to get them.") : ''}
               </p>
               {reminder.error && (
                 <p className="auth-error" role="alert">
@@ -1432,7 +1431,7 @@ export default function AccountPage() {
 
         {/* Achievements */}
         <div className="chart-card full-width">
-          <h3>Achievements</h3>
+          <h3>{t("Achievements")}</h3>
           <div className="achievements-grid" id="achievementsGrid">
             {ACHIEVEMENTS.map((a) => {
               const unlocked = a.check(achievementCtx);
@@ -1455,15 +1454,15 @@ export default function AccountPage() {
         {/* SMS Expense Tracking — Coming Soon */}
         <div className="chart-card full-width sms-coming-soon">
           <h3>
-            SMS Expense Tracking <span className="beta-tag">Coming Soon</span>
+            {t("SMS Expense Tracking")}{' '}<span className="beta-tag">{t("Coming Soon")}</span>
           </h3>
           <p style={{ color: 'inherit', opacity: 0.5, fontSize: '0.85rem', marginBottom: 12 }}>
-            Add expenses via SMS or USSD when you don&apos;t have internet. Perfect for cash purchases on the go.
+            {t("Add expenses via SMS or USSD when you don't have internet. Perfect for cash purchases on the go.")}
           </p>
           <div style={{ background: 'rgba(127,127,127,0.06)', borderRadius: 12, padding: 16, marginBottom: 12 }}>
-            <p style={{ fontSize: '0.8rem', color: 'inherit', opacity: 0.4, marginBottom: 8 }}>How it will work:</p>
+            <p style={{ fontSize: '0.8rem', color: 'inherit', opacity: 0.4, marginBottom: 8 }}>{t("How it will work:")}</p>
             <p style={{ fontSize: '0.85rem', color: 'inherit', opacity: 0.7, marginBottom: 4 }}>
-              SMS <strong style={{ color: '#10b981' }}>083 XXX XXXX</strong> with:
+              {t("SMS")}{' '}<strong style={{ color: '#10b981' }}>{t("083 XXX XXXX")}</strong>{' '}{t("with:")}
             </p>
             <p
               style={{
@@ -1476,10 +1475,10 @@ export default function AccountPage() {
                 borderRadius: 8,
               }}
             >
-              R150 groceries Shoprite
+              {t("R150 groceries Shoprite")}
             </p>
             <p style={{ fontSize: '0.8rem', color: 'inherit', opacity: 0.4 }}>
-              Or dial <strong style={{ color: '#10b981' }}>*120*BUDGET#</strong> to log expenses via USSD menu.
+              {t("Or dial")}{' '}<strong style={{ color: '#10b981' }}>{t("*120*BUDGET#")}</strong>{' '}{t("to log expenses via USSD menu.")}
             </p>
           </div>
           <button
@@ -1498,13 +1497,13 @@ export default function AccountPage() {
             >
               <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
             </svg>
-            Notify Me When Available
+            {t("Notify Me When Available")}
           </button>
         </div>
 
         {/* Automations */}
         <div className="chart-card full-width">
-          <h3>Automations</h3>
+          <h3>{t("Automations")}</h3>
           <div className="automations-list">
             {AUTOMATIONS.map((a) => {
               const on = Boolean(automations[a.key]);
@@ -1533,7 +1532,7 @@ export default function AccountPage() {
 
         {/* Actions */}
         <div className="chart-card full-width">
-          <h3>Actions</h3>
+          <h3>{t("Actions")}</h3>
           <div className="account-actions">
             <button
               type="button"
@@ -1551,13 +1550,13 @@ export default function AccountPage() {
                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
                 <path d="M7 11V7a5 5 0 0110 0v4" />
               </svg>
-              Change Password
+              {t("Change Password")}
             </button>
             <button
               type="button"
               className="btn-primary"
               onClick={handleBackup}
-              title="Downloads every table you own as JSON. Restore puts back settings, expenses and savings goals; the rest is a record only."
+              title={t("Downloads every table you own as JSON. Restore puts back settings, expenses and savings goals; the rest is a record only.")}
             >
               <svg
                 viewBox="0 0 24 24"
@@ -1569,7 +1568,7 @@ export default function AccountPage() {
               >
                 <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4m4-5l5 5 5-5m-5 5V3" />
               </svg>
-              Backup All Data
+              {t("Backup All Data")}
             </button>
             <button type="button" className="btn-primary" onClick={handleRestoreClick}>
               <svg
@@ -1582,7 +1581,7 @@ export default function AccountPage() {
               >
                 <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4m14-7l-5-5-5 5m5-5v12" />
               </svg>
-              Restore from Backup
+              {t("Restore from Backup")}
             </button>
             <input
               ref={restoreInputRef}
@@ -1602,18 +1601,18 @@ export default function AccountPage() {
               >
                 <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4m7 14l5-5-5-5m5 5H9" />
               </svg>
-              Sign Out
+              {t("Sign Out")}
             </button>
             <button type="button" className="btn-danger" onClick={handleDeleteAll}>
-              Delete Expenses &amp; Savings
+              {t("Delete Expenses & Savings")}
             </button>
             <button
               type="button"
               className="btn-danger"
               onClick={handlePurgeAccount}
-              title="Delete absolutely everything tied to this account"
+              title={t("Delete absolutely everything tied to this account")}
             >
-              Purge Entire Account
+              {t("Purge Entire Account")}
             </button>
           </div>
         </div>

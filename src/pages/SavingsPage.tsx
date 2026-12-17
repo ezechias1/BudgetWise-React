@@ -1,3 +1,4 @@
+import { t as tx } from '@/i18n/app';
 import { appLocale } from '@/lib/market';
 import { useMemo, useState, type FormEvent } from 'react';
 import { Line } from 'react-chartjs-2';
@@ -86,7 +87,7 @@ export default function SavingsPage() {
   const handleDelete = async (goal: SavingsGoal) => {
     if (!confirm(`Delete "${goal.name}"?`)) return;
     const { error } = await deleteGoal(goal.id);
-    if (error) alert(`Delete failed: ${error}`);
+    if (error) alert(tx("Delete failed: {error}", { error }));
   };
 
   const handleUpdateBudget = async (ev: FormEvent) => {
@@ -100,7 +101,7 @@ export default function SavingsPage() {
     if (error) {
       setSavedMsg(`Failed: ${error}`);
     } else {
-      setSavedMsg('Budget updated');
+      setSavedMsg(tx("Budget updated"));
       setNewGoalInput('');
       setNewIncomeInput('');
       setTimeout(() => setSavedMsg(null), 2500);
@@ -108,12 +109,12 @@ export default function SavingsPage() {
   };
 
   const handleResetBudget = async () => {
-    if (!confirm('Reset monthly budget and income to 0?')) return;
+    if (!confirm(tx("Reset monthly budget and income to 0?"))) return;
     setBusy(true);
     await updateSettings({ savings_goal: 0, income: 0 });
     await refreshSettings();
     setBusy(false);
-    setSavedMsg('Budget reset');
+    setSavedMsg(tx("Budget reset"));
     setTimeout(() => setSavedMsg(null), 2500);
   };
 
@@ -137,9 +138,9 @@ export default function SavingsPage() {
 
   const goalStatus =
     stats.savingsGoal === 0
-      ? 'Not set'
+      ? tx("Not set")
       : stats.savingsPct >= 100
-        ? 'Achieved'
+        ? tx("Achieved")
         : `${Math.round(stats.savingsPct)}% of goal`;
 
   return (
@@ -147,8 +148,8 @@ export default function SavingsPage() {
       <section className="page active" id="page-savings">
         <div className="page-header">
           <div>
-            <h1>Savings</h1>
-            <p className="page-subtitle">Track your savings goals</p>
+            <h1>{tx("Savings")}</h1>
+            <p className="page-subtitle">{tx("Track your savings goals")}</p>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button
@@ -166,7 +167,7 @@ export default function SavingsPage() {
               >
                 <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
               </svg>
-              Add Savings
+              {tx("Add Savings")}
             </button>
             <button
               type="button"
@@ -188,7 +189,7 @@ export default function SavingsPage() {
               >
                 <path d="M12 5v14m-7-7h14" />
               </svg>
-              New Goal
+              {tx("New Goal")}
             </button>
           </div>
         </div>
@@ -208,7 +209,7 @@ export default function SavingsPage() {
               </svg>
             </div>
             <div className="stat-info">
-              <span className="stat-label">Monthly Budget Goal</span>
+              <span className="stat-label">{tx("Monthly Budget Goal")}</span>
               <span className="stat-value">
                 {formatCurrency(stats.savingsGoal, stats.currency)}
               </span>
@@ -228,7 +229,7 @@ export default function SavingsPage() {
               </svg>
             </div>
             <div className="stat-info">
-              <span className="stat-label">Saved This Month</span>
+              <span className="stat-label">{tx("Saved This Month")}</span>
               <span className="stat-value">
                 {formatCurrency(stats.saved, stats.currency)}
               </span>
@@ -249,14 +250,14 @@ export default function SavingsPage() {
               </svg>
             </div>
             <div className="stat-info">
-              <span className="stat-label">Goal Status</span>
+              <span className="stat-label">{tx("Goal Status")}</span>
               <span className="stat-value">{goalStatus}</span>
             </div>
           </div>
         </div>
 
         <div className="chart-card full-width">
-          <h3>What You're Saving For</h3>
+          <h3>{tx("What You're Saving For")}</h3>
           <div className="savings-goals-list">
             {goals.length === 0 ? (
               <div className="empty-state empty-state-action">
@@ -273,13 +274,13 @@ export default function SavingsPage() {
                   <circle cx="12" cy="12" r="6" />
                   <circle cx="12" cy="12" r="2" />
                 </svg>
-                <p>No savings goals yet</p>
+                <p>{tx("No savings goals yet")}</p>
                 <button
                   type="button"
                   className="empty-action-btn"
                   onClick={() => setNewGoalOpen(true)}
                 >
-                  Create Your First Goal
+                  {tx("Create Your First Goal")}
                 </button>
               </div>
             ) : (
@@ -306,7 +307,7 @@ export default function SavingsPage() {
                           className="btn-goal-add"
                           onClick={() => setFundTarget(goal)}
                         >
-                          + Add
+                          {tx("+ Add")}
                         </button>
                         <button
                           type="button"
@@ -339,9 +340,9 @@ export default function SavingsPage() {
                         />
                       </div>
                       <div className="goal-stats">
-                        <span>{formatCurrency(goal.saved_amount, stats.currency)} saved</span>
+                        <span>{formatCurrency(goal.saved_amount, stats.currency)}{' '}{tx("saved")}</span>
                         <span>{Math.round(pct)}%</span>
-                        <span>{formatCurrency(goal.target_amount, stats.currency)} goal</span>
+                        <span>{formatCurrency(goal.target_amount, stats.currency)}{' '}{tx("goal")}</span>
                       </div>
                     </div>
                     {advice && <p className="goal-advice">{advice}</p>}
@@ -353,14 +354,14 @@ export default function SavingsPage() {
         </div>
         {/* Savings Over Time line — port of #savingsLineChart */}
         <div className="chart-card full-width">
-          <h3>Savings Over Time</h3>
+          <h3>{tx("Savings Over Time")}</h3>
           <div className="chart-container chart-wide">
             <Line
               data={{
                 labels: savingsTrend.map((t) => t.label),
                 datasets: [
                   {
-                    label: 'Saved',
+                    label: tx("Saved"),
                     data: savingsTrend.map((t) => t.saved),
                     borderColor: '#10b981',
                     backgroundColor: 'rgba(16,185,129,0.12)',
@@ -393,10 +394,10 @@ export default function SavingsPage() {
 
         {/* Update Monthly Budget — port of #updateGoalForm */}
         <div className="chart-card full-width">
-          <h3>Update Monthly Budget</h3>
+          <h3>{tx("Update Monthly Budget")}</h3>
           <form onSubmit={handleUpdateBudget} className="inline-form">
             <div className="field">
-              <label>New Monthly Goal</label>
+              <label>{tx("New Monthly Goal")}</label>
               <input
                 type="number"
                 value={newGoalInput}
@@ -407,7 +408,7 @@ export default function SavingsPage() {
               />
             </div>
             <div className="field">
-              <label>New Monthly Income</label>
+              <label>{tx("New Monthly Income")}</label>
               <input
                 type="number"
                 value={newIncomeInput}
@@ -418,7 +419,7 @@ export default function SavingsPage() {
               />
             </div>
             <button type="submit" className="btn-primary" disabled={busy}>
-              {busy ? 'Saving…' : 'Update'}
+              {busy ? tx("Saving…") : tx("Update")}
             </button>
             <button
               type="button"
@@ -426,7 +427,7 @@ export default function SavingsPage() {
               onClick={handleResetBudget}
               disabled={busy}
             >
-              Reset
+              {tx("Reset")}
             </button>
             {savedMsg && (
               <p style={{ color: '#10b981', fontSize: '0.85rem', marginTop: 8 }}>
@@ -457,7 +458,7 @@ export default function SavingsPage() {
         onSubmit={(amount) =>
           fundTarget
             ? fundGoal(fundTarget.id, amount)
-            : Promise.resolve({ error: 'No goal selected' })
+            : Promise.resolve({ error: tx("No goal selected") })
         }
       />
     </>

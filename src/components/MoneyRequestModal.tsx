@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
@@ -72,7 +73,7 @@ export function MoneyRequestModal({ kid, currencySymbol, onClose, onDecided }: P
     if (!user) return;
     const amountRands = parseFloat(amounts[req.id] ?? '');
     if (!Number.isFinite(amountRands) || amountRands <= 0) {
-      setError('Enter an amount above 0.');
+      setError(t("Enter an amount above 0."));
       return;
     }
     setError(null);
@@ -131,20 +132,20 @@ export function MoneyRequestModal({ kid, currencySymbol, onClose, onDecided }: P
     >
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h2 id="money-requests-title">Money requests from {kid.name}</h2>
-          <button className="modal-close" onClick={onClose} aria-label="Close">×</button>
+          <h2 id="money-requests-title">{t("Money requests from")}{' '}{kid.name}</h2>
+          <button className="modal-close" onClick={onClose} aria-label={t("Close")}>×</button>
         </div>
 
         {loading ? (
-          <p>Loading…</p>
+          <p>{t("Loading…")}</p>
         ) : requests.length === 0 ? (
-          <p>No pending requests.</p>
+          <p>{t("No pending requests.")}</p>
         ) : (
           <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
             {requests.map((r) => (
               <li key={r.id} style={{ borderBottom: '1px solid #eee', padding: '12px 0' }}>
                 <p style={{ margin: '0 0 8px' }}>
-                  Asked for <strong>{formatRands(r.requested_amount_cents, sym)}</strong>
+                  {t("Asked for")}{' '}<strong>{formatRands(r.requested_amount_cents, sym)}</strong>
                   {r.reason && <span style={{ opacity: 0.7 }}> — {r.reason}</span>}
                 </p>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -163,7 +164,7 @@ export function MoneyRequestModal({ kid, currencySymbol, onClose, onDecided }: P
                     disabled={busyId === r.id}
                     onClick={() => handleApprove(r)}
                   >
-                    {busyId === r.id ? 'Working…' : 'Approve'}
+                    {busyId === r.id ? t("Working…") : t("Approve")}
                   </button>
                   <button
                     type="button"
@@ -172,7 +173,7 @@ export function MoneyRequestModal({ kid, currencySymbol, onClose, onDecided }: P
                     onClick={() => handleDecline(r)}
                     style={{ background: 'transparent', border: '1px solid currentColor', opacity: 0.6, borderRadius: 6, padding: '6px 12px' }}
                   >
-                    Decline
+                    {t("Decline")}
                   </button>
                 </div>
               </li>
@@ -184,7 +185,7 @@ export function MoneyRequestModal({ kid, currencySymbol, onClose, onDecided }: P
 
         <div style={{ display: 'flex', gap: 12, marginTop: 24 }}>
           <button type="button" className="btn-secondary" onClick={onClose}>
-            Close
+            {t("Close")}
           </button>
         </div>
       </div>

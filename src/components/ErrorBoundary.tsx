@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 interface Props {
@@ -57,10 +58,10 @@ export class ErrorBoundary extends Component<Props, State> {
             <line x1="12" y1="16" x2="12.01" y2="16" />
           </svg>
           <h2 style={{ marginBottom: 8, fontSize: '1.2rem', fontWeight: 700 }}>
-            Something went wrong
+            {t("Something went wrong")}
           </h2>
           <p style={{ fontSize: '0.85rem', marginBottom: 20, maxWidth: 400 }}>
-            {this.state.error?.message || 'An unexpected error occurred.'}
+            {this.state.error?.message || t("An unexpected error occurred.")}
           </p>
           <button
             onClick={this.handleRetry}
@@ -75,7 +76,7 @@ export class ErrorBoundary extends Component<Props, State> {
               fontSize: '0.88rem',
             }}
           >
-            Try Again
+            {t("Try Again")}
           </button>
         </div>
       );

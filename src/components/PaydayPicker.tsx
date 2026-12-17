@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { ordinal } from './BillForm';
 
 interface Props {
@@ -14,10 +15,10 @@ export function PaydayPicker({ value, onChange, id = 'payday-day' }: Props) {
       value={value ?? ''}
       onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}
     >
-      <option value="">Not set (use the calendar month)</option>
+      <option value="">{t("Not set (use the calendar month)")}</option>
       {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
         <option key={d} value={d}>
-          {d === 31 ? 'Last day of the month' : `The ${ordinal(d)}`}
+          {d === 31 ? t("Last day of the month") : `The ${ordinal(d)}`}
         </option>
       ))}
     </select>

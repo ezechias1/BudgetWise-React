@@ -1,3 +1,4 @@
+import { t as tx } from '@/i18n/app';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { ok, reportWriteFailure } from '@/lib/db';
@@ -106,10 +107,10 @@ function randomCode(): string {
  */
 function copyFor(isBusiness: boolean) {
   return {
-    title: isBusiness ? 'Partners' : 'Family & invites',
+    title: isBusiness ? tx("Partners") : tx("Family & invites"),
     subtitle: isBusiness
-      ? 'Track real spending from linked partners'
-      : 'Invite your partner or family, choose who joins, and see your income together.',
+      ? tx("Track real spending from linked partners")
+      : tx("Invite your partner or family, choose who joins, and see your income together."),
     codeHeading: isBusiness ? 'Your Partner Invite Code' : 'Your Family Invite Code',
     codeHelp: isBusiness
       ? 'Share this code with a partner. They enter it in their app to link their spending to your business dashboard.'
@@ -445,7 +446,7 @@ export default function SpendingTrackerPage() {
       });
       invalidateFamilyGroupCache();
       if (linkErr) {
-        alert(`Group created, but linking you to it failed: ${linkErr.message}`);
+        alert(tx("Group created, but linking you to it failed: {message}", { message: linkErr.message }));
       }
       loadState();
     }
@@ -455,7 +456,7 @@ export default function SpendingTrackerPage() {
     if (!ownedGroup?.family_code) return;
     try {
       await navigator.clipboard.writeText(ownedGroup.family_code);
-      alert('Code copied');
+      alert(tx("Code copied"));
     } catch {
       // noop
     }
@@ -472,8 +473,8 @@ export default function SpendingTrackerPage() {
   const shareCode = async () => {
     if (!ownedGroup?.family_code) return;
     const outcome = await shareInvite(ownedGroup.family_code, ownedGroup.family_name);
-    if (outcome === 'copied') alert('Invite link copied — paste it to them.');
-    else if (outcome === 'failed') alert(`Could not share. The code is ${ownedGroup.family_code}.`);
+    if (outcome === 'copied') alert(tx("Invite link copied — paste it to them."));
+    else if (outcome === 'failed') alert(tx("Could not share. The code is {family_code}.", { family_code: ownedGroup.family_code }));
     // 'shared' needs no confirmation (the share sheet is its own feedback),
     // and 'cancelled' means they closed it deliberately.
   };
@@ -483,7 +484,7 @@ export default function SpendingTrackerPage() {
     setJoinError('');
     const code = joinCode.trim().toUpperCase();
     if (!code) {
-      setJoinError('Enter a code');
+      setJoinError(tx("Enter a code"));
       return;
     }
     // Resolve the invite code through an RPC, not a direct select.
@@ -503,11 +504,11 @@ export default function SpendingTrackerPage() {
     );
     const group = (found as { id: string; family_name: string }[] | null)?.[0];
     if (lookupErr) {
-      setJoinError(`Could not check that code: ${lookupErr.message}`);
+      setJoinError(tx("Could not check that code: {message}", { message: lookupErr.message }));
       return;
     }
     if (!group) {
-      setJoinError('Invalid invite code');
+      setJoinError(tx("Invalid invite code"));
       return;
     }
     const existing = await supabase
@@ -517,7 +518,7 @@ export default function SpendingTrackerPage() {
       .eq('group_id', group.id)
       .maybeSingle();
     if (existing.data) {
-      setJoinError('Already linked to this family');
+      setJoinError(tx("Already linked to this family"));
       return;
     }
     // Same NOT NULL constraint as the owner link above — without
@@ -535,7 +536,7 @@ export default function SpendingTrackerPage() {
       approved: false,
     });
     if (joinErr) {
-      setJoinError(`Could not join: ${joinErr.message}`);
+      setJoinError(tx("Could not join: {message}", { message: joinErr.message }));
       return;
     }
     invalidateFamilyGroupCache();
@@ -548,10 +549,10 @@ export default function SpendingTrackerPage() {
     if (
       !confirm(
         mode === 'family' && !myLink.approved
-          ? 'Cancel your request to join this family?'
+          ? tx("Cancel your request to join this family?")
           : mode === 'family'
-          ? 'Leave this family? Shared bills and spending stay with the family. Your Personal account becomes your main one again.'
-          : 'Unlink from this business?',
+          ? tx("Leave this family? Shared bills and spending stay with the family. Your Personal account becomes your main one again.")
+          : tx("Unlink from this business?"),
       )
     )
       return;
@@ -597,7 +598,7 @@ export default function SpendingTrackerPage() {
       'save your sharing preferences',
     );
     if (!saved) return;
-    alert('Sharing preferences saved');
+    alert(tx("Sharing preferences saved"));
   };
 
   // Approve/remove mutations below operate on a DIFFERENT user's link row —
@@ -632,7 +633,7 @@ export default function SpendingTrackerPage() {
   };
 
   const removeLinkedMember = async (link: FamilyLink) => {
-    if (!confirm('Remove this member?')) return;
+    if (!confirm(tx("Remove this member?"))) return;
     // Previously discarded: a failed delete still dropped the member from the
     // list, so they looked removed while their link row — and their access —
     // survived until the next reload put them back.
@@ -653,7 +654,7 @@ export default function SpendingTrackerPage() {
     if (others.length > 0) return;
     if (
       !confirm(
-        'Delete this family? Nobody else is in it. Your bills and spending stay with you, and you can then join someone else\'s family.',
+        tx("Delete this family? Nobody else is in it. Your bills and spending stay with you, and you can then join someone else's family."),
       )
     )
       return;
@@ -679,7 +680,7 @@ export default function SpendingTrackerPage() {
         <div className="page-header">
           <div>
             <h1>{t.title}</h1>
-            <p className="page-subtitle">Loading...</p>
+            <p className="page-subtitle">{tx("Loading...")}</p>
           </div>
         </div>
       </section>
@@ -699,7 +700,7 @@ export default function SpendingTrackerPage() {
           </div>
         </div>
         <div className="chart-card full-width">
-          <h3 style={{ marginBottom: 8 }}>Couldn't load your group</h3>
+          <h3 style={{ marginBottom: 8 }}>{tx("Couldn't load your group")}</h3>
           <p
             className="tracking-desc"
             style={{ fontSize: '0.82rem', marginBottom: 14 }}
@@ -710,11 +711,10 @@ export default function SpendingTrackerPage() {
             className="tracking-desc"
             style={{ fontSize: '0.82rem', marginBottom: 14 }}
           >
-            Nothing has changed — this is a loading problem, not a sign that
-            your group is gone. Check your connection and try again.
+            {tx("Nothing has changed — this is a loading problem, not a sign that your group is gone. Check your connection and try again.")}
           </p>
           <button className="btn-primary" onClick={loadState}>
-            Try again
+            {tx("Try again")}
           </button>
         </div>
       </section>
@@ -783,21 +783,21 @@ export default function SpendingTrackerPage() {
                   onClick={generateCode}
                   style={{ padding: '12px 18px', whiteSpace: 'nowrap' }}
                 >
-                  Generate Code
+                  {tx("Generate Code")}
                 </button>
                 <button
                   className="btn-export"
                   onClick={copyCode}
                   style={{ padding: '12px 18px', whiteSpace: 'nowrap' }}
                 >
-                  Copy
+                  {tx("Copy")}
                 </button>
                 <button
                   className="btn-primary"
                   onClick={shareCode}
                   style={{ padding: '12px 18px', whiteSpace: 'nowrap' }}
                 >
-                  Send invite
+                  {tx("Send invite")}
                 </button>
               </div>
             </div>
@@ -809,7 +809,7 @@ export default function SpendingTrackerPage() {
                 onClick={deleteEmptyFamily}
                 style={{ marginTop: 12, padding: '10px 14px', fontSize: '0.8rem' }}
               >
-                Delete this family (nobody else has joined)
+                {tx("Delete this family (nobody else has joined)")}
               </button>
             ) : null}
           </div>
@@ -849,7 +849,7 @@ export default function SpendingTrackerPage() {
                         marginLeft: 6,
                       }}
                     >
-                      / month (combined)
+                      {tx("/ month (combined)")}
                     </span>
                   </div>
                   {/* Per-person split — the old inline query dropped user_id,
@@ -878,7 +878,7 @@ export default function SpendingTrackerPage() {
                                   minimumFractionDigits: 2,
                                   maximumFractionDigits: 2,
                                 })
-                              : 'Hidden'}
+                              : tx("Hidden")}
                           </span>
                         </div>
                       ))}
@@ -892,8 +892,7 @@ export default function SpendingTrackerPage() {
                         marginTop: 8,
                       }}
                     >
-                      At least one member's income couldn't be read, so this
-                      total is incomplete.
+                      {tx("At least one member's income couldn't be read, so this total is incomplete.")}
                     </p>
                   )}
                 </>
@@ -925,17 +924,17 @@ export default function SpendingTrackerPage() {
               style={{ marginBottom: 16 }}
               id="pendingApprovalsCard"
             >
-              <h3 style={{ marginBottom: 4 }}>Pending Approvals</h3>
+              <h3 style={{ marginBottom: 4 }}>{tx("Pending Approvals")}</h3>
               <p
                 className="tracking-desc"
                 style={{ fontSize: '0.78rem', marginBottom: 14 }}
               >
-                People who asked to join your family. Pick who they are, then approve.
+                {tx("People who asked to join your family. Pick who they are, then approve.")}
               </p>
               {membersError && (
                 <div className="empty-state" style={{ padding: 20 }}>
                   <p style={{ fontWeight: 600, marginBottom: 6 }}>
-                    Couldn't load join requests
+                    {tx("Couldn't load join requests")}
                   </p>
                   <p
                     style={{
@@ -944,11 +943,10 @@ export default function SpendingTrackerPage() {
                       marginBottom: 12,
                     }}
                   >
-                    {membersError} — anyone waiting for your approval is still
-                    waiting, so don't re-send your invite code yet.
+                    {membersError}{' '}{tx("— anyone waiting for your approval is still waiting, so don't re-send your invite code yet.")}
                   </p>
                   <button className="btn-primary" onClick={loadState}>
-                    Try again
+                    {tx("Try again")}
                   </button>
                 </div>
               )}
@@ -971,11 +969,11 @@ export default function SpendingTrackerPage() {
                     }}
                   >
                     <div style={{ flex: 1, fontWeight: 600, minWidth: 0 }}>
-                      {p.display_name || 'New member'}
+                      {p.display_name || tx("New member")}
                     </div>
                     {mode === 'family' && (
                       <select
-                        aria-label={`Who is ${p.display_name || 'this person'}?`}
+                        aria-label={tx("Who is {v1}?", { v1: p.display_name || 'this person' })}
                         value={pendingRoles[p.id] ?? 'partner'}
                         onChange={(e) =>
                           setPendingRoles((prev) => ({ ...prev, [p.id]: e.target.value }))
@@ -994,7 +992,7 @@ export default function SpendingTrackerPage() {
                       onClick={() => approveMember(p, mode === 'family' ? pendingRoles[p.id] ?? 'partner' : p.role || 'member')}
                       style={{ padding: '6px 14px', fontSize: '0.8rem', minHeight: 36, flex: '0 0 auto' }}
                     >
-                      Approve
+                      {tx("Approve")}
                     </button>
                     <button
                       className="btn-primary"
@@ -1008,7 +1006,7 @@ export default function SpendingTrackerPage() {
                         color: '#ef4444',
                       }}
                     >
-                      Reject
+                      {tx("Reject")}
                     </button>
                   </div>
                 ))}
@@ -1026,14 +1024,13 @@ export default function SpendingTrackerPage() {
               className="tracking-desc"
               style={{ fontSize: '0.78rem', marginBottom: 14 }}
             >
-              Family members linked to this group. Owner can manage roles and
-              approve access.
+              {tx("Family members linked to this group. Owner can manage roles and approve access.")}
             </p>
             <div id="linkedMembersList">
               {membersError ? (
                 <div className="empty-state" style={{ padding: 20 }}>
                   <p style={{ fontWeight: 600, marginBottom: 6 }}>
-                    Couldn't load your members
+                    {tx("Couldn't load your members")}
                   </p>
                   <p
                     style={{
@@ -1042,19 +1039,16 @@ export default function SpendingTrackerPage() {
                       marginBottom: 12,
                     }}
                   >
-                    {membersError} — nobody has been removed, the list just
-                    couldn't be read. Join requests are reported the same way
-                    in Pending Approvals above.
+                    {membersError}{' '}{tx("— nobody has been removed, the list just couldn't be read. Join requests are reported the same way in Pending Approvals above.")}
                   </p>
                   <button className="btn-primary" onClick={loadState}>
-                    Try again
+                    {tx("Try again")}
                   </button>
                 </div>
               ) : approved.length === 0 ? (
                 <div className="empty-state" style={{ padding: 20 }}>
                   <p>
-                    No members linked yet. Share your invite code to get
-                    started.
+                    {tx("No members linked yet. Share your invite code to get started.")}
                   </p>
                 </div>
               ) : (
@@ -1073,11 +1067,11 @@ export default function SpendingTrackerPage() {
                   >
                     <div style={{ flex: 1 }}>
                       <div style={{ fontWeight: 600 }}>
-                        {l.display_name || 'Member'}
+                        {l.display_name || tx("Member")}
                       </div>
                       {mode === 'family' && l.user_id !== user?.id ? (
                         <select
-                          aria-label={`Role for ${l.display_name || 'this person'}`}
+                          aria-label={tx("Role for {v1}", { v1: l.display_name || 'this person' })}
                           value={l.role || 'member'}
                           onChange={(e) => changeRole(l, e.target.value)}
                           className="family-role-select"
@@ -1098,9 +1092,9 @@ export default function SpendingTrackerPage() {
                         >
                           {mode === 'family'
                             ? l.user_id === user?.id
-                              ? 'You started this family'
+                              ? tx("You started this family")
                               : roleLabel(l.role)
-                            : l.role || 'member'}
+                            : l.role || tx("member")}
                         </div>
                       )}
                     </div>
@@ -1117,7 +1111,7 @@ export default function SpendingTrackerPage() {
                         color: '#ef4444',
                       }}
                     >
-                      Remove
+                      {tx("Remove")}
                     </button>
                     )}
                   </div>
@@ -1137,7 +1131,7 @@ export default function SpendingTrackerPage() {
               {!SPENDING_FEED_ENABLED ? (
                 <div className="empty-state" style={{ padding: 20 }}>
                   <p style={{ fontWeight: 600, marginBottom: 6 }}>
-                    Not available yet
+                    {tx("Not available yet")}
                   </p>
                   <p style={{ fontSize: '0.82rem', opacity: 0.6 }}>
                     {t.feedUnavailable}
@@ -1145,7 +1139,7 @@ export default function SpendingTrackerPage() {
                 </div>
               ) : spendingFeed.length === 0 ? (
                 <div className="empty-state" style={{ padding: 20 }}>
-                  <p>Spending from linked members will appear here.</p>
+                  <p>{tx("Spending from linked members will appear here.")}</p>
                 </div>
               ) : (
                 spendingFeed.map((s) => (
@@ -1208,7 +1202,7 @@ export default function SpendingTrackerPage() {
                 >
                   <input
                     type="text"
-                    placeholder="Enter invite code"
+                    placeholder={tx("Enter invite code")}
                     maxLength={8}
                     className="quick-input"
                     value={joinCode}
@@ -1227,7 +1221,7 @@ export default function SpendingTrackerPage() {
                     onClick={joinFamily}
                     style={{ padding: '12px 20px', flexShrink: 0, width: 'auto' }}
                   >
-                    Join
+                    {tx("Join")}
                   </button>
                 </div>
                 <p className="auth-error" style={{ minHeight: 0 }}>
@@ -1264,15 +1258,15 @@ export default function SpendingTrackerPage() {
                   <span style={{ fontSize: '1.3rem' }}>✅</span>
                   <div>
                     <div style={{ fontWeight: 700 }}>
-                      Linked to {myLink.family_groups?.family_name || t.linkedFallback}
+                      {tx("Linked to")}{' '}{myLink.family_groups?.family_name || t.linkedFallback}
                     </div>
                     <div
                       className="tracking-desc"
                       style={{ fontSize: '0.78rem' }}
                     >
                       {myLink.approved
-                        ? 'Linked and approved'
-                        : 'Waiting for approval...'}
+                        ? tx("Linked and approved")
+                        : tx("Waiting for approval...")}
                     </div>
                   </div>
                 </div>
@@ -1287,7 +1281,7 @@ export default function SpendingTrackerPage() {
                     width: '100%',
                   }}
                 >
-                  {myLink.approved || mode !== 'family' ? t.unlink : 'Cancel my request'}
+                  {myLink.approved || mode !== 'family' ? t.unlink : tx("Cancel my request")}
                 </button>
               </div>
             )}
@@ -1297,12 +1291,12 @@ export default function SpendingTrackerPage() {
             className="chart-card full-width"
             style={{ marginBottom: 16 }}
           >
-            <h3 style={{ marginBottom: 4 }}>My Requests</h3>
+            <h3 style={{ marginBottom: 4 }}>{tx("My Requests")}</h3>
             <p
               className="tracking-desc"
               style={{ fontSize: '0.78rem', marginBottom: 14 }}
             >
-              Your request to join, while it waits for approval.
+              {tx("Your request to join, while it waits for approval.")}
             </p>
             <div id="myPendingList">
               {myLink && !myLink.approved ? (
@@ -1319,7 +1313,7 @@ export default function SpendingTrackerPage() {
                   <span style={{ fontSize: '1.1rem' }}>⏳</span>
                   <div>
                     <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>
-                      Join request pending
+                      {tx("Join request pending")}
                     </div>
                     <div
                       style={{
@@ -1327,7 +1321,7 @@ export default function SpendingTrackerPage() {
                         opacity: 0.5,
                       }}
                     >
-                      Waiting for the family to approve you
+                      {tx("Waiting for the family to approve you")}
                     </div>
                   </div>
                 </div>
@@ -1338,7 +1332,7 @@ export default function SpendingTrackerPage() {
                     fontSize: '0.85rem',
                   }}
                 >
-                  No pending requests
+                  {tx("No pending requests")}
                 </p>
               )}
             </div>
@@ -1346,12 +1340,12 @@ export default function SpendingTrackerPage() {
 
           {myLink && (
             <div className="chart-card full-width" id="sharingPrefsCard">
-              <h3 style={{ marginBottom: 12 }}>Sharing Preferences</h3>
+              <h3 style={{ marginBottom: 12 }}>{tx("Sharing Preferences")}</h3>
               <p
                 className="tracking-desc"
                 style={{ fontSize: '0.82rem', marginBottom: 16 }}
               >
-                Choose what spending data to share with your family.
+                {tx("Choose what spending data to share with your family.")}
               </p>
               <div style={{ marginBottom: 16 }}>
                 <label
@@ -1374,13 +1368,13 @@ export default function SpendingTrackerPage() {
                   />
                   <div>
                     <div style={{ fontWeight: 600, fontSize: '0.88rem' }}>
-                      Enable Spending Sharing
+                      {tx("Enable Spending Sharing")}
                     </div>
                     <div
                       className="tracking-desc"
                       style={{ fontSize: '0.75rem' }}
                     >
-                      When on, your expenses are visible to your family admin
+                      {tx("When on, your expenses are visible to your family admin")}
                     </div>
                   </div>
                 </label>
@@ -1412,13 +1406,13 @@ export default function SpendingTrackerPage() {
                         <div
                           style={{ fontWeight: 600, fontSize: '0.85rem' }}
                         >
-                          Share All Spending
+                          {tx("Share All Spending")}
                         </div>
                         <div
                           className="tracking-desc"
                           style={{ fontSize: '0.72rem' }}
                         >
-                          Every expense you log will be visible
+                          {tx("Every expense you log will be visible")}
                         </div>
                       </div>
                     </label>
@@ -1445,13 +1439,13 @@ export default function SpendingTrackerPage() {
                         <div
                           style={{ fontWeight: 600, fontSize: '0.85rem' }}
                         >
-                          Share Specific Categories Only
+                          {tx("Share Specific Categories Only")}
                         </div>
                         <div
                           className="tracking-desc"
                           style={{ fontSize: '0.72rem' }}
                         >
-                          Pick which categories to share
+                          {tx("Pick which categories to share")}
                         </div>
                       </div>
                     </label>
@@ -1501,7 +1495,7 @@ export default function SpendingTrackerPage() {
                     onClick={saveSharing}
                     style={{ marginTop: 12, width: '100%' }}
                   >
-                    Save Preferences
+                    {tx("Save Preferences")}
                   </button>
                 </div>
               )}

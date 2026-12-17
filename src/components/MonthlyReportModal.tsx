@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { appLocale } from '@/lib/market';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
@@ -140,24 +141,24 @@ export function MonthlyReportModal({ open, onClose, currency }: Props) {
     >
       <div className="modal" style={{ maxWidth: 480 }}>
         <div className="modal-header">
-          <h2 id="family-report-title">Family Report — {monthLabel}</h2>
+          <h2 id="family-report-title">{t("Family Report —")}{' '}{monthLabel}</h2>
           <button className="modal-close" onClick={onClose}>×</button>
         </div>
 
         {loading ? (
           <p style={{ padding: 24, textAlign: 'center', opacity: 0.4 }}>
-            Loading...
+            {t("Loading...")}
           </p>
         ) : loadError ? (
           <div style={{ padding: '0 20px 20px', textAlign: 'center' }}>
             <p style={{ fontWeight: 600, marginBottom: 6 }}>
-              Couldn't load this month's report
+              {t("Couldn't load this month's report")}
             </p>
             <p style={{ fontSize: '0.82rem', opacity: 0.6, marginBottom: 14 }}>
               {loadError}
             </p>
             <button className="btn-primary" onClick={load}>
-              Try again
+              {t("Try again")}
             </button>
           </div>
         ) : (
@@ -166,26 +167,26 @@ export function MonthlyReportModal({ open, onClose, currency }: Props) {
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 16 }}>
               <div style={{ padding: 12, background: 'rgba(128,128,128,0.06)', borderRadius: 10, textAlign: 'center' }}>
                 <div style={{ fontSize: '1.3rem', fontWeight: 800 }}>{s}{totalSpent.toFixed(2)}</div>
-                <div style={{ fontSize: '0.72rem', opacity: 0.45 }}>Total Spent</div>
+                <div style={{ fontSize: '0.72rem', opacity: 0.45 }}>{t("Total Spent")}</div>
               </div>
               <div style={{ padding: 12, background: 'rgba(128,128,128,0.06)', borderRadius: 10, textAlign: 'center' }}>
                 <div style={{ fontSize: '1.3rem', fontWeight: 800 }}>{s}{totalAllowances.toFixed(2)}</div>
-                <div style={{ fontSize: '0.72rem', opacity: 0.45 }}>Weekly Allowances</div>
+                <div style={{ fontSize: '0.72rem', opacity: 0.45 }}>{t("Weekly Allowances")}</div>
               </div>
               <div style={{ padding: 12, background: 'rgba(128,128,128,0.06)', borderRadius: 10, textAlign: 'center' }}>
                 <div style={{ fontSize: '1.3rem', fontWeight: 800 }}>{completedChores}/{totalChores}</div>
-                <div style={{ fontSize: '0.72rem', opacity: 0.45 }}>Chores Done</div>
+                <div style={{ fontSize: '0.72rem', opacity: 0.45 }}>{t("Chores Done")}</div>
               </div>
               <div style={{ padding: 12, background: 'rgba(128,128,128,0.06)', borderRadius: 10, textAlign: 'center' }}>
                 <div style={{ fontSize: '1.3rem', fontWeight: 800 }}>{s}{totalEarned.toFixed(2)}</div>
-                <div style={{ fontSize: '0.72rem', opacity: 0.45 }}>Earned from Chores</div>
+                <div style={{ fontSize: '0.72rem', opacity: 0.45 }}>{t("Earned from Chores")}</div>
               </div>
             </div>
 
             {/* Per-member breakdown */}
-            <h3 style={{ fontSize: '0.88rem', fontWeight: 700, marginBottom: 8 }}>Per Member</h3>
+            <h3 style={{ fontSize: '0.88rem', fontWeight: 700, marginBottom: 8 }}>{t("Per Member")}</h3>
             {members.length === 0 ? (
-              <p style={{ fontSize: '0.82rem', opacity: 0.35 }}>No members added</p>
+              <p style={{ fontSize: '0.82rem', opacity: 0.35 }}>{t("No members added")}</p>
             ) : (
               members.map((m) => {
                 const memberChores = chores.filter((c) => c.assignee === m.id && c.completed).length;
@@ -198,7 +199,7 @@ export function MonthlyReportModal({ open, onClose, currency }: Props) {
                     <div style={{ flex: 1 }}>
                       <div style={{ fontWeight: 600, fontSize: '0.82rem' }}>{m.name}</div>
                       <div style={{ fontSize: '0.7rem', opacity: 0.4 }}>
-                        {s}{(m.spent || 0).toFixed(2)} spent · {memberChores} chores done
+                        {s}{(m.spent || 0).toFixed(2)}{' '}{t("spent ·")}{' '}{memberChores}{' '}{t("chores done")}
                       </div>
                     </div>
                     <div style={{ width: 50, height: 5, borderRadius: 3, background: 'rgba(128,128,128,0.1)', overflow: 'hidden' }}>
@@ -212,7 +213,7 @@ export function MonthlyReportModal({ open, onClose, currency }: Props) {
             {/* Top spending categories */}
             {topCategories.length > 0 && (
               <>
-                <h3 style={{ fontSize: '0.88rem', fontWeight: 700, margin: '16px 0 8px' }}>Top Categories</h3>
+                <h3 style={{ fontSize: '0.88rem', fontWeight: 700, margin: '16px 0 8px' }}>{t("Top Categories")}</h3>
                 {topCategories.map(([cat, amount]) => (
                   <div key={cat} style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', fontSize: '0.82rem', borderBottom: '1px solid rgba(128,128,128,0.08)' }}>
                     <span>{cat}</span>
@@ -225,7 +226,7 @@ export function MonthlyReportModal({ open, onClose, currency }: Props) {
             {/* Family goals progress */}
             {goals.length > 0 && (
               <>
-                <h3 style={{ fontSize: '0.88rem', fontWeight: 700, margin: '16px 0 8px' }}>Goal Progress</h3>
+                <h3 style={{ fontSize: '0.88rem', fontWeight: 700, margin: '16px 0 8px' }}>{t("Goal Progress")}</h3>
                 {goals.map((g) => {
                   const pct = g.target > 0 ? Math.min(100, ((g.saved || 0) / g.target) * 100) : 0;
                   return (

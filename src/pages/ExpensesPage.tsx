@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { appLocale } from '@/lib/market';
 import {
   useCallback,
@@ -255,12 +256,12 @@ export default function ExpensesPage() {
   const limitsBlockedReason = limitsLoaded
     ? null
     : limitsError
-      ? `Your saved limits could not be loaded (${limitsError}), so saving is disabled — it would overwrite whatever is stored. Please reload and try again.`
-      : 'Still loading your saved limits…';
+      ? t("Your saved limits could not be loaded ({limitsError}), so saving is disabled — it would overwrite whatever is stored. Please reload and try again.", { limitsError })
+      : t("Still loading your saved limits…");
 
   const saveBudgetLimits = useCallback(
     async (next: BudgetLimits): Promise<{ error: string | null }> => {
-      if (!user) return { error: 'Not signed in' };
+      if (!user) return { error: t("Not signed in") };
       // Refuse outright when we never learned this mode's stored limits. The
       // modal blocks its own Save button too, but the guard belongs next to
       // the write: `next` is built only from what the modal was seeded with,
@@ -297,7 +298,7 @@ export default function ExpensesPage() {
       // Zero rows with no error is the one failure an unchecked write can't
       // report: RLS matched nothing.
       if (!written || written.length === 0) {
-        return { error: 'Your limits could not be saved. Please try again.' };
+        return { error: t("Your limits could not be saved. Please try again.") };
       }
       setBudgetLimits(next);
       return { error: null };
@@ -487,14 +488,14 @@ export default function ExpensesPage() {
       <section className="page active" id="page-expenses">
         <div className="page-header">
           <div>
-            <h1>Expenses</h1>
-            <p className="page-subtitle">All your transactions</p>
+            <h1>{t("Expenses")}</h1>
+            <p className="page-subtitle">{t("All your transactions")}</p>
           </div>
           {activeTab === 'expenses' && (
             <div className="header-actions">
               <select
                 className="month-filter"
-                aria-label="Filter expenses by month"
+                aria-label={t("Filter expenses by month")}
                 value={month}
                 onChange={(e) => setMonth(e.target.value)}
               >
@@ -519,7 +520,7 @@ export default function ExpensesPage() {
                 >
                   <path d="M12 20V10m-6 10V4m12 16v-4" />
                 </svg>
-                Limits
+                {t("Limits")}
               </button>
               <button
                 type="button"
@@ -536,7 +537,7 @@ export default function ExpensesPage() {
                 >
                   <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83" />
                 </svg>
-                Categories
+                {t("Categories")}
               </button>
               <button
                 type="button"
@@ -553,7 +554,7 @@ export default function ExpensesPage() {
                 >
                   <path d="M12 5v14m-7-7h14" />
                 </svg>
-                Add
+                {t("Add")}
               </button>
             </div>
           )}
@@ -567,7 +568,7 @@ export default function ExpensesPage() {
             className={`tab-btn${activeTab === 'expenses' ? ' active' : ''}`}
             onClick={() => setActiveTab('expenses')}
           >
-            Expenses
+            {t("Expenses")}
           </button>
           {mode !== 'business' && (
             <button
@@ -575,7 +576,7 @@ export default function ExpensesPage() {
               className={`tab-btn${activeTab === 'trips' ? ' active' : ''}`}
               onClick={() => setActiveTab('trips')}
             >
-              Trips
+              {t("Trips")}
             </button>
           )}
           <button
@@ -583,7 +584,7 @@ export default function ExpensesPage() {
             className={`tab-btn${activeTab === 'review' ? ' active' : ''}`}
             onClick={() => setActiveTab('review')}
           >
-            Review
+            {t("Review")}
             {reviewQueue.pending.length > 0 && ` (${reviewQueue.pending.length})`}
           </button>
         </div>
@@ -613,16 +614,16 @@ export default function ExpensesPage() {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search expenses..."
+                placeholder={t("Search expenses...")}
               />
             </div>
             <select
               className="category-filter"
-              aria-label="Filter expenses by category"
+              aria-label={t("Filter expenses by category")}
               value={category}
               onChange={(e) => setCategory(e.target.value)}
             >
-              <option value="">All Categories</option>
+              <option value="">{t("All Categories")}</option>
               {modeCategories.map((c) => (
                 <option key={c.value} value={c.value}>
                   {c.label}
@@ -640,7 +641,7 @@ export default function ExpensesPage() {
               >
                 <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4m4-5l5 5 5-5m-5 5V3" />
               </svg>
-              Export CSV
+              {t("Export CSV")}
             </button>
             <button type="button" className="btn-export" onClick={handleExportPDF}>
               <svg
@@ -656,7 +657,7 @@ export default function ExpensesPage() {
                 <line x1="16" y1="13" x2="8" y2="13" />
                 <line x1="16" y1="17" x2="8" y2="17" />
               </svg>
-              Export PDF
+              {t("Export PDF")}
             </button>
           </div>
 
@@ -676,9 +677,7 @@ export default function ExpensesPage() {
                 fontSize: '0.85rem',
               }}
             >
-              Your budget limits could not be loaded, so over-budget warnings
-              are off and limits cannot be changed right now. Reload to try
-              again. ({limitsError})
+              {t("Your budget limits could not be loaded, so over-budget warnings are off and limits cannot be changed right now. Reload to try again. (")}{limitsError})
             </div>
           )}
 
@@ -698,12 +697,12 @@ export default function ExpensesPage() {
               }}
             >
               <div style={{ fontWeight: 600 }}>
-                Over budget this month
+                {t("Over budget this month")}
               </div>
               {overLimitCategories.map((o) => (
                 <div key={o.category}>
-                  <strong>{o.category}</strong>: {formatCurrency(o.spent, currency)} spent of{' '}
-                  {formatCurrency(o.limit, currency)} limit
+                  <strong>{o.category}</strong>: {formatCurrency(o.spent, currency)}{' '}{t("spent of")}{' '}
+                  {formatCurrency(o.limit, currency)}{' '}{t("limit")}
                 </div>
               ))}
             </div>
@@ -714,8 +713,8 @@ export default function ExpensesPage() {
             <div className="recurring-suggestion" key={`${s.description}|${s.category}`}>
               <span className="recurring-suggestion-icon">🔄</span>
               <div className="recurring-suggestion-text">
-                <strong>{s.description}</strong> ({s.category}) has appeared in{' '}
-                <strong>{s.months} months</strong>. Mark it as recurring?
+                <strong>{s.description}</strong> ({s.category}{t(") has appeared in")}{' '}
+                <strong>{s.months}{' '}{t("months")}</strong>{t(". Mark it as recurring?")}
               </div>
               <div className="recurring-suggestion-actions">
                 <button
@@ -723,7 +722,7 @@ export default function ExpensesPage() {
                   style={{ padding: '6px 12px', fontSize: '0.75rem' }}
                   onClick={() => markAsRecurring(s.description, s.category)}
                 >
-                  Yes, monthly
+                  {t("Yes, monthly")}
                 </button>
                 <button
                   style={{
@@ -737,7 +736,7 @@ export default function ExpensesPage() {
                   }}
                   onClick={() => dismissRecurring(s.description, s.category)}
                 >
-                  Dismiss
+                  {t("Dismiss")}
                 </button>
               </div>
             </div>
@@ -782,7 +781,7 @@ export default function ExpensesPage() {
               </p>
             )}
             {loading ? (
-              <p style={{ padding: 24, opacity: 0.4 }}>Loading…</p>
+              <p style={{ padding: 24, opacity: 0.4 }}>{t("Loading…")}</p>
             ) : filtered.length === 0 ? (
               <div className="empty-state empty-state-action">
                 <svg
@@ -796,24 +795,24 @@ export default function ExpensesPage() {
                 >
                   <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4m4-5l5 5 5-5m-5 5V3" />
                 </svg>
-                <p>No expenses for this period</p>
+                <p>{t("No expenses for this period")}</p>
                 <button
                   type="button"
                   className="empty-action-btn"
                   onClick={() => setModalOpen(true)}
                 >
-                  Add Expense
+                  {t("Add Expense")}
                 </button>
               </div>
             ) : (
               <table className="expense-table">
                 <thead>
                   <tr>
-                    <th>Date</th>
-                    <th>Category</th>
-                    <th>Description</th>
-                    <th>Recurring</th>
-                    <th>Amount</th>
+                    <th>{t("Date")}</th>
+                    <th>{t("Category")}</th>
+                    <th>{t("Description")}</th>
+                    <th>{t("Recurring")}</th>
+                    <th>{t("Amount")}</th>
                     <th></th>
                   </tr>
                 </thead>
@@ -867,7 +866,7 @@ export default function ExpensesPage() {
                           {mode === 'family' && familyMembers[e.user_id] && (
                             <span
                               title={familyMembers[e.user_id].display_name}
-                              aria-label={`Added by ${familyMembers[e.user_id].display_name}`}
+                              aria-label={t("Added by {display_name}", { display_name: familyMembers[e.user_id].display_name })}
                               style={{
                                 display: 'inline-block',
                                 width: 8,
@@ -911,7 +910,7 @@ export default function ExpensesPage() {
                                 type="button"
                                 className="btn-edit-expense"
                                 onClick={() => setEditTargetId(e.id)}
-                                title="Edit expense"
+                                title={t("Edit expense")}
                                 aria-label={`Edit ${e.description}`}
                                 style={{
                                   background: 'rgba(139,92,246,0.1)',
@@ -939,13 +938,13 @@ export default function ExpensesPage() {
                                   <path d="M12 20h9" />
                                   <path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4L16.5 3.5z" />
                                 </svg>
-                                Edit
+                                {t("Edit")}
                               </button>
                               <button
                                 type="button"
                                 className="btn-move-expense"
                                 onClick={() => setMoveTargetId(e.id)}
-                                title="Move to another account"
+                                title={t("Move to another account")}
                                 style={{
                                   background: 'rgba(59,130,246,0.1)',
                                   border: '1px solid rgba(59,130,246,0.2)',
@@ -972,7 +971,7 @@ export default function ExpensesPage() {
                                   <path d="M18 8l4 4-4 4" />
                                   <path d="M2 12h20" />
                                 </svg>
-                                Move
+                                {t("Move")}
                               </button>
                               <button
                                 type="button"
@@ -1083,7 +1082,7 @@ export default function ExpensesPage() {
                 maxWidth: 400,
               }}
             >
-              <h3 style={{ marginTop: 0 }}>Move Expense</h3>
+              <h3 style={{ marginTop: 0 }}>{t("Move Expense")}</h3>
               <div
                 style={{
                   background: 'rgba(128,128,128,0.06)',
@@ -1100,7 +1099,7 @@ export default function ExpensesPage() {
                   {target.date}
                 </div>
               </div>
-              <p style={{ opacity: 0.6, fontSize: '0.85rem' }}>Move to:</p>
+              <p style={{ opacity: 0.6, fontSize: '0.85rem' }}>{t("Move to:")}</p>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 {AVAILABLE_MODES
                   .filter((m) => m !== mode)
@@ -1129,7 +1128,7 @@ export default function ExpensesPage() {
                   cursor: 'pointer',
                 }}
               >
-                Cancel
+                {t("Cancel")}
               </button>
             </div>
           </div>
@@ -1138,7 +1137,7 @@ export default function ExpensesPage() {
 
       {undoData && (
         <UndoToast
-          message={undoFailed ? "Couldn't restore that expense — tap Undo to retry" : 'Expense deleted'}
+          message={undoFailed ? t("Couldn't restore that expense — tap Undo to retry") : t("Expense deleted")}
           onUndo={handleUndo}
           // Ignored once an Undo has failed. The toast's timer calls this when
           // its bar runs out, and `undoData` is the last copy of a row that is
@@ -1243,7 +1242,7 @@ function EditExpenseModal({
     e.preventDefault();
     const parsedAmount = parseFloat(amount);
     if (!category || !description || Number.isNaN(parsedAmount) || !date) {
-      setErr('Please fill in every field.');
+      setErr(t("Please fill in every field."));
       return;
     }
     setSubmitting(true);
@@ -1275,11 +1274,11 @@ function EditExpenseModal({
             marginBottom: 16,
           }}
         >
-          <h3 style={{ margin: 0 }}>Edit Expense</h3>
+          <h3 style={{ margin: 0 }}>{t("Edit Expense")}</h3>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("Close")}
             style={{
               background: 'transparent',
               border: 'none',
@@ -1294,14 +1293,14 @@ function EditExpenseModal({
         </div>
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div>
-            <label style={fieldLabel}>Category</label>
+            <label style={fieldLabel}>{t("Category")}</label>
             <select
               value={category}
               onChange={(ev) => setCategory(ev.target.value)}
               style={fieldInput}
               required
             >
-              <option value="">Select...</option>
+              <option value="">{t("Select...")}</option>
               {modeCategories.map((c) => (
                 <option key={c.value} value={c.value}>
                   {c.label}
@@ -1310,7 +1309,7 @@ function EditExpenseModal({
             </select>
           </div>
           <div>
-            <label style={fieldLabel}>Description</label>
+            <label style={fieldLabel}>{t("Description")}</label>
             <input
               type="text"
               value={description}
@@ -1320,7 +1319,7 @@ function EditExpenseModal({
             />
           </div>
           <div>
-            <label style={fieldLabel}>Amount</label>
+            <label style={fieldLabel}>{t("Amount")}</label>
             <input
               type="number"
               value={amount}
@@ -1332,7 +1331,7 @@ function EditExpenseModal({
             />
           </div>
           <div>
-            <label style={fieldLabel}>Date</label>
+            <label style={fieldLabel}>{t("Date")}</label>
             <input
               type="date"
               value={date}
@@ -1342,7 +1341,7 @@ function EditExpenseModal({
             />
           </div>
           <div>
-            <label style={fieldLabel}>Recurring</label>
+            <label style={fieldLabel}>{t("Recurring")}</label>
             <select
               value={recurring}
               onChange={(ev) =>
@@ -1350,9 +1349,9 @@ function EditExpenseModal({
               }
               style={fieldInput}
             >
-              <option value="no">No - One time</option>
-              <option value="monthly">Yes - Monthly</option>
-              <option value="weekly">Yes - Weekly</option>
+              <option value="no">{t("No - One time")}</option>
+              <option value="monthly">{t("Yes - Monthly")}</option>
+              <option value="weekly">{t("Yes - Weekly")}</option>
             </select>
           </div>
           {err && (
@@ -1366,7 +1365,7 @@ function EditExpenseModal({
             disabled={submitting}
             style={{ marginTop: 8 }}
           >
-            {submitting ? 'Saving…' : 'Save Changes'}
+            {submitting ? t("Saving…") : t("Save Changes")}
           </button>
         </form>
       </div>
@@ -1488,11 +1487,11 @@ function BudgetLimitsModal({
             marginBottom: 8,
           }}
         >
-          <h3 style={{ margin: 0 }}>Budget Limits</h3>
+          <h3 style={{ margin: 0 }}>{t("Budget Limits")}</h3>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("Close")}
             style={{
               background: 'transparent',
               border: 'none',
@@ -1506,7 +1505,7 @@ function BudgetLimitsModal({
           </button>
         </div>
         <p style={{ opacity: 0.55, fontSize: '0.8rem', marginTop: 0 }}>
-          Set a monthly cap per category. Leave blank for no limit.
+          {t("Set a monthly cap per category. Leave blank for no limit.")}
         </p>
         {blockedReason && (
           <p className="auth-error" style={{ marginTop: 0, marginBottom: 12 }}>
@@ -1570,7 +1569,7 @@ function BudgetLimitsModal({
             fontSize: '0.9rem',
           }}
         >
-          <span style={{ opacity: 0.7 }}>Total limits</span>
+          <span style={{ opacity: 0.7 }}>{t("Total limits")}</span>
           <strong style={{ color: 'var(--accent)' }}>{formatCurrency(total, currency)}</strong>
         </div>
         {err && (
@@ -1592,7 +1591,7 @@ function BudgetLimitsModal({
               cursor: 'pointer',
             }}
           >
-            Cancel
+            {t("Cancel")}
           </button>
           <button
             type="button"
@@ -1601,7 +1600,7 @@ function BudgetLimitsModal({
             disabled={submitting || blockedReason !== null}
             style={{ flex: 1 }}
           >
-            {submitting ? 'Saving…' : 'Save Limits'}
+            {submitting ? t("Saving…") : t("Save Limits")}
           </button>
         </div>
       </div>
@@ -1677,7 +1676,7 @@ function ManageCategoriesModal({
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Delete this custom category?')) return;
+    if (!confirm(t("Delete this custom category?"))) return;
     const snapshot = rows;
     setRows((list) => list.filter((r) => r.id !== id));
     const { error: delErr } = await supabase
@@ -1707,11 +1706,11 @@ function ManageCategoriesModal({
             marginBottom: 16,
           }}
         >
-          <h3 style={{ margin: 0 }}>Manage Categories</h3>
+          <h3 style={{ margin: 0 }}>{t("Manage Categories")}</h3>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("Close")}
             style={{
               background: 'transparent',
               border: 'none',
@@ -1735,7 +1734,7 @@ function ManageCategoriesModal({
               opacity: 0.5,
             }}
           >
-            Built-in
+            {t("Built-in")}
           </h4>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {modeCategories.map((c) => {
@@ -1769,13 +1768,13 @@ function ManageCategoriesModal({
               opacity: 0.5,
             }}
           >
-            Custom
+            {t("Custom")}
           </h4>
           {loading ? (
-            <p style={{ opacity: 0.4, fontSize: '0.85rem' }}>Loading…</p>
+            <p style={{ opacity: 0.4, fontSize: '0.85rem' }}>{t("Loading…")}</p>
           ) : rows.length === 0 ? (
             <p style={{ opacity: 0.4, fontSize: '0.85rem' }}>
-              No custom categories yet.
+              {t("No custom categories yet.")}
             </p>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -1816,7 +1815,7 @@ function ManageCategoriesModal({
                       cursor: 'pointer',
                     }}
                   >
-                    Delete
+                    {t("Delete")}
                   </button>
                 </div>
               ))}
@@ -1835,17 +1834,17 @@ function ManageCategoriesModal({
           }}
         >
           <div style={{ flex: 1 }}>
-            <label style={fieldLabel}>Name</label>
+            <label style={fieldLabel}>{t("Name")}</label>
             <input
               type="text"
               value={name}
               onChange={(ev) => setName(ev.target.value)}
-              placeholder="e.g. Gym"
+              placeholder={t("e.g. Gym")}
               style={fieldInput}
             />
           </div>
           <div>
-            <label style={fieldLabel}>Color</label>
+            <label style={fieldLabel}>{t("Color")}</label>
             <input
               type="color"
               value={color}
@@ -1867,7 +1866,7 @@ function ManageCategoriesModal({
             disabled={adding || !name.trim()}
             style={{ height: 40 }}
           >
-            {adding ? '…' : 'Add'}
+            {adding ? '…' : t("Add")}
           </button>
         </form>
         {err && (
