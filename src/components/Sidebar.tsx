@@ -11,6 +11,8 @@ import {
   PILOT_HIDDEN_MENU,
   isModeAvailable,
 } from '@/lib/features';
+import { isRouteAvailableInMarket } from '@/lib/market';
+import { t } from '@/i18n/app';
 import { FamilyKidsDropdown } from './FamilyKidsDropdown';
 import { InstallAppCard } from './InstallAppCard';
 import type { Mode } from '@/types';
@@ -321,6 +323,8 @@ export function isVisible(entry: NavEntry, mode: Mode): boolean {
   // Pilot switches (src/lib/features.ts): paused pages stay in the code but
   // leave the menu.
   if (PILOT_HIDDEN_MENU.includes(entry.to)) return false;
+  // Country test copy: Stokvel and Load shedding are South Africa only.
+  if (!isRouteAvailableInMarket(entry.to)) return false;
   if (!JUNIOR_ENABLED && JUNIOR_ROUTES.includes(entry.to)) return false;
   if (entry.onlyIn && !entry.onlyIn.includes(mode)) return false;
   if (entry.hideIn?.includes(mode)) return false;

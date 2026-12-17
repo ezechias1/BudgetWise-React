@@ -1,3 +1,4 @@
+import { marketCurrency } from '@/lib/market';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '@/lib/supabase';
 import { reportWriteFailure } from '@/lib/db';
@@ -60,7 +61,7 @@ export default function FamilyGoalsPage() {
   const [goals, setGoals] = useState<FamilyGoal[]>([]);
   const [pendingGoals, setPendingGoals] = useState<PendingGoal[]>([]);
   const [members, setMembers] = useState<FamilyMember[]>([]);
-  const [currency, setCurrency] = useState('ZAR');
+  const [currency, setCurrency] = useState(marketCurrency() ?? 'ZAR');
   const [showModal, setShowModal] = useState(false);
   const [name, setName] = useState('');
   const [target, setTarget] = useState('');
@@ -120,7 +121,7 @@ export default function FamilyGoalsPage() {
     }
     setGoals(baseGoals);
     setMembers((mRes.data as FamilyMember[]) || []);
-    if (sRes.data?.currency) setCurrency(sRes.data.currency);
+    if (sRes.data?.currency) setCurrency(marketCurrency() ?? sRes.data.currency);
   }, [user]);
 
   useEffect(() => {

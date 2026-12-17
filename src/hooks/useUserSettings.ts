@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMode } from '@/contexts/ModeContext';
+import { marketCurrency } from '@/lib/market';
 
 interface UserSettingsRow {
   user_id: string;
@@ -195,7 +196,8 @@ export function useUserSettings() {
 
   return {
     loading,
-    currency: row?.currency ?? 'ZAR',
+    // Country test copy: CAD/USD/EUR on this device only (see lib/market.ts).
+    currency: marketCurrency() ?? row?.currency ?? 'ZAR',
     avatarUrl: row?.avatar_url ?? null,
     isProFromSettings: row?.is_pro ?? false,
     companyName: row?.company_name ?? null,

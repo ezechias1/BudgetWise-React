@@ -1,3 +1,4 @@
+import { appLocale } from '@/lib/market';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { scanReceipt, type ParsedReceipt } from '@/lib/receipt-scan';
@@ -225,7 +226,7 @@ export default function OverviewPage() {
 
   const moveTarget = stats.recent.find((e) => e.id === moveTargetId);
 
-  const monthLabel = new Date().toLocaleString(undefined, {
+  const monthLabel = new Date().toLocaleString(appLocale(), {
     month: 'long',
     year: 'numeric',
   });
@@ -1073,8 +1074,8 @@ function StatCard({ label, value, iconClass, icon, sub }: StatCardProps) {
       const eased = 1 - Math.pow(1 - progress, 3);
       const current = target * eased;
       const formatted = hasDecimals
-        ? current.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-        : current.toLocaleString(undefined, { maximumFractionDigits: 0 });
+        ? current.toLocaleString(appLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        : current.toLocaleString(appLocale(), { maximumFractionDigits: 0 });
       setDisplay(prefix + formatted);
       if (progress < 1) requestAnimationFrame(tick);
       else setDisplay(value); // snap to exact formatted value

@@ -1,3 +1,4 @@
+import { appLocale } from '@/lib/market';
 import { plainError } from '@/lib/db';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBills } from '@/hooks/useBills';
@@ -373,7 +374,7 @@ function rank(s: BillState): number {
 }
 
 function describe(s: BillState): string {
-  const when = s.date.toLocaleDateString(undefined, DATE_FMT);
+  const when = s.date.toLocaleDateString(appLocale(), DATE_FMT);
   if (s.kind === 'paid') return s.logged ? `Logged as an expense this cycle` : `Paid for ${when}`;
   if (s.kind === 'none') return `Not due before payday · next ${when}`;
   if (s.inDays < 0) return `Overdue: was due ${when}`;

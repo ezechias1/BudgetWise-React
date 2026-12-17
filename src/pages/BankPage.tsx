@@ -1,3 +1,5 @@
+import { getMarketInfo, isSouthAfrica } from '@/lib/market';
+import { t } from '@/i18n/app';
 import {
   useCallback,
   useMemo,
@@ -280,12 +282,12 @@ export default function BankPage() {
       <div className="page-header">
         <div>
           <h1>
-            Bank Connect <span className="beta-tag">Beta</span>
+            {t('Bank Connect')} <span className="beta-tag">{t('Beta')}</span>
           </h1>
           <p className="page-subtitle">
             {BANK_CONNECT_ENABLED
-              ? 'Link your bank for automatic expense tracking'
-              : 'Add an account manually or import a CSV statement — automatic bank links are coming soon'}
+              ? t('Link your bank for automatic expense tracking')
+              : t('Add an account manually or import a CSV statement — automatic bank links are coming soon')}
           </p>
         </div>
         <div className="header-actions">
@@ -308,10 +310,8 @@ export default function BankPage() {
           to know automatic linking isn't available. Shown in every mode. */}
       {!BANK_CONNECT_ENABLED && hasAccounts && (
         <div className="bank-coming-soon-note" role="status">
-          <strong>Automatic bank connections aren&rsquo;t live yet.</strong>{' '}
-          We&rsquo;re still working through provider approvals. For now, add
-          accounts manually or import a CSV statement from your bank &mdash;
-          both work fully.
+          <strong>{t('Automatic bank connections aren’t live yet.')}</strong>{' '}
+          {t('We’re still working through provider approvals. For now, add accounts manually or import a CSV statement from your bank — both work fully.')}
         </div>
       )}
 
@@ -453,20 +453,19 @@ export default function BankPage() {
               ) : (
                 <>
                   <h3>
-                    Connect Your Bank Account{' '}
-                    <span className="beta-tag">Coming Soon</span>
+                    {t('Connect Your Bank Account')}{' '}
+                    <span className="beta-tag">{t('Coming Soon')}</span>
                   </h3>
                   <p>
-                    Automatic bank connections are not available yet. We are
-                    still working through provider approvals, and we would
-                    rather say so here than send you to a bank login that
-                    cannot finish.
+                    {isSouthAfrica()
+                      ? t('Automatic bank connections are not available yet. We are still working through provider approvals, and we would rather say so here than send you to a bank login that cannot finish.')
+                      : t('Automatic bank connections for {country} will come through {provider}. They are not set up yet, so there is no bank login to try.', {
+                          country: t(getMarketInfo().name),
+                          provider: getMarketInfo().bankProvider,
+                        })}
                   </p>
                   <p>
-                    What works today: <strong>Add Manually</strong> at the top
-                    of this page to add an account and keep its balance up to
-                    date, or <strong>Import CSV Bank Statement</strong> below
-                    to bring in transactions from your bank's own download.
+                    {t('What works today: Add Manually at the top of this page to add an account and keep its balance up to date, or Import CSV Bank Statement below to bring in transactions from your bank’s own download.')}
                   </p>
                 </>
               )}
@@ -482,52 +481,43 @@ export default function BankPage() {
                   margin: '20px 0 -12px',
                 }}
               >
-                Providers we plan to support
+                {t('Providers we plan to support')}
               </p>
             )}
             <div className="bank-providers-strip">
-              {PROVIDER_STRIP.map((p) => (
+              {(isSouthAfrica() ? PROVIDER_STRIP : [getMarketInfo().bankProvider]).map((p) => (
                 <span key={p}>{p}</span>
               ))}
             </div>
           </div>
 
           <div className="chart-card full-width bank-info-card">
-            <h3>{BANK_CONNECT_ENABLED ? 'How It Works' : 'How It Will Work'}</h3>
+            <h3>{BANK_CONNECT_ENABLED ? t('How It Works') : t('How It Will Work')}</h3>
             {!BANK_CONNECT_ENABLED && (
               <p style={{ fontSize: '0.85rem', opacity: 0.55, margin: '4px 0 0' }}>
-                Linking will take three steps once connections are switched on.
-                None of it is live yet.
+                {t('Linking will take three steps once connections are switched on. None of it is live yet.')}
               </p>
             )}
             <div className="bank-steps">
               <div className="bank-step">
                 <div className="bank-step-num">1</div>
                 <div>
-                  <strong>Choose Region</strong>
-                  <p>
-                    Select your region to connect with the right banking
-                    provider
-                  </p>
+                  <strong>{t('Choose Region')}</strong>
+                  <p>{t('Select your region to connect with the right banking provider')}</p>
                 </div>
               </div>
               <div className="bank-step">
                 <div className="bank-step-num">2</div>
                 <div>
-                  <strong>Link Your Bank</strong>
-                  <p>
-                    Securely log in to your bank through an encrypted portal
-                  </p>
+                  <strong>{t('Link Your Bank')}</strong>
+                  <p>{t('Securely log in to your bank through an encrypted portal')}</p>
                 </div>
               </div>
               <div className="bank-step">
                 <div className="bank-step-num">3</div>
                 <div>
-                  <strong>Auto-Import</strong>
-                  <p>
-                    Transactions are categorized and added to your expenses
-                    automatically
-                  </p>
+                  <strong>{t('Auto-Import')}</strong>
+                  <p>{t('Transactions are categorized and added to your expenses automatically')}</p>
                 </div>
               </div>
             </div>
@@ -556,8 +546,8 @@ export default function BankPage() {
         >
           <div>
             <h3 style={{ margin: 0 }}>
-              Import CSV Bank Statement{' '}
-              <span className="beta-tag">Beta</span>
+              {t('Import CSV Bank Statement')}{' '}
+              <span className="beta-tag">{t('Beta')}</span>
             </h3>
             <p
               style={{
@@ -566,8 +556,9 @@ export default function BankPage() {
                 opacity: 0.6,
               }}
             >
-              Upload a CSV from FNB, Capitec, Standard Bank, Absa, Nedbank, TymeBank or Bidvest.
-              We auto-detect columns and categorize each transaction.
+              {isSouthAfrica()
+                ? 'Upload a CSV from FNB, Capitec, Standard Bank, Absa, Nedbank, TymeBank or Bidvest. We auto-detect columns and categorize each transaction.'
+                : t('Upload a CSV statement from your bank. We auto-detect columns and categorize each transaction.')}
             </p>
             {mode !== 'business' && (
               <div className="csv-import-kind-toggle">
@@ -576,14 +567,14 @@ export default function BankPage() {
                   className={csvImportKind === 'personal' ? 'active' : ''}
                   onClick={() => setCsvImportKind('personal')}
                 >
-                  My Own Statement
+                  {t('My Own Statement')}
                 </button>
                 <button
                   type="button"
                   className={csvImportKind === 'business' ? 'active' : ''}
                   onClick={() => setCsvImportKind('business')}
                 >
-                  Business Credit Card Statement
+                  {t('Business Credit Card Statement')}
                 </button>
               </div>
             )}

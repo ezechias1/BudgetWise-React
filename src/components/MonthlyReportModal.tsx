@@ -1,3 +1,4 @@
+import { appLocale } from '@/lib/market';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
@@ -58,7 +59,7 @@ export function MonthlyReportModal({ open, onClose, currency }: Props) {
 
   const s = sym(currency);
   const now = new Date();
-  const monthLabel = now.toLocaleString(undefined, { month: 'long', year: 'numeric' });
+  const monthLabel = now.toLocaleString(appLocale(), { month: 'long', year: 'numeric' });
   const monthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
   const load = useCallback(async () => {

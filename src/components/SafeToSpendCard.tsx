@@ -1,3 +1,4 @@
+import { appLocale } from '@/lib/market';
 import { plainError } from '@/lib/db';
 import { ordinal } from './BillForm';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -98,7 +99,7 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
     void notifyOncePerDay(user.id, alerts);
   }, [user, alerts]);
 
-  const payday = s.cycle.nextPayday.toLocaleDateString(undefined, DATE_FMT);
+  const payday = s.cycle.nextPayday.toLocaleDateString(appLocale(), DATE_FMT);
   const noIncome = income <= 0;
   const lateCount = s.billsDue.filter((d) => d.inDays < 0).length;
   const heading = `Safe to spend until ${settings.paydayDay ? `payday, ${payday}` : payday}`;
@@ -259,7 +260,7 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
           </div>
           <p>
             {lastBankSync
-              ? `Uses what you've logged and bank data from ${new Date(lastBankSync).toLocaleDateString(undefined, DATE_FMT)}.`
+              ? `Uses what you've logged and bank data from ${new Date(lastBankSync).toLocaleDateString(appLocale(), DATE_FMT)}.`
               : "Uses only what you've logged."}{' '}
             Spending you haven't added isn't counted yet. Information only, not financial advice.
           </p>
@@ -274,7 +275,7 @@ function whenText(inDays: number, date: Date): string {
   if (inDays <= 0) return 'today';
   if (inDays === 1) return 'tomorrow';
   if (inDays <= 7) return `in ${inDays} days`;
-  return date.toLocaleDateString(undefined, DATE_FMT);
+  return date.toLocaleDateString(appLocale(), DATE_FMT);
 }
 
 /** A minus sign before an amount taken off, but not before zero. */

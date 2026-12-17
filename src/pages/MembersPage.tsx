@@ -1,3 +1,4 @@
+import { marketCurrency } from '@/lib/market';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
@@ -57,7 +58,7 @@ export default function MembersPage() {
   const { isProFromSettings } = useUserSettings();
   const isPro = isProUser(isProFromSettings, user);
   const [members, setMembers] = useState<FamilyMember[]>([]);
-  const [currency, setCurrency] = useState('ZAR');
+  const [currency, setCurrency] = useState(marketCurrency() ?? 'ZAR');
   const [showModal, setShowModal] = useState(false);
   const [showKidModal, setShowKidModal] = useState(false);
   const [kidGateBlocked, setKidGateBlocked] = useState<{ current: number; limit: number } | null>(null);
@@ -86,7 +87,7 @@ export default function MembersPage() {
         .maybeSingle(),
     ]);
     setMembers((mRes.data as FamilyMember[]) || []);
-    if (sRes.data?.currency) setCurrency(sRes.data.currency);
+    if (sRes.data?.currency) setCurrency(marketCurrency() ?? sRes.data.currency);
   }, [user]);
 
   useEffect(() => {

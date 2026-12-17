@@ -1,3 +1,4 @@
+import { appLocale } from '@/lib/market';
 import {
   useCallback,
   useEffect,
@@ -127,7 +128,7 @@ function buildMonthOptions(): Array<{ key: string; label: string }> {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
     out.push({
       key: monthKey(d),
-      label: d.toLocaleString(undefined, { month: 'long', year: 'numeric' }),
+      label: d.toLocaleString(appLocale(), { month: 'long', year: 'numeric' }),
     });
   }
   return out;

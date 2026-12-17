@@ -1,3 +1,4 @@
+import { appLocale } from '@/lib/market';
 import { useMemo } from 'react';
 import { useExpenses } from './useExpenses';
 import { useUserSettings } from './useUserSettings';
@@ -101,7 +102,7 @@ export function useOverviewStats(householdIncome?: number | null): OverviewStats
     for (let i = 5; i >= 0; i--) {
       const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
       const key = monthKey(d);
-      const label = d.toLocaleString(undefined, { month: 'short' });
+      const label = d.toLocaleString(appLocale(), { month: 'short' });
       const monthTotal = expenses
         .filter((e) => e.date.startsWith(key))
         .reduce((s, e) => s + e.amount, 0);

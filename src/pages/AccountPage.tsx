@@ -1,3 +1,4 @@
+import { appLocale } from '@/lib/market';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
@@ -901,7 +902,7 @@ export default function AccountPage() {
       ? 'Google'
       : 'Email & Password';
   const memberSince = user?.created_at
-    ? new Date(user.created_at).toLocaleDateString(undefined, {
+    ? new Date(user.created_at).toLocaleDateString(appLocale(), {
         day: 'numeric',
         month: 'long',
         year: 'numeric',

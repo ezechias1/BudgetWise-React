@@ -9,6 +9,7 @@
 // Alerts that arrive while the app is closed need a scheduled server job
 // that sends web push; that is a later step and reuses this wording.
 
+import { appLocale } from '@/lib/market';
 import { swReadyOrNull } from './push-subscription';
 import { formatCurrency } from './format';
 import type { SafeToSpend } from './safe-to-spend';
@@ -44,7 +45,7 @@ export function buildMoneyAlerts(s: SafeToSpend, currency: string, reminderDays 
   for (const d of s.billsDue) {
     const when =
       d.inDays < 0
-        ? `was due ${d.dueDate.toLocaleDateString(undefined, DATE_FMT)}`
+        ? `was due ${d.dueDate.toLocaleDateString(appLocale(), DATE_FMT)}`
         : d.inDays === 0
           ? 'is due today'
           : d.inDays === 1

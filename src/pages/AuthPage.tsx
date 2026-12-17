@@ -6,7 +6,12 @@ import { useParticleBackground } from '@/hooks/useParticleBackground';
 import { PasswordInput } from '@/components/PasswordInput';
 import type { Mode } from '@/types';
 import { readInviteFromUrl, stashInvite } from '@/lib/family-invite';
-import { BUSINESS_SOON_NOTE, JUNIOR_ENABLED, PILOT_COUNTRY, isModeAvailable } from '@/lib/features';
+import { BUSINESS_SOON_NOTE, JUNIOR_ENABLED, PILOT_COUNTRY as SA_PILOT_COUNTRY, isModeAvailable } from '@/lib/features';
+import { getMarket, isSouthAfrica } from '@/lib/market';
+import { t } from '@/i18n/app';
+
+// Country test copy: sign-up shows the test country instead of South Africa.
+const PILOT_COUNTRY: string | null = isSouthAfrica() ? SA_PILOT_COUNTRY : getMarket();
 
 type Tab = 'login' | 'signup' | 'forgot' | 'reset';
 
@@ -607,7 +612,9 @@ export default function AuthPage() {
                   </select>
                   {PILOT_COUNTRY && (
                     <p className="auth-pilot-note">
-                      BudgetWise is open in South Africa first while we test it with a small group.
+                      {isSouthAfrica()
+                        ? 'BudgetWise is open in South Africa first while we test it with a small group.'
+                        : t('This is a test version for your country. It isn’t open to the public yet.')}
                     </p>
                   )}
                 </div>
