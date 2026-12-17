@@ -1188,4 +1188,11 @@ export const de: Record<string, string> = {
   ".": " zu.",
   "Germany": "Deutschland",
   "United States": "Vereinigte Staaten",
+  "Good morning": "Guten Morgen",
+  "Good afternoon": "Guten Tag",
+  "Good evening": "Guten Abend",
+  "payday, {date}": "zum Zahltag, {date}",
+  "The {day}": "Am {day}",
+  "Email & Password": "E-Mail und Passwort",
+  "{pct}% of goal": "{pct} % des Ziels",
 };

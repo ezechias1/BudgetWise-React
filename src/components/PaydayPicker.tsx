@@ -18,7 +18,7 @@ export function PaydayPicker({ value, onChange, id = 'payday-day' }: Props) {
       <option value="">{t("Not set (use the calendar month)")}</option>
       {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
         <option key={d} value={d}>
-          {d === 31 ? t("Last day of the month") : `The ${ordinal(d)}`}
+          {d === 31 ? t("Last day of the month") : t('The {day}', { day: ordinal(d) })}
         </option>
       ))}
     </select>

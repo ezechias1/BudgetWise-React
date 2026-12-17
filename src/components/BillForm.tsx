@@ -90,7 +90,7 @@ export function BillForm({ initial, submitLabel, onSubmit, onCancel, takenNames 
         <select id="bill-day" className="pilot-select" value={dueDay} onChange={(e) => setDueDay(e.target.value)}>
           {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
             <option key={d} value={d}>
-              {d === 31 ? t("Last day of the month") : `The ${ordinal(d)}`}
+              {d === 31 ? t("Last day of the month") : t('The {day}', { day: ordinal(d) })}
             </option>
           ))}
         </select>

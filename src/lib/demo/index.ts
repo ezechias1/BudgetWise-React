@@ -214,8 +214,9 @@ function seed(market: MarketCode, userId: string, currency: string): Record<stri
       amount,
       due_day: due,
       category,
-      // Rent is already paid this month; the rest are still to come.
-      last_paid_month: i === 0 ? thisMonth : null,
+      // Bills already due this month are paid, so the demo shows none late;
+      // the rest are still to come.
+      last_paid_month: i === 0 || due <= today ? thisMonth : null,
       group_id: null,
       created_at: now,
     })),

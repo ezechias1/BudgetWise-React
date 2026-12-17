@@ -856,7 +856,7 @@ export default function ExpensesPage() {
                             className="category-badge"
                             style={{ background: `${color}20`, color }}
                           >
-                            {e.category}
+                            {t(e.category)}
                           </span>
                         </td>
                         <td>

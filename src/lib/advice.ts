@@ -247,9 +247,9 @@ export function buildAIInsights(
   insights.push({
     type: topPct > 40 ? 'negative' : 'neutral',
     icon: 'chart',
-    title: t("Top Category: {topCat}", { topCat }),
+    title: t("Top Category: {topCat}", { topCat: t(topCat) }),
     text:
-      t("{topCat} takes up {topPct}% of your spending ({v3}). ", { topCat, topPct, v3: formatCurrency(catTotals[topCat], currency) }) +
+      t("{topCat} takes up {topPct}% of your spending ({v3}). ", { topCat: t(topCat), topPct, v3: formatCurrency(catTotals[topCat], currency) }) +
       (topPct > 40
         ? t("This is quite concentrated — consider diversifying or reducing.")
         : t("This looks like a reasonable proportion.")),

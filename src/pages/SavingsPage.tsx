@@ -141,7 +141,7 @@ export default function SavingsPage() {
       ? tx("Not set")
       : stats.savingsPct >= 100
         ? tx("Achieved")
-        : `${Math.round(stats.savingsPct)}% of goal`;
+        : tx('{pct}% of goal', { pct: Math.round(stats.savingsPct) });
 
   return (
     <>

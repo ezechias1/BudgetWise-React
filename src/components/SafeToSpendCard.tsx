@@ -103,7 +103,7 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
   const payday = s.cycle.nextPayday.toLocaleDateString(appLocale(), DATE_FMT);
   const noIncome = income <= 0;
   const lateCount = s.billsDue.filter((d) => d.inDays < 0).length;
-  const heading = t("Safe to spend until {v1}", { v1: settings.paydayDay ? `payday, ${payday}` : payday });
+  const heading = t("Safe to spend until {v1}", { v1: settings.paydayDay ? t('payday, {date}', { date: payday }) : payday });
   const amount = `${s.safe < 0 ? '−' : ''}${formatCurrency(Math.abs(s.safe), currency)}`;
   const subline =
     s.status === 'short'

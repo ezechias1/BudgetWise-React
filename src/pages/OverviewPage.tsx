@@ -41,9 +41,9 @@ import { useSingleFlight } from '@/hooks/useSingleFlight';
 /** Greeting based on current hour (ported from vanilla welcome banner). */
 function greeting(): string {
   const h = new Date().getHours();
-  if (h < 12) return 'Good morning';
-  if (h < 18) return 'Good afternoon';
-  return 'Good evening';
+  if (h < 12) return t('Good morning');
+  if (h < 18) return t('Good afternoon');
+  return t('Good evening');
 }
 
 /** First word of the user's name — matches vanilla `updateWelcomeGreeting()`. */

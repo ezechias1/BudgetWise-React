@@ -301,7 +301,7 @@ export default function BillsPage() {
                   <div className="bills-main">
                     <span className="bills-name">{bill.name}</span>
                     <span className="bills-meta">
-                      {describe(state)} · {bill.category}
+                      {describe(state)} · {t(bill.category)}
                     </span>
                   </div>
                   <span className="bills-amount">{formatCurrency(Number(bill.amount), currency)}</span>

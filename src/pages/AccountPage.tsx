@@ -901,7 +901,7 @@ export default function AccountPage() {
   const provider =
     (user?.app_metadata?.provider as string | undefined) === 'google'
       ? 'Google'
-      : 'Email & Password';
+      : t('Email & Password');
   const memberSince = user?.created_at
     ? new Date(user.created_at).toLocaleDateString(appLocale(), {
         day: 'numeric',
