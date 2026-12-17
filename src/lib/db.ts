@@ -60,3 +60,12 @@ export function reportWriteFailure(action: string, detail?: string) {
   console.error('[write failed]', action, detail);
   alert(message);
 }
+
+/** Turns a browser network failure into words a person can act on. */
+export function plainError(detail: string | null | undefined): string {
+  const d = String(detail ?? '');
+  if (/failed to fetch|networkerror|load failed|network request failed/i.test(d)) {
+    return "you seem to be offline. Nothing was saved. Try again once you're connected.";
+  }
+  return d;
+}

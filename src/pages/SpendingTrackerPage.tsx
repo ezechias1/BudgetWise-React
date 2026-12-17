@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useMode } from '@/contexts/ModeContext';
 import { useFamilyIncome } from '@/hooks/useFamilyIncome';
 import { pickMemberColor, invalidateFamilyGroupCache } from '@/hooks/useFamilyMembers';
+import { ROLE_CHOICES, roleLabel } from '@/lib/family-home';
 import { shareInvite } from '@/lib/family-invite';
 import { FAMILY_CATEGORIES } from '@/lib/categories';
 
@@ -105,17 +106,18 @@ function randomCode(): string {
  */
 function copyFor(isBusiness: boolean) {
   return {
+    title: isBusiness ? 'Partners' : 'Family & invites',
     subtitle: isBusiness
       ? 'Track real spending from linked partners'
-      : 'Track real spending from linked family members',
+      : 'Invite your partner or family, choose who joins, and see your income together.',
     codeHeading: isBusiness ? 'Your Partner Invite Code' : 'Your Family Invite Code',
     codeHelp: isBusiness
       ? 'Share this code with a partner. They enter it in their app to link their spending to your business dashboard.'
-      : 'Share this code with family members. They enter it in their app to link their spending to your family dashboard.',
+      : 'Share this code with your partner or family. Once you approve them, you share the Family budget, bills and spending. What they spend in their Personal account stays private.',
     incomeHeading: isBusiness ? 'Combined Revenue' : 'Family Income',
     incomeHelp: isBusiness
       ? 'Combined monthly income from all linked partners. Each partner sets their own.'
-      : 'Combined income from all family members. Each parent sets their own contribution.',
+      : 'Your income together, and each person’s own. Each person sets their own amount.',
     // The empty state was hardcoded to the family wording, so a business
     // user was told about "family income" and "members" under a
     // "Combined Revenue" heading.
@@ -131,12 +133,12 @@ function copyFor(isBusiness: boolean) {
     joinHeading: isBusiness ? 'Join a Business' : 'Join a Family',
     joinHelp: isBusiness
       ? 'Enter the invite code from the account owner to link your spending.'
-      : 'Enter the invite code from your parent/guardian to link your spending.',
+      : 'Enter the invite code your partner or family shared with you. Once they approve you, Family becomes your main account. Your Personal account stays yours.',
     createOwn: isBusiness
       ? 'Or create your own partner group'
       : 'Or create your own family group',
     linkedFallback: isBusiness ? 'Business' : 'Family',
-    unlink: isBusiness ? 'Unlink from Business' : 'Unlink from Family',
+    unlink: isBusiness ? 'Unlink from Business' : 'Leave this family',
     // Verb phrases completing "Could not …" in write-failure messages.
     createGroupAction: isBusiness
       ? 'create your partner group'
@@ -154,7 +156,7 @@ function copyFor(isBusiness: boolean) {
 
 export default function SpendingTrackerPage() {
   const { user } = useAuth();
-  const { mode } = useMode();
+  const { mode, setMode } = useMode();
   const t = copyFor(mode === 'business');
   const [loading, setLoading] = useState(true);
   // A failed identity read must never be rendered as "you have no family".
@@ -176,6 +178,8 @@ export default function SpendingTrackerPage() {
   >(null);
 
   const [linkedMembers, setLinkedMembers] = useState<FamilyLink[]>([]);
+  // Role the owner has picked for each waiting person (defaults to partner).
+  const [pendingRoles, setPendingRoles] = useState<Record<string, string>>({});
   const [spendingFeed, setSpendingFeed] = useState<FamilySpending[]>([]);
 
   // Member-view state
@@ -541,7 +545,16 @@ export default function SpendingTrackerPage() {
 
   const unlink = async () => {
     if (!user || !myLink) return;
-    if (!confirm('Unlink from this family?')) return;
+    if (
+      !confirm(
+        mode === 'family' && !myLink.approved
+          ? 'Cancel your request to join this family?'
+          : mode === 'family'
+          ? 'Leave this family? Shared bills and spending stay with the family. Your Personal account becomes your main one again.'
+          : 'Unlink from this business?',
+      )
+    )
+      return;
     // Previously discarded: on failure the link row survived but the UI
     // cleared it, so the user was shown the "join a family" form while still
     // sharing their spending with the group they thought they had left.
@@ -555,6 +568,8 @@ export default function SpendingTrackerPage() {
     );
     if (!unlinked) return;
     setMyLink(null);
+    invalidateFamilyGroupCache();
+    if (mode === 'family') setMode('personal');
     loadState();
   };
 
@@ -589,20 +604,31 @@ export default function SpendingTrackerPage() {
   // the row's user_id is the member being approved/removed, not the caller.
   // Ownership is enforced by RLS via the parent relationship; tightening
   // via an RPC is tracked as follow-up (AUDIT C4 subset).
-  const approveMember = async (link: FamilyLink) => {
+  const approveMember = async (link: FamilyLink, role: string) => {
     // Previously discarded — the worst of the set. If this update failed
     // (RLS rejecting the cross-user write, say) the row stayed approved =
     // false, but the owner's list moved the member into "approved" anyway.
     // The owner believed they had approved them; the member sat on "Waiting
     // for approval..." forever, and neither side had any reason to retry.
     const approvedOk = await ok(
-      supabase.from('family_links').update({ approved: true }).eq('id', link.id),
+      supabase.from('family_links').update({ approved: true, role }).eq('id', link.id),
       t.approveAction,
     );
     if (!approvedOk) return;
     setLinkedMembers((prev) =>
-      prev.map((l) => (l.id === link.id ? { ...l, approved: true } : l)),
+      prev.map((l) => (l.id === link.id ? { ...l, approved: true, role } : l)),
     );
+    // Re-read so Family Income adds the new person straight away.
+    void household.refresh();
+  };
+
+  const changeRole = async (link: FamilyLink, role: string) => {
+    const changed = await ok(
+      supabase.from('family_links').update({ role }).eq('id', link.id),
+      'change this person’s role',
+    );
+    if (!changed) return;
+    setLinkedMembers((prev) => prev.map((l) => (l.id === link.id ? { ...l, role } : l)));
   };
 
   const removeLinkedMember = async (link: FamilyLink) => {
@@ -618,12 +644,41 @@ export default function SpendingTrackerPage() {
     setLinkedMembers((prev) => prev.filter((l) => l.id !== link.id));
   };
 
+  // An owner can't leave their own family, so someone who made a family and
+  // never added anyone had no way to join a partner's family instead. While
+  // nobody else is in it, they can delete it. Their bills stay theirs.
+  const deleteEmptyFamily = async () => {
+    if (!user || !ownedGroup) return;
+    const others = linkedMembers.filter((l) => l.user_id !== user.id);
+    if (others.length > 0) return;
+    if (
+      !confirm(
+        'Delete this family? Nobody else is in it. Your bills and spending stay with you, and you can then join someone else\'s family.',
+      )
+    )
+      return;
+    const deleted = await ok(
+      supabase
+        .from('family_groups')
+        .delete()
+        .eq('id', ownedGroup.id)
+        .eq('owner_id', user.id),
+      'delete this family',
+    );
+    if (!deleted) return;
+    setOwnedGroup(null);
+    setLinkedMembers([]);
+    invalidateFamilyGroupCache();
+    if (mode === 'family') setMode('personal');
+    loadState();
+  };
+
   if (loading) {
     return (
       <section className="page active" id="page-family-tracking">
         <div className="page-header">
           <div>
-            <h1>Spending Tracker</h1>
+            <h1>{t.title}</h1>
             <p className="page-subtitle">Loading...</p>
           </div>
         </div>
@@ -639,7 +694,7 @@ export default function SpendingTrackerPage() {
       <section className="page active" id="page-family-tracking">
         <div className="page-header">
           <div>
-            <h1>Spending Tracker</h1>
+            <h1>{t.title}</h1>
             <p className="page-subtitle">{t.subtitle}</p>
           </div>
         </div>
@@ -677,7 +732,7 @@ export default function SpendingTrackerPage() {
     >
       <div className="page-header">
         <div>
-          <h1>Spending Tracker</h1>
+          <h1>{t.title}</h1>
           <p className="page-subtitle">
             {t.subtitle}
           </p>
@@ -746,6 +801,17 @@ export default function SpendingTrackerPage() {
                 </button>
               </div>
             </div>
+            {mode === 'family' &&
+            !membersError &&
+            linkedMembers.every((l) => l.user_id === user?.id) ? (
+              <button
+                className="btn-export"
+                onClick={deleteEmptyFamily}
+                style={{ marginTop: 12, padding: '10px 14px', fontSize: '0.8rem' }}
+              >
+                Delete this family (nobody else has joined)
+              </button>
+            ) : null}
           </div>
 
           {/* Family income — stub */}
@@ -864,7 +930,7 @@ export default function SpendingTrackerPage() {
                 className="tracking-desc"
                 style={{ fontSize: '0.78rem', marginBottom: 14 }}
               >
-                Requests from kids waiting for your approval.
+                People who asked to join your family. Pick who they are, then approve.
               </p>
               {membersError && (
                 <div className="empty-state" style={{ padding: 20 }}>
@@ -904,13 +970,29 @@ export default function SpendingTrackerPage() {
                       marginBottom: 6,
                     }}
                   >
-                    <div style={{ flex: 1, fontWeight: 600 }}>
+                    <div style={{ flex: 1, fontWeight: 600, minWidth: 0 }}>
                       {p.display_name || 'New member'}
                     </div>
+                    {mode === 'family' && (
+                      <select
+                        aria-label={`Who is ${p.display_name || 'this person'}?`}
+                        value={pendingRoles[p.id] ?? 'partner'}
+                        onChange={(e) =>
+                          setPendingRoles((prev) => ({ ...prev, [p.id]: e.target.value }))
+                        }
+                        className="family-role-select"
+                      >
+                        {ROLE_CHOICES.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.label}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                     <button
                       className="btn-primary"
-                      onClick={() => approveMember(p)}
-                      style={{ padding: '6px 12px', fontSize: '0.8rem' }}
+                      onClick={() => approveMember(p, mode === 'family' ? pendingRoles[p.id] ?? 'partner' : p.role || 'member')}
+                      style={{ padding: '6px 14px', fontSize: '0.8rem', minHeight: 36, flex: '0 0 auto' }}
                     >
                       Approve
                     </button>
@@ -918,8 +1000,10 @@ export default function SpendingTrackerPage() {
                       className="btn-primary"
                       onClick={() => removeLinkedMember(p)}
                       style={{
-                        padding: '6px 12px',
+                        padding: '6px 14px',
                         fontSize: '0.8rem',
+                        minHeight: 36,
+                        flex: '0 0 auto',
                         background: 'rgba(239,68,68,0.12)',
                         color: '#ef4444',
                       }}
@@ -991,27 +1075,51 @@ export default function SpendingTrackerPage() {
                       <div style={{ fontWeight: 600 }}>
                         {l.display_name || 'Member'}
                       </div>
-                      <div
-                        style={{
-                          fontSize: '0.75rem',
-                          opacity: 0.5,
-                        }}
-                      >
-                        {l.role || 'member'}
-                      </div>
+                      {mode === 'family' && l.user_id !== user?.id ? (
+                        <select
+                          aria-label={`Role for ${l.display_name || 'this person'}`}
+                          value={l.role || 'member'}
+                          onChange={(e) => changeRole(l, e.target.value)}
+                          className="family-role-select"
+                          style={{ marginTop: 4 }}
+                        >
+                          {ROLE_CHOICES.map((c) => (
+                            <option key={c.id} value={c.id}>
+                              {c.label}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <div
+                          style={{
+                            fontSize: '0.75rem',
+                            opacity: 0.5,
+                          }}
+                        >
+                          {mode === 'family'
+                            ? l.user_id === user?.id
+                              ? 'You started this family'
+                              : roleLabel(l.role)
+                            : l.role || 'member'}
+                        </div>
+                      )}
                     </div>
+                    {l.user_id !== user?.id && (
                     <button
                       className="btn-primary"
                       onClick={() => removeLinkedMember(l)}
                       style={{
-                        padding: '6px 12px',
+                        padding: '6px 14px',
                         fontSize: '0.8rem',
+                        minHeight: 36,
+                        flex: '0 0 auto',
                         background: 'rgba(239,68,68,0.12)',
                         color: '#ef4444',
                       }}
                     >
                       Remove
                     </button>
+                    )}
                   </div>
                 ))
               )}
@@ -1117,7 +1225,7 @@ export default function SpendingTrackerPage() {
                   <button
                     className="btn-primary"
                     onClick={joinFamily}
-                    style={{ padding: '12px 24px', flexShrink: 0 }}
+                    style={{ padding: '12px 20px', flexShrink: 0, width: 'auto' }}
                   >
                     Join
                   </button>
@@ -1179,7 +1287,7 @@ export default function SpendingTrackerPage() {
                     width: '100%',
                   }}
                 >
-                  {t.unlink}
+                  {myLink.approved || mode !== 'family' ? t.unlink : 'Cancel my request'}
                 </button>
               </div>
             )}
@@ -1194,7 +1302,7 @@ export default function SpendingTrackerPage() {
               className="tracking-desc"
               style={{ fontSize: '0.78rem', marginBottom: 14 }}
             >
-              Your submissions waiting for parent approval.
+              Your request to join, while it waits for approval.
             </p>
             <div id="myPendingList">
               {myLink && !myLink.approved ? (
@@ -1219,7 +1327,7 @@ export default function SpendingTrackerPage() {
                         opacity: 0.5,
                       }}
                     >
-                      Waiting for parent to approve your link
+                      Waiting for the family to approve you
                     </div>
                   </div>
                 </div>

@@ -908,6 +908,7 @@ export default function ExpensesPage() {
                             <>
                               <button
                                 type="button"
+                                className="btn-edit-expense"
                                 onClick={() => setEditTargetId(e.id)}
                                 title="Edit expense"
                                 aria-label={`Edit ${e.description}`}

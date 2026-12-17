@@ -1,0 +1,118 @@
+import { useState, type FormEvent } from 'react';
+import { useCategories } from '@/hooks/useCategories';
+import type { NewBill } from '@/types';
+import { amountProblem, parseAmount } from '@/lib/money-input';
+import { useSingleFlight } from '@/hooks/useSingleFlight';
+
+interface Props {
+  initial?: Partial<NewBill>;
+  submitLabel: string;
+  onSubmit: (bill: NewBill) => Promise<{ error: string | null }>;
+  onCancel?: () => void;
+}
+
+/** Name, amount, day it goes off, category. Used by the Bills page and setup. */
+export function BillForm({ initial, submitLabel, onSubmit, onCancel }: Props) {
+  const { categories } = useCategories();
+  const [name, setName] = useState(initial?.name ?? '');
+  const [amount, setAmount] = useState(initial?.amount ? String(initial.amount) : '');
+  const [dueDay, setDueDay] = useState(initial?.due_day ? String(initial.due_day) : '1');
+  const [category, setCategory] = useState(initial?.category ?? 'Housing');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const once = useSingleFlight();
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    void once(save);
+  };
+
+  const save = async () => {
+    if (!name.trim()) return setError('Give the bill a name.');
+    const problem = amountProblem(amount);
+    if (problem) return setError(problem);
+    const value = parseAmount(amount) as number;
+    setBusy(true);
+    setError('');
+    const { error: err } = await onSubmit({
+      name: name.trim(),
+      amount: Math.round(value * 100) / 100,
+      due_day: Number(dueDay),
+      category,
+    });
+    setBusy(false);
+    if (err) {
+      setError(`Couldn't save: ${err}`);
+      return;
+    }
+    if (!initial) {
+      setName('');
+      setAmount('');
+    }
+  };
+
+  return (
+    <form className="bill-form" onSubmit={submit}>
+      <div className="field">
+        <label htmlFor="bill-name">Bill</label>
+        <input
+          id="bill-name"
+          value={name}
+          maxLength={80}
+          placeholder="Rent, car payment, phone…"
+          onChange={(e) => setName(e.target.value)}
+        />
+      </div>
+      <div className="field">
+        <label htmlFor="bill-amount">Amount</label>
+        <input
+          id="bill-amount"
+          type="text"
+          inputMode="decimal"
+          autoComplete="off"
+          maxLength={16}
+          placeholder="e.g. 1500"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+        />
+      </div>
+      <div className="field">
+        <label htmlFor="bill-day">Goes off on</label>
+        <select id="bill-day" className="pilot-select" value={dueDay} onChange={(e) => setDueDay(e.target.value)}>
+          {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
+            <option key={d} value={d}>
+              {d === 31 ? 'Last day of the month' : `The ${ordinal(d)}`}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="field">
+        <label htmlFor="bill-category">Category</label>
+        <select id="bill-category" className="pilot-select" value={category} onChange={(e) => setCategory(e.target.value)}>
+          {categories.map((c) => (
+            <option key={c.value} value={c.value}>
+              {c.label}
+            </option>
+          ))}
+        </select>
+      </div>
+      {error && <p className="auth-error">{error}</p>}
+      <div className="bill-form-actions">
+        <button type="submit" className="btn-primary" disabled={busy}>
+          {busy ? 'Saving…' : submitLabel}
+        </button>
+        {onCancel && (
+          <button type="button" className="btn-link" onClick={onCancel}>
+            Cancel
+          </button>
+        )}
+      </div>
+    </form>
+  );
+}
+
+export function ordinal(n: number): string {
+  const s = ['th', 'st', 'nd', 'rd'];
+  const v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}

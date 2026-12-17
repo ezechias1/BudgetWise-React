@@ -112,6 +112,7 @@ export function useFamilyIncome(): FamilyIncomeState {
       .select('group_id')
       .eq('user_id', user.id)
       .eq('approved', true)
+      .order('joined_at', { ascending: true })
       .limit(1);
 
     const groupId = myLinks?.[0]?.group_id as string | undefined;

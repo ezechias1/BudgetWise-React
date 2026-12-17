@@ -4,6 +4,7 @@ import { useSavingsGoals } from '@/hooks/useSavingsGoals';
 import { useExpenses } from '@/hooks/useExpenses';
 import { buildAdvice, buildAIInsights, buildComfort } from '@/lib/advice';
 import { formatCurrency, monthKey } from '@/lib/format';
+import { AdviceIcon } from '@/components/AdviceIcon';
 
 /**
  * Ports #page-advice (dashboard.html lines 904-954) + renderAdvice()
@@ -88,7 +89,7 @@ export default function AdvicePage() {
       <div className="advice-grid">
         {cards.map((card, i) => (
           <div key={i} className={`advice-card ${card.type}`}>
-            <div className="advice-icon">{card.icon}</div>
+            <div className="advice-icon"><AdviceIcon name={card.icon} /></div>
             <h3>{card.title}</h3>
             <p>{card.text}</p>
           </div>
@@ -162,8 +163,8 @@ export default function AdvicePage() {
                       alignItems: 'flex-start',
                     }}
                   >
-                    <span style={{ fontSize: '1.6rem', flexShrink: 0 }}>
-                      {insight.icon}
+                    <span className="ai-insight-icon" style={{ color: accent }}>
+                      <AdviceIcon name={insight.icon} size={20} />
                     </span>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <h4
