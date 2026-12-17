@@ -47,15 +47,11 @@ export function useAutoJoinFamily(): AutoJoinResult | null {
     const code = readStashedInvite();
     if (!code) return;
 
-    // `cancelled` gates state updates only. It must never gate the join
-    // itself: the previous version cleared the stash up front and bailed on
-    // `cancelled` before the insert, so any re-run of this effect mid-flight
-    // lost the invite for good — the first pass had already thrown the code
-    // away, the second found nothing to do, and the invitee silently never
-    // joined. React StrictMode reproduces that on every mount in development;
-    // in production a token refresh changing the `user` identity does the
-    // same thing, less often and far harder to spot.
-    let cancelled = false;
+    // The code is never thrown away before the join has been tried, so a
+    // re-run of this effect mid-flight can't lose the invite. The result is
+    // always shown, even if the effect re-ran meanwhile: the re-run finds no
+    // code and does nothing, so hiding the first run's message (as an earlier
+    // version did) left people with no word at all on why the link did nothing.
 
     (async () => {
       const { data, error } = await supabase.rpc('find_family_group_by_code', {
@@ -66,7 +62,6 @@ export function useAutoJoinFamily(): AutoJoinResult | null {
       if (error || !group) {
         // A bad code is definitive — drop it so this doesn't retry forever.
         clearStashedInvite();
-        if (cancelled) return;
         setResult({
           kind: 'failed',
           message: `That invite link didn't work (code ${code}). Ask for a new one, or enter the code on the Family & invites page.`,
@@ -83,13 +78,39 @@ export function useAutoJoinFamily(): AutoJoinResult | null {
 
       if (existing.data) {
         clearStashedInvite();
-        if (cancelled) return;
         setMode('family');
         setResult({
           kind: 'already',
           message: existing.data.approved
             ? `You're already part of ${group.family_name}.`
             : `You've already asked to join ${group.family_name} — waiting for them to approve you.`,
+        });
+        return;
+      }
+
+      // One family per person. The database allows a second link, but the
+      // app then picks one of the two families at random on each load, so a
+      // forwarded or old invite would quietly move someone's shared bills.
+      // Ask them to leave the current family first instead.
+      const [otherLink, owned] = await Promise.all([
+        supabase
+          .from('family_links')
+          .select('id')
+          .eq('user_id', user.id)
+          .neq('group_id', group.id)
+          .limit(1),
+        supabase
+          .from('family_groups')
+          .select('id')
+          .eq('owner_id', user.id)
+          .neq('id', group.id)
+          .limit(1),
+      ]);
+      if ((otherLink.data?.length ?? 0) > 0 || (owned.data?.length ?? 0) > 0) {
+        clearStashedInvite();
+        setResult({
+          kind: 'failed',
+          message: `You're already in a family, so you can't join ${group.family_name} yet. Leave your current family on the Family & invites page first, then use the code ${code}.`,
         });
         return;
       }
@@ -113,7 +134,6 @@ export function useAutoJoinFamily(): AutoJoinResult | null {
       if (joinErr && joinErr.code !== '23505') {
         // Leave the stash in place: a transient failure here should get
         // another go on the next dashboard mount rather than stranding them.
-        if (cancelled) return;
         setResult({
           kind: 'failed',
           message: `Could not join ${group.family_name}: ${joinErr.message}`,
@@ -123,7 +143,6 @@ export function useAutoJoinFamily(): AutoJoinResult | null {
 
       // Joined for real — now the code has done its job.
       clearStashedInvite();
-      if (cancelled) return;
       setMode('family');
       setResult({
         kind: 'joined',
@@ -131,9 +150,6 @@ export function useAutoJoinFamily(): AutoJoinResult | null {
       });
     })();
 
-    return () => {
-      cancelled = true;
-    };
   }, [user, setMode]);
 
   return result;

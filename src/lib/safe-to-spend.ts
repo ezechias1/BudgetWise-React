@@ -79,6 +79,10 @@ export interface BillDue {
   dueDate: Date;
   /** Whole days from today (0 = today). */
   inDays: number;
+  /** How many payments of this bill fall in this cycle and aren't paid yet.
+   *  Nearly always 1; 2 when a short month pushes one date onto payday
+   *  (payday on the 31st, bill on the 30th: 28 Feb and 30 Mar). */
+  times: number;
 }
 
 /**
@@ -104,16 +108,21 @@ const norm = (s: string | null | undefined) => (s ?? '').trim().toLowerCase();
  * twice.
  */
 export function billLoggedInCycle(bill: Bill, cycle: PayCycle, expenses: Expense[]): boolean {
+  return billLoggedCount(bill, cycle, expenses) > 0;
+}
+
+/** How many expenses named like the bill are logged in this cycle. */
+export function billLoggedCount(bill: Bill, cycle: PayCycle, expenses: Expense[]): number {
   const name = norm(bill.name);
-  if (!name) return false;
+  if (!name) return 0;
   const from = isoDate(cycle.start);
   const to = isoDate(cycle.nextPayday);
-  return expenses.some((e) => e.date >= from && e.date < to && norm(e.description) === name);
+  return expenses.filter((e) => e.date >= from && e.date < to && norm(e.description) === name).length;
 }
 
 export type BillState =
   | { kind: 'paid'; date: Date; logged: boolean }
-  | { kind: 'due'; date: Date; inDays: number }
+  | { kind: 'due'; date: Date; inDays: number; times: number }
   | { kind: 'none'; date: Date };
 
 /**
@@ -125,10 +134,16 @@ export function billState(bill: Bill, cycle: PayCycle, today: Date, expenses: Ex
   const t = startOfDay(today);
   const dates = billDatesInCycle(bill, cycle);
   if (dates.length === 0) return { kind: 'none', date: nextDueDate(bill, cycle.nextPayday) };
-  const logged = billLoggedInCycle(bill, cycle, expenses);
+  const loggedCount = billLoggedCount(bill, cycle, expenses);
+  const logged = loggedCount > 0;
   const unpaid = dates.filter((d) => bill.last_paid_month !== monthOf(d));
-  if (unpaid.length === 0 || logged) return { kind: 'paid', date: dates[0], logged };
-  return { kind: 'due', date: unpaid[0], inDays: daysBetween(t, unpaid[0]) };
+  // Each logged payment covers one date. Usually there's one date, so one
+  // logged payment means paid; with two dates in a cycle, one payment
+  // leaves the other still owed.
+  const times = Math.min(unpaid.length, dates.length - loggedCount);
+  if (times <= 0) return { kind: 'paid', date: dates[0], logged };
+  const owed = unpaid.slice(unpaid.length - times);
+  return { kind: 'due', date: owed[0], inDays: daysBetween(t, owed[0]), times };
 }
 
 /**
@@ -146,7 +161,7 @@ export function billsStillDue(
   const out: BillDue[] = [];
   for (const bill of bills) {
     const st = billState(bill, cycle, today, expenses);
-    if (st.kind === 'due') out.push({ bill, dueDate: st.date, inDays: st.inDays });
+    if (st.kind === 'due') out.push({ bill, dueDate: st.date, inDays: st.inDays, times: st.times });
   }
   return out.sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime());
 }
@@ -197,7 +212,7 @@ export function computeSafeToSpend(input: SafeToSpendInput): SafeToSpend {
     .reduce((s, e) => s + Number(e.amount), 0);
   const savingsReserved = round2(Math.max(0, input.savingsGoal - savedThisCycle));
   const billsDue = billsStillDue(input.bills, cycle, input.today, input.expenses);
-  const billsDueTotal = round2(billsDue.reduce((s, b) => s + Number(b.bill.amount), 0));
+  const billsDueTotal = round2(billsDue.reduce((s, b) => s + Number(b.bill.amount) * b.times, 0));
   const safe = round2(input.income - spent - billsDueTotal - savingsReserved);
   const perDay = safe > 0 ? Math.floor((safe / cycle.daysLeft) * 100) / 100 : 0;
   // "Low" once less than a tenth of the month's income is left to cover the

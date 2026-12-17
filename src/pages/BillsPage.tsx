@@ -19,7 +19,7 @@ const DATE_FMT: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric',
  * safe-to-spend number holds back until they're paid.
  */
 export default function BillsPage() {
-  const { bills, loading, available, addBill, updateBill, deleteBill } = useBills();
+  const { bills, loading, available, addBill, updateBill, claimPaid, deleteBill } = useBills();
   const { expenses, addExpense } = useExpenses();
   const { currency } = useUserSettings();
   const pilot = usePilotSettings();
@@ -110,6 +110,21 @@ export default function BillsPage() {
   const doMarkPaid = async (bill: Bill, state: BillState, alsoLogExpense: boolean) => {
     setBusyId(bill.id);
     setMessage('');
+    // Mark the month of the payment this cycle is waiting for, not today's
+    // month: a bill due on the 28th, paid on the 2nd, belongs to the 28th.
+    // Claim it first: if a partner marked it paid a moment ago, log nothing,
+    // so a shared bill is never counted twice.
+    const claim = await claimPaid(bill.id, monthOf(state.date));
+    if (claim.error) {
+      setBusyId(null);
+      setMessage(`Couldn't mark it paid: ${claim.error}`);
+      return;
+    }
+    if (!claim.claimed) {
+      setBusyId(null);
+      setMessage(`${bill.name} was already marked paid.`);
+      return;
+    }
     if (alsoLogExpense) {
       const { error } = await addExpense({
         amount: Number(bill.amount),
@@ -119,16 +134,13 @@ export default function BillsPage() {
         recurring: 'no',
       });
       if (error) {
+        await updateBill(bill.id, { last_paid_month: claim.previous });
         setBusyId(null);
         setMessage(`Couldn't log the payment: ${error}`);
         return;
       }
     }
-    // Mark the month of the payment this cycle is waiting for, not today's
-    // month: a bill due on the 28th, paid on the 2nd, belongs to the 28th.
-    const { error } = await updateBill(bill.id, { last_paid_month: monthOf(state.date) });
     setBusyId(null);
-    if (error) setMessage(`Couldn't mark it paid: ${error}`);
   };
 
   const undoPaid = async (bill: Bill) => {

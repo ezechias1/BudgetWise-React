@@ -121,9 +121,23 @@ export function isPaid(bill: PlanBill, due: Day, settings: PlanSettings, expense
   const { start, end } = cycleOf(due, settings.paydayDay);
   const from = iso(start);
   const to = iso(end);
-  return expenses.some(
+  const logged = expenses.filter(
     (e) => e.account_mode === bill.account_mode && e.date >= from && e.date < to && norm(e.description) === name,
-  );
+  ).length;
+  // A short month can put two of this bill's dates in one pay cycle
+  // (payday on the 31st, bill on the 30th: 28 Feb and 30 Mar). Each logged
+  // payment covers one date, in order, so paying the first doesn't count
+  // as paying the second.
+  let needed = 0;
+  let marked = 0;
+  for (const offset of [0, 1]) {
+    const d = dayInMonth(start.getUTCFullYear(), start.getUTCMonth() + offset, bill.due_day);
+    if (d >= start && d < end && d <= due) {
+      needed++;
+      if (bill.last_paid_month === monthOf(d)) marked++;
+    }
+  }
+  return Math.max(logged, marked) >= Math.max(1, needed);
 }
 
 // Everyday names read better lower-case after "your" ("your rent"); a

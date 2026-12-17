@@ -547,7 +547,9 @@ export default function SpendingTrackerPage() {
     if (!user || !myLink) return;
     if (
       !confirm(
-        mode === 'family'
+        mode === 'family' && !myLink.approved
+          ? 'Cancel your request to join this family?'
+          : mode === 'family'
           ? 'Leave this family? Shared bills and spending stay with the family. Your Personal account becomes your main one again.'
           : 'Unlink from this business?',
       )
@@ -640,6 +642,35 @@ export default function SpendingTrackerPage() {
     );
     if (!removed) return;
     setLinkedMembers((prev) => prev.filter((l) => l.id !== link.id));
+  };
+
+  // An owner can't leave their own family, so someone who made a family and
+  // never added anyone had no way to join a partner's family instead. While
+  // nobody else is in it, they can delete it. Their bills stay theirs.
+  const deleteEmptyFamily = async () => {
+    if (!user || !ownedGroup) return;
+    const others = linkedMembers.filter((l) => l.user_id !== user.id);
+    if (others.length > 0) return;
+    if (
+      !confirm(
+        'Delete this family? Nobody else is in it. Your bills and spending stay with you, and you can then join someone else\'s family.',
+      )
+    )
+      return;
+    const deleted = await ok(
+      supabase
+        .from('family_groups')
+        .delete()
+        .eq('id', ownedGroup.id)
+        .eq('owner_id', user.id),
+      'delete this family',
+    );
+    if (!deleted) return;
+    setOwnedGroup(null);
+    setLinkedMembers([]);
+    invalidateFamilyGroupCache();
+    if (mode === 'family') setMode('personal');
+    loadState();
   };
 
   if (loading) {
@@ -770,6 +801,17 @@ export default function SpendingTrackerPage() {
                 </button>
               </div>
             </div>
+            {mode === 'family' &&
+            !membersError &&
+            linkedMembers.every((l) => l.user_id === user?.id) ? (
+              <button
+                className="btn-export"
+                onClick={deleteEmptyFamily}
+                style={{ marginTop: 12, padding: '10px 14px', fontSize: '0.8rem' }}
+              >
+                Delete this family (nobody else has joined)
+              </button>
+            ) : null}
           </div>
 
           {/* Family income — stub */}
@@ -1245,7 +1287,7 @@ export default function SpendingTrackerPage() {
                     width: '100%',
                   }}
                 >
-                  {t.unlink}
+                  {myLink.approved || mode !== 'family' ? t.unlink : 'Cancel my request'}
                 </button>
               </div>
             )}

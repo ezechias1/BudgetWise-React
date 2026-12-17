@@ -117,6 +117,29 @@ export function useBills() {
     [user, refresh],
   );
 
+  /**
+   * Mark a bill paid for a month, but only if nobody has already done it.
+   * Two partners can tap Mark paid on the same shared bill within seconds;
+   * the database lets exactly one of them change it, so only that person
+   * logs the payment and the household isn't charged twice.
+   */
+  const claimPaid = useCallback(
+    async (id: string, month: string): Promise<{ claimed: boolean; previous: string | null; error: string | null }> => {
+      if (!user) return { claimed: false, previous: null, error: 'Not signed in' };
+      const before = bills.find((b) => b.id === id)?.last_paid_month ?? null;
+      const { data, error } = await supabase
+        .from('bills')
+        .update({ last_paid_month: month })
+        .eq('id', id)
+        .or(`last_paid_month.is.null,last_paid_month.neq.${month}`)
+        .select('id');
+      if (error) return { claimed: false, previous: before, error: error.message };
+      await refresh();
+      return { claimed: (data?.length ?? 0) > 0, previous: before, error: null };
+    },
+    [user, bills, refresh],
+  );
+
   const deleteBill = useCallback(
     async (id: string) => {
       if (!user) return { error: 'Not signed in' };
@@ -128,5 +151,5 @@ export function useBills() {
     [user, refresh],
   );
 
-  return { bills, loading, available, addBill, updateBill, deleteBill, refresh };
+  return { bills, loading, available, addBill, updateBill, claimPaid, deleteBill, refresh };
 }

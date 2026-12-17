@@ -36,7 +36,7 @@ const DATE_FMT: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
 export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAddCash, onLogExpense, lastBankSync }: Props) {
   const { user } = useAuth();
   const { settings } = usePilotSettings();
-  const { bills, updateBill } = useBills();
+  const { bills, updateBill, claimPaid } = useBills();
   const { days: reminderDays } = useBillReminderDays();
   const [payingId, setPayingId] = useState<string | null>(null);
   const payingRef = useRef(false); // blocks a second fast tap before state updates
@@ -50,17 +50,28 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
     payingRef.current = true;
     setPayingId(bill.id);
     setPayError('');
-    const logged = await onLogExpense({
-      amount: Number(bill.amount),
-      category: bill.category,
-      description: bill.name,
-      date: todayIso(),
-      recurring: 'no',
-    });
-    const res = logged.error ? logged : await updateBill(bill.id, { last_paid_month: monthOf(due) });
+    // Claim it first: if someone else in the family marked it paid a moment
+    // ago, nothing more is logged, so the payment isn't counted twice.
+    const claim = await claimPaid(bill.id, monthOf(due));
+    let err = claim.error;
+    if (!err && !claim.claimed) {
+      setPayError(`${bill.name} was already marked paid.`);
+    } else if (!err) {
+      const logged = await onLogExpense({
+        amount: Number(bill.amount),
+        category: bill.category,
+        description: bill.name,
+        date: todayIso(),
+        recurring: 'no',
+      });
+      if (logged.error) {
+        err = logged.error;
+        await updateBill(bill.id, { last_paid_month: claim.previous });
+      }
+    }
     payingRef.current = false;
     setPayingId(null);
-    if (res.error) setPayError(`Couldn't mark ${bill.name} paid: ${res.error}`);
+    if (err) setPayError(`Couldn't mark ${bill.name} paid: ${err}`);
   };
 
   const s = useMemo(
