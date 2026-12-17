@@ -72,11 +72,11 @@ export const PILOT_COUNTRY: 'ZA' | null = 'ZA';
 export const PILOT_HIDDEN_MENU: string[] = ['/dashboard/loadshedding', '/dashboard/currency'];
 
 /**
- * The old 7-step feature tour on Overview. Replaced for the pilot by the
- * three-question setup (income and payday, bills, savings). The tour code is
- * kept; set this to true to show it again.
+ * The short walkthrough on Overview (4 steps: Safe to spend, pages, Bills,
+ * More). It runs once, after the three-question setup. Help -> Replay tour
+ * shows it again. Set to false to hide it.
  */
-export const SHOW_FEATURE_TOUR: boolean = false;
+export const SHOW_FEATURE_TOUR: boolean = true;
 
 /**
  * Bump this when the consent wording changes in a way people must agree to

@@ -4,64 +4,54 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 
 interface TourStep {
-  target: string; // CSS selector for the element to highlight
+  /** Comma-separated selectors; the first one visible on this screen wins. */
+  target: string;
   title: string;
+  /** Phone text (bottom bar). */
   text: string;
-  openMenu?: boolean; // if true, opens the mobile sidebar before highlighting
+  /** Computer text (side menu), when it differs. */
+  desktopText?: string;
+  openMenu?: boolean; // old drawer steps; no pilot step uses it
 }
 
+// Pilot walkthrough: four short steps that match the layout. On phones it
+// points at the bottom bar; on computers at the side menu.
 const STEPS: TourStep[] = [
   {
-    target: '.stats-grid',
-    title: 'Your Financial Snapshot',
-    text: 'See your income, spending, balance, and savings at a glance. These update in real time as you add expenses.',
+    target: '.sts-card',
+    title: 'Safe to spend',
+    text: "This is what you can spend until payday, after your bills and savings. Tap it to see how it's worked out and to mark bills paid.",
   },
   {
-    target: '.btn-add',
-    title: 'Add Expense',
-    text: 'Tap here to open the full expense form with date, category, recurring options, and more.',
+    target: '.tabbar, .sidebar-nav',
+    title: 'Your pages',
+    text: 'Overview, Expenses and Bills are always one tap away at the bottom.',
+    desktopText: 'All your pages are in this menu: Overview, Expenses, Bills, Savings and the rest.',
   },
   {
-    target: '.btn-scan',
-    title: 'Scan Receipts',
-    text: "Snap a photo of any receipt and we'll read it using OCR — the total, store name, and category are auto-filled.",
+    target: '.tabbar a[href="/dashboard/bills"], .sidebar-nav a[href="/dashboard/bills"]',
+    title: 'Bills',
+    text: 'Add rent, your phone, your car. Safe to spend keeps that money aside until you mark each one paid.',
   },
   {
-    // BudgetRing.tsx renders id="budgetRingCard" — a plain `.chart-card`
-    // fallback here used to match whichever chart-card happened to be first
-    // in the DOM (My Accounts wallet, or Spending by Category), never the
-    // actual ring, since `.budget-ring-container` never existed anywhere.
-    target: '#budgetRingCard',
-    title: 'Budget Ring',
-    text: 'A visual gauge of your spending. Green means on track, yellow means careful, red means near your limit.',
-  },
-  {
-    target: '.mode-dropdown',
-    title: 'Switch Modes',
-    text: 'BudgetWise has three modes: Personal, Business, and Family. Each has its own budget, categories, and features.',
-    // Lives in the sidebar, which is an off-canvas drawer on mobile — without
-    // this the step highlighted something parked off-screen to the left.
-    openMenu: true,
-  },
-  {
-    target: '.menu-toggle',
-    title: 'Menu',
-    text: 'Tap this button to open the navigation menu and access all features.',
-  },
-  {
-    target: '.sidebar-nav',
-    title: 'Explore Features',
-    text: 'Use the sidebar to navigate — Expenses, Savings Goals, Bank Connect, Currency Converter, and more.',
-    openMenu: true,
+    target: '.tabbar-more, .sidebar-footer',
+    title: 'More',
+    text: 'More has Savings, Advice, Help, your account, light or dark, and log out. The round button switches between Personal and Family.',
+    desktopText: 'Your account, light or dark, and log out are down here. Switch between Personal and Family at the top of the menu.',
   },
 ];
+
+const stepText = (s: TourStep) => (s.desktopText && !isMobileLayout() ? s.desktopText : s.text);
 
 // Old device-wide flag. Still honoured, so anyone who already finished the
 // tour on this device isn't shown it again.
 const LEGACY_STORAGE_KEY = 'budgetwise-onboarded';
 /** Set by Help → Replay Tour to show the tour once more on purpose. */
 export const TOUR_REPLAY_KEY = 'budgetwise-tour-replay';
-const seenKey = (userId: string) => `budgetwise-onboarded:${userId}`;
+// The walkthrough changed with the new layout, so it has its own "seen"
+// marks: people who saw the old tour see this one once.
+const seenKey = (userId: string) => `budgetwise-tour-layout2:${userId}`;
+const TOUR_VERSION = 'layout2';
 
 function readLocal(key: string): string | null {
   try {
@@ -95,13 +85,13 @@ async function readTourDone(
     .maybeSingle();
   if (error) return null;
   const value = (data?.tour_done ?? {}) as Record<string, unknown>;
-  return { done: Object.values(value).some(Boolean), value };
+  return { done: Boolean(value[TOUR_VERSION]), value };
 }
 
 async function saveTourDone(userId: string, current: Record<string, unknown>) {
   const { error } = await supabase
     .from('user_settings')
-    .update({ tour_done: { ...current, personal: true, family: true, business: true } })
+    .update({ tour_done: { ...current, personal: true, family: true, business: true, [TOUR_VERSION]: true } })
     .eq('user_id', userId);
   if (error) console.warn('[tour] could not save tour_done', error.message);
 }
@@ -205,9 +195,7 @@ export function OnboardingTour() {
       // the app mid-tour doesn't bring it back.
       writeLocal(seenKey(userId), 'true');
       void saveTourDone(userId, res.value);
-      // Already finished on this device before the account kept track —
-      // just record it, don't show it again.
-      if (!readLocal(LEGACY_STORAGE_KEY)) show();
+      show();
     });
     return () => {
       cancelled = true;
@@ -509,7 +497,7 @@ export function OnboardingTour() {
         }}
       >
         <h3>{current.title}</h3>
-        <p>{current.text}</p>
+        <p>{stepText(current)}</p>
         <div className="tour-actions">
           <button className="tour-skip" onClick={skip}>
             Skip tour

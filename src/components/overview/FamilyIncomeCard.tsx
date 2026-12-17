@@ -61,15 +61,7 @@ export function FamilyIncomeCard({ family, currency, fallbackIncome }: Props) {
                   ? 'Show combined family income'
                   : 'Show income for each person'
               }
-              style={{
-                background: 'none',
-                border: 'none',
-                padding: 0,
-                cursor: 'pointer',
-                font: 'inherit',
-                textDecoration: 'underline',
-                opacity: 0.75,
-              }}
+              className="btn-link btn-link-tight"
             >
               {showing ? 'Combined' : 'Each person'}
             </button>

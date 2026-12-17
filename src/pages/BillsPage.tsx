@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBills } from '@/hooks/useBills';
 import { useExpenses } from '@/hooks/useExpenses';
 import { usePilotSettings } from '@/hooks/usePilotSettings';
 import { useUserSettings } from '@/hooks/useUserSettings';
 import { BillForm } from '@/components/BillForm';
+import { UndoToast } from '@/components/UndoToast';
+import { useHiddenSuggestions } from '@/hooks/useHiddenSuggestions';
 import { PaydayPicker } from '@/components/PaydayPicker';
 import { formatCurrency, todayIso } from '@/lib/format';
 import { billState, monthOf, payCycle, type BillState } from '@/lib/safe-to-spend';
@@ -28,6 +30,10 @@ export default function BillsPage() {
   const busyRef = useRef(false);
   const [message, setMessage] = useState('');
   const [paydaySaved, setPaydaySaved] = useState('');
+  const { hidden, hide, unhide } = useHiddenSuggestions();
+  const [justHidden, setJustHidden] = useState<string | null>(null);
+  const [addingName, setAddingName] = useState<string | null>(null);
+  const addingRef = useRef(false);
 
   // "Change payday" on the home card links here with #bills-payday.
   useEffect(() => {
@@ -55,7 +61,7 @@ export default function BillsPage() {
 
   // Monthly repeats already logged as expenses that aren't bills yet.
   const suggestions = useMemo(() => {
-    const names = new Set(bills.map((b) => b.name.trim().toLowerCase()));
+    const names = new Set([...bills.map((b) => b.name.trim().toLowerCase()), ...hidden]);
     const seen = new Map<string, { name: string; amount: number; category: string; day: number }>();
     for (const e of expenses) {
       if (e.recurring !== 'monthly') continue;
@@ -69,7 +75,26 @@ export default function BillsPage() {
       });
     }
     return [...seen.values()].slice(0, 5);
-  }, [bills, expenses]);
+  }, [bills, expenses, hidden]);
+
+  const closeToast = useCallback(() => setJustHidden(null), []);
+  const undoHide = useCallback(() => {
+    setJustHidden((name) => {
+      if (name) unhide(name);
+      return null;
+    });
+  }, [unhide]);
+
+  const addSuggestion = async (s: { name: string; amount: number; category: string; day: number }) => {
+    if (addingRef.current) return;
+    addingRef.current = true;
+    setAddingName(s.name);
+    setMessage('');
+    const { error } = await addBill({ name: s.name, amount: s.amount, due_day: s.day, category: s.category });
+    addingRef.current = false;
+    setAddingName(null);
+    if (error) setMessage(`Couldn't add ${s.name}: ${error}`);
+  };
 
   const markPaid = async (bill: Bill, state: BillState, alsoLogExpense: boolean) => {
     if (busyRef.current) return;
@@ -179,20 +204,37 @@ export default function BillsPage() {
       {available && suggestions.length > 0 && (
         <div className="chart-card bills-suggest">
           <h2 className="bills-subhead">From your repeating expenses</h2>
-          <ul>
+          <p className="bills-hint">These repeat every month. Add them so Safe to spend keeps the money aside.</p>
+          <ul className="suggest-list">
             {suggestions.map((s) => (
-              <li key={s.name}>
-                <span>
-                  {s.name} · {formatCurrency(s.amount, currency)} around the {s.day}
-                </span>
+              <li key={s.name} className="suggest-row">
+                <div className="suggest-text">
+                  <span className="suggest-name">{s.name}</span>
+                  <span className="suggest-meta">
+                    {formatCurrency(s.amount, currency)} · around the {ordinal(s.day)}
+                  </span>
+                </div>
                 <button
                   type="button"
-                  className="btn-link"
-                  onClick={() =>
-                    void addBill({ name: s.name, amount: s.amount, due_day: s.day, category: s.category })
-                  }
+                  className="btn-primary btn-small"
+                  disabled={addingName !== null}
+                  onClick={() => void addSuggestion(s)}
                 >
-                  Add as bill
+                  {addingName === s.name ? 'Adding…' : 'Add'}
+                </button>
+                <button
+                  type="button"
+                  className="icon-btn suggest-hide"
+                  aria-label={`Don't suggest ${s.name} again`}
+                  title="Don't suggest this again"
+                  onClick={() => {
+                    hide(s.name);
+                    setJustHidden(s.name);
+                  }}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                    <path d="M18 6 6 18M6 6l12 12" />
+                  </svg>
                 </button>
               </li>
             ))}
@@ -289,8 +331,23 @@ export default function BillsPage() {
           </ul>
         )}
       </div>
+
+      {justHidden && (
+        <UndoToast
+          key={justHidden}
+          message={`${justHidden} won't be suggested again.`}
+          onUndo={undoHide}
+          onDismiss={closeToast}
+        />
+      )}
     </section>
   );
+}
+
+function ordinal(n: number): string {
+  const v = n % 100;
+  if (v >= 11 && v <= 13) return `${n}th`;
+  return `${n}${({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th'}`;
 }
 
 function rank(s: BillState): number {

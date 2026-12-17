@@ -64,7 +64,7 @@ export function MobileTabBar() {
         ))}
         <button
           type="button"
-          className={`tabbar-item${moreActive ? ' active' : ''}`}
+          className={`tabbar-item tabbar-more${moreActive ? ' active' : ''}`}
           onClick={() => setSheet('more')}
           aria-haspopup="dialog"
           aria-expanded={sheet === 'more'}

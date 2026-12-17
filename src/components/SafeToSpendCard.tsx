@@ -210,25 +210,22 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
           >
             + Add cash spend
           </button>
-          <Link to="/dashboard/bills" className="sts-sheet-link">
+          <Link to="/dashboard/bills" className="btn-link">
             See all bills
           </Link>
         </div>
 
         <div className="sts-fine">
-          <p>
-            {settings.paydayDay ? (
-              <>
-                Payday is the {ordinal(settings.paydayDay)} of each month.{' '}
-                <Link to="/dashboard/bills#bills-payday">Change payday</Link>
-              </>
-            ) : (
-              <>
-                This counts to the end of the month.{' '}
-                <Link to="/dashboard/bills#bills-payday">Set your payday</Link>
-              </>
-            )}
-          </p>
+          <div className="sts-payday-row">
+            <p>
+              {settings.paydayDay
+                ? `Payday is the ${ordinal(settings.paydayDay)} of each month.`
+                : 'This counts to the end of the month.'}
+            </p>
+            <Link to="/dashboard/bills#bills-payday" className="btn-link">
+              {settings.paydayDay ? 'Change payday' : 'Set payday'}
+            </Link>
+          </div>
           <p>
             {lastBankSync
               ? `Uses what you've logged and bank data from ${new Date(lastBankSync).toLocaleDateString(undefined, DATE_FMT)}.`

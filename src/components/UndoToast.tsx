@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface Props {
   message: string;
@@ -13,6 +13,10 @@ interface Props {
  */
 export function UndoToast({ message, duration = 5000, onUndo, onDismiss }: Props) {
   const [remaining, setRemaining] = useState(100);
+  // Pages often pass a new onDismiss each render; keep the latest in a ref
+  // so a re-render doesn't restart the countdown.
+  const dismissRef = useRef(onDismiss);
+  dismissRef.current = onDismiss;
 
   useEffect(() => {
     const start = Date.now();
@@ -22,14 +26,16 @@ export function UndoToast({ message, duration = 5000, onUndo, onDismiss }: Props
       setRemaining(pct);
       if (pct <= 0) {
         clearInterval(interval);
-        onDismiss();
+        dismissRef.current();
       }
     }, 50);
     return () => clearInterval(interval);
-  }, [duration, onDismiss]);
+  }, [duration]);
 
   return (
     <div
+      className="undo-toast-bar"
+      role="status"
       style={{
         position: 'fixed',
         bottom: 24,

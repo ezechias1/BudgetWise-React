@@ -1,7 +1,7 @@
 import { useMode } from '@/contexts/ModeContext';
 import { HelpIcon } from '@/components/HelpIcon';
 import { useNavigate } from 'react-router-dom';
-import { SHOW_FEATURE_TOUR } from '@/lib/features';
+import { BUSINESS_MODE_ENABLED, JUNIOR_ENABLED, SHOW_FEATURE_TOUR } from '@/lib/features';
 import { TOUR_REPLAY_KEY } from '@/components/OnboardingTour';
 
 /**
@@ -21,8 +21,11 @@ export default function HelpPage() {
   const handleReplayTour = () => {
     // Ask for one more showing. The tour is otherwise once per account, so
     // clearing the old flags alone no longer brings it back.
-    localStorage.setItem(TOUR_REPLAY_KEY, '1');
-    alert('Tour reset! Redirecting to the dashboard to replay the welcome guide.');
+    try {
+      localStorage.setItem(TOUR_REPLAY_KEY, '1');
+    } catch {
+      /* storage blocked: the walkthrough just won't replay */
+    }
     navigate('/dashboard');
   };
 
@@ -30,8 +33,8 @@ export default function HelpPage() {
     <section className="page active" id="page-help">
       <div className="page-header">
         <div>
-          <h1>How to Use BudgetWise</h1>
-          <p className="page-subtitle">Your guide to every feature</p>
+          <h1>How to use BudgetWise</h1>
+          <p className="page-subtitle">The basics, in a few minutes</p>
         </div>
 {SHOW_FEATURE_TOUR && (
                 <button className="btn-primary" id="replayTourBtn" onClick={handleReplayTour}>
@@ -39,7 +42,7 @@ export default function HelpPage() {
             <path d="M1 4v6h6" />
             <path d="M3.51 15a9 9 0 102.13-9.36L1 10" />
           </svg>
-          Replay Tour
+          Replay walkthrough
         </button>
         )}
       </div>
@@ -48,131 +51,104 @@ export default function HelpPage() {
       <div className="help-section">
         <div className="help-card">
           <div className="help-card-icon"><HelpIcon name="dashboard" /></div>
-          <h3>Overview Dashboard</h3>
+          <h3>Getting around</h3>
           <p>
-            Your home page shows a snapshot of your finances: monthly income, total spent,
-            remaining budget, and savings goal progress. The <strong>Budget Ring</strong> gives a
-            visual gauge — green means you're on track, yellow means be careful, red means you're
-            near your limit.
+            On a phone, the bar at the bottom has <strong>Overview</strong>, <strong>Expenses</strong>,{' '}
+            <strong>Bills</strong> and <strong>More</strong>. More holds every other page, your account,
+            light or dark, and log out. The round button on the right switches between Personal and
+            Family. On a computer, the same pages are in the menu on the left.
+          </p>
+        </div>
+        <div className="help-card">
+          <div className="help-card-icon"><HelpIcon name="wallet" /></div>
+          <h3>Safe to spend</h3>
+          <p>
+            The number at the top of Overview is what you can spend until payday. It takes your income,
+            then removes what you&apos;ve spent, the bills still to pay, and what you still want to save.
+            Tap it to see how it&apos;s worked out and to mark a bill paid. A red mark means a bill is late.
+          </p>
+        </div>
+        <div className="help-card">
+          <div className="help-card-icon"><HelpIcon name="receipt" /></div>
+          <h3>Bills and payday</h3>
+          <p>
+            Add the things that go off every month: rent, your phone, your car. Set your payday on the
+            Bills page. When a bill is paid, tap <strong>Mark paid</strong> (it also adds the expense), or{' '}
+            <strong>Already logged</strong> if you added it yourself. Repeating expenses show up as
+            suggestions: tap <strong>Add</strong>, or the X to stop seeing one.
           </p>
         </div>
         <div className="help-card">
           <div className="help-card-icon"><HelpIcon name="bolt" /></div>
-          <h3>Quick Add</h3>
+          <h3>Quick add</h3>
           <p>
-            The bar at the top of Overview lets you log expenses instantly. Pick a category, type
-            the amount, add a short description, and hit <strong>Add</strong>. No need to open the
-            full expense form for quick entries.
+            The bar on Overview logs an expense fast. Pick a category, type the amount and a short
+            note, then tap <strong>Add</strong>.
+          </p>
+        </div>
+        <div className="help-card">
+          <div className="help-card-icon"><HelpIcon name="camera" /></div>
+          <h3>Scan a receipt</h3>
+          <p>
+            Tap <strong>Scan</strong> on Overview and take a photo of a receipt. BudgetWise reads the
+            total and the shop and suggests a category. Check it before you save.
           </p>
         </div>
         <div className="help-card">
           <div className="help-card-icon"><HelpIcon name="wallet" /></div>
           <h3>Expenses</h3>
           <p>
-            View all your transactions, filter by month or category, and search by description. On
-            mobile, <strong>swipe left</strong> on a row to delete or <strong>swipe right</strong>{' '}
-            to edit. Deleted expenses can be undone within 5 seconds.
-          </p>
-        </div>
-        <div className="help-card">
-          <div className="help-card-icon"><HelpIcon name="target" /></div>
-          <h3>Savings Goals</h3>
-          <p>
-            Set multiple savings goals with target amounts and deadlines. Track your progress
-            visually and get advice on how to reach them faster.
-          </p>
-        </div>
-        <div className="help-card">
-          <div className="help-card-icon"><HelpIcon name="exchange" /></div>
-          <h3>Currency Converter</h3>
-          <p>
-            Convert between 150+ currencies with real-time exchange rates. Great for travel
-            budgeting or if you earn in one currency and spend in another.
-          </p>
-        </div>
-        <div className="help-card">
-          <div className="help-card-icon"><HelpIcon name="bulb" /></div>
-          <h3>Smart Advice</h3>
-          <p>
-            Get personalised tips based on your spending patterns — like which categories you're
-            overspending in and how to adjust your budget.
-          </p>
-        </div>
-        <div className="help-card">
-          <div className="help-card-icon"><HelpIcon name="search" /></div>
-          <h3>Global Search</h3>
-          <p>
-            Press <strong>Ctrl+K</strong> (or Cmd+K on Mac) to search across all your expenses,
-            savings goals, and categories in one place.
-          </p>
-        </div>
-        <div className="help-card">
-          <div className="help-card-icon"><HelpIcon name="repeat" /></div>
-          <h3>Recurring Detection</h3>
-          <p>
-            If the same expense appears 3+ months in a row, BudgetWise will suggest marking it as
-            recurring so it auto-populates each month.
-          </p>
-        </div>
-        <div className="help-card">
-          <div className="help-card-icon"><HelpIcon name="bank" /></div>
-          <h3>Bank Connect</h3>
-          <p>
-            Link your bank account to automatically import transactions (Beta). Currently supports
-            South African banks.
-          </p>
-        </div>
-        <div className="help-card">
-          <div className="help-card-icon"><HelpIcon name="printer" /></div>
-          <h3>Export to PDF</h3>
-          <p>
-            Export your expenses list as a clean PDF. Go to <strong>Expenses</strong> and click{' '}
-            <strong>Export PDF</strong> — a print-friendly view opens so you can save or print
-            your records.
-          </p>
-        </div>
-        <div className="help-card">
-          <div className="help-card-icon"><HelpIcon name="camera" /></div>
-          <h3>Receipt Scanner</h3>
-          <p>
-            Snap a photo of any receipt and BudgetWise will read it using OCR. It extracts the
-            total amount, store name, and suggests a category. Tap <strong>Scan</strong> on the
-            Overview page to try it.
-          </p>
-        </div>
-        <div className="help-card">
-          <div className="help-card-icon"><HelpIcon name="save" /></div>
-          <h3>Backup &amp; Restore</h3>
-          <p>
-            Download all your data as a JSON file from{' '}
-            <strong>Account &gt; Backup All Data</strong>. To restore, use{' '}
-            <strong>Restore from Backup</strong> and pick a previously saved file. Great for
-            migrating between devices.
-          </p>
-        </div>
-        <div className="help-card">
-          <div className="help-card-icon"><HelpIcon name="user" /></div>
-          <h3>Profile Editing</h3>
-          <p>
-            Update your name, email, or password from the <strong>Account</strong> page. Click{' '}
-            <strong>Edit</strong> next to your name or <strong>Change</strong> next to your email.
-            Use <strong>Change Password</strong> under Actions.
+            See everything you&apos;ve spent, filter by month or category, and search. On a phone,{' '}
+            <strong>swipe left</strong> on a row to delete it or <strong>swipe right</strong> to edit it.
+            A deleted expense can be brought back with <strong>Undo</strong> for a few seconds.
           </p>
         </div>
         <div className="help-card">
           <div className="help-card-icon"><HelpIcon name="lock" /></div>
-          <h3>Budget Limits</h3>
+          <h3>Spending limits</h3>
           <p>
-            Set spending limits per category from <strong>Expenses &gt; Limits</strong>. When you
-            approach or exceed a limit, you'll get a notification. Limits reset monthly.
+            On Expenses, tap <strong>Limits</strong> to set a monthly limit for a category. You get a
+            warning as you get close. Limits start fresh each month.
           </p>
         </div>
         <div className="help-card">
-          <div className="help-card-icon"><HelpIcon name="flag" /></div>
-          <h3>Tithe Tracking</h3>
+          <div className="help-card-icon"><HelpIcon name="target" /></div>
+          <h3>Savings</h3>
           <p>
-            Toggle tithe on from <strong>Account</strong> to automatically calculate 10% of your
-            income. A tithe category appears in your expense dropdown for easy tracking.
+            Set goals with an amount and a date and watch your progress. What you still plan to put
+            away this month is kept out of Safe to spend.
+          </p>
+        </div>
+        <div className="help-card">
+          <div className="help-card-icon"><HelpIcon name="bulb" /></div>
+          <h3>Advice</h3>
+          <p>
+            Short tips based on what you spend, like which categories are running high this month.
+            It&apos;s information only, not financial advice.
+          </p>
+        </div>
+        <div className="help-card">
+          <div className="help-card-icon"><HelpIcon name="bank" /></div>
+          <h3>Bank (Beta)</h3>
+          <p>
+            Link a South African bank account to bring in your transactions, or upload a statement
+            file. It&apos;s still being tested.
+          </p>
+        </div>
+        <div className="help-card">
+          <div className="help-card-icon"><HelpIcon name="printer" /></div>
+          <h3>Save as PDF</h3>
+          <p>
+            On Expenses, tap <strong>Export PDF</strong>. A print view opens so you can save or print
+            your list.
+          </p>
+        </div>
+        <div className="help-card">
+          <div className="help-card-icon"><HelpIcon name="user" /></div>
+          <h3>Your account</h3>
+          <p>
+            Open <strong>Account</strong> (under More on a phone) to change your name, email or
+            password, turn on tithe tracking, or download a backup of your data.
           </p>
         </div>
       </div>
@@ -180,7 +156,7 @@ export default function HelpPage() {
       {/* Business-only instructions */}
       <div
         className="help-section help-business-only"
-        style={{ display: mode === 'business' ? undefined : 'none' }}
+        style={{ display: BUSINESS_MODE_ENABLED && mode === 'business' ? undefined : 'none' }}
       >
         <h2 className="help-section-title">Business Features</h2>
         <div className="help-card">
@@ -301,6 +277,8 @@ export default function HelpPage() {
           </p>
         </div>
 
+        {JUNIOR_ENABLED && (
+          <>
         <h2 className="help-section-title" style={{ marginTop: 40 }}>Junior Kids (kid-only login)</h2>
         <p style={{ opacity: 0.8, marginBottom: 16 }}>
           Junior is a separate, kid-safe view of BudgetWise. Each kid logs in on their own device
@@ -382,6 +360,8 @@ export default function HelpPage() {
             parent email is pre-filled to make this quick.
           </p>
         </div>
+          </>
+        )}
       </div>
     </section>
   );

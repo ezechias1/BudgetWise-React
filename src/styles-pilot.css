@@ -567,3 +567,78 @@ body.light .sts-sheet-amount, body.light .sts-sum .sts-sum-total dd { color: #05
 body.light .sts-sheet.sts-low .sts-sheet-amount, body.light .sts-sheet.sts-low .sts-sum-total dd { color: #d97706; }
 body.light .sts-sheet.sts-short .sts-sheet-amount, body.light .sts-sheet.sts-short .sts-sum-total dd { color: #dc2626; }
 body.light .sts-attn-item.is-danger { background: rgba(220, 38, 38, 0.05); }
+
+/* ===== Round 2: Advice icons (line icons instead of emoji) ===== */
+.advice-icon {
+  width: 40px; height: 40px; margin-bottom: 14px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 12px; font-size: 0;
+  color: var(--accent); background: rgba(var(--accent-rgb), 0.12);
+}
+.advice-card.warning .advice-icon { color: #f59e0b; background: rgba(245,158,11,0.12); }
+.advice-card.danger  .advice-icon { color: #ef4444; background: rgba(239,68,68,0.12); }
+.advice-card.success .advice-icon { color: var(--accent); background: rgba(var(--accent-rgb),0.12); }
+.advice-card.info    .advice-icon { color: #3b82f6; background: rgba(59,130,246,0.12); }
+body.light .advice-card.warning .advice-icon { color: #b45309; }
+body.light .advice-card.danger  .advice-icon { color: #b91c1c; }
+body.light .advice-card.info    .advice-icon { color: #1d4ed8; }
+.ai-insight-icon { font-size: 0; }
+.ai-insight-icon svg, .advice-icon svg { display: block; }
+@media (max-width: 768px) { .advice-icon { width: 36px; height: 36px; font-size: 0; } }
+
+/* ===== Round 2: one button style instead of underlined links =====
+   .btn-link used to be underlined accent text. It is now a small soft
+   button, so every secondary action (Edit, Remove, Back, Change payday…)
+   looks the same on every page. Main actions stay .btn-primary. */
+.btn-link {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 40px; padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(var(--accent-rgb), 0.35);
+  background: rgba(var(--accent-rgb), 0.08);
+  color: var(--accent);
+  font: inherit; font-size: 0.85rem; font-weight: 600; line-height: 1.2;
+  text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.btn-link:hover:not(:disabled) { background: rgba(var(--accent-rgb), 0.16); border-color: rgba(var(--accent-rgb), 0.55); }
+.btn-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn-link:disabled { opacity: 0.5; cursor: default; }
+.btn-link.bills-remove { color: #ef4444; border-color: rgba(239,68,68,0.35); background: rgba(239,68,68,0.08); }
+.btn-link.bills-remove:hover:not(:disabled) { background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.55); }
+body.light .btn-link.bills-remove { color: #b91c1c; }
+.btn-link-tight { min-height: 32px; padding: 4px 10px; font-size: 0.78rem; }
+.btn-primary.btn-small { min-height: 40px; padding: 8px 16px; font-size: 0.85rem; border-radius: 10px; }
+.btn-primary.btn-small:hover { transform: none; }
+
+/* Bill rows: buttons sit in a neat row and wrap together */
+.bills-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* Safe to spend panel: payday line and its button */
+.sts-payday-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+.sts-payday-row p { margin: 0; }
+
+/* Suggested bills: name on top, amount and day underneath, Add and X */
+.bills-suggest .suggest-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.bills-suggest .suggest-row {
+  display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px;
+  padding: 10px 6px 10px 14px; border-radius: 12px;
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+}
+body.light .bills-suggest .suggest-row { background: var(--lm-surface, #fff); border-color: var(--lm-divider); }
+.suggest-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.suggest-name { font-weight: 600; font-size: 0.95rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.suggest-meta { font-size: 0.8rem; opacity: 0.6; }
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: 10px; border: none;
+  background: transparent; color: inherit; opacity: 0.55; cursor: pointer;
+}
+.icon-btn:hover { opacity: 1; background: rgba(128,128,128,0.12); }
+.icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; opacity: 1; }
+
+/* Undo toast sits above the phone tab bar */
+@media (max-width: 768px) {
+  .undo-toast-bar { bottom: calc(84px + env(safe-area-inset-bottom)) !important; }
+}
+.bills-actions .btn-primary.btn-small { width: auto; flex: 0 0 auto; }
