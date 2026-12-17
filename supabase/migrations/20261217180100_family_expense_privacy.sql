@@ -76,3 +76,7 @@ drop trigger if exists family_links_guard_insert_trg on family_links;
 create trigger family_links_guard_insert_trg
   before insert on family_links
   for each row execute function family_links_guard_insert();
+
+-- Trigger-only functions: nobody needs to call these directly.
+revoke all on function family_links_guard_insert() from public, anon, authenticated;
+revoke all on function bills_guard_update() from public, anon, authenticated;
