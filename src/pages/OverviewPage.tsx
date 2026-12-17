@@ -346,12 +346,9 @@ export default function OverviewPage() {
             value={formatCurrency(stats.totalSpent, stats.currency)}
           />
           <StatCard
-            label={
-              mode === 'business'
-                ? 'Net profit'
-                : 'Income left this month (before bills)'
-            }
+            label={mode === 'business' ? 'Net profit' : 'Left this month'}
             value={formatCurrency(stats.balance, stats.currency)}
+            sub={mode === 'business' ? undefined : 'Before bills'}
             isKey
           />
           <StatCard
@@ -961,9 +958,11 @@ interface StatCardProps {
   value: string;
   /** The one figure on the row that gets the accent */
   isKey?: boolean;
+  /** A short note under the amount, like "before bills". */
+  sub?: string;
 }
 
-function StatCard({ label, value, isKey }: StatCardProps) {
+function StatCard({ label, value, isKey, sub }: StatCardProps) {
   // Animate the number counting up from 0
   const [display, setDisplay] = useState(value);
   const prevValue = useRef(value);
@@ -1005,7 +1004,8 @@ function StatCard({ label, value, isKey }: StatCardProps) {
     <div className={isKey ? 'stat-card is-key' : 'stat-card'}>
       <div className="stat-info">
         <span className="stat-label">{label}</span>
-        <span className="stat-value">{display}</span>
+        <span className="stat-value" title={value}>{display}</span>
+        {sub && <span className="stat-sub">{sub}</span>}
       </div>
     </div>
   );

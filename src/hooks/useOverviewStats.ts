@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useExpenses } from './useExpenses';
 import { useUserSettings } from './useUserSettings';
-import { monthKey } from '@/lib/format';
+import { formatCurrency, monthKey } from '@/lib/format';
 import type { Expense } from '@/types';
 
 interface OverviewStats {
@@ -122,29 +122,37 @@ export function useOverviewStats(householdIncome?: number | null): OverviewStats
     const prevTotal = prevExpenses.reduce((s, e) => s + e.amount, 0);
     if (prevTotal > 0 && totalSpent > 0) {
       const diff = Math.round(((totalSpent - prevTotal) / prevTotal) * 100);
-      monthCompareText =
-        diff < 0
-          ? `You spent ${Math.abs(diff)}% less this month vs last month.`
-          : `You spent ${diff}% more this month vs last month.`;
+      // A thin last month (a few small expenses, or a new user's first
+      // weeks) turns into a scary "963% more". Then give both amounts in
+      // plain money instead of a percentage.
+      const thinLastMonth = prevExpenses.length < 3 || Math.abs(diff) > 200;
+      if (thinLastMonth) {
+        monthCompareText = `You've spent ${formatCurrency(totalSpent, currency)} this month, and ${formatCurrency(prevTotal, currency)} last month.`;
+      } else {
+        monthCompareText =
+          diff < 0
+            ? `You spent ${Math.abs(diff)}% less this month vs last month.`
+            : `You spent ${diff}% more this month vs last month.`;
 
-      // Biggest category change >15% — matches vanilla 4036-4056
-      const prevCats: Record<string, number> = {};
-      for (const e of prevExpenses) {
-        prevCats[e.category] = (prevCats[e.category] ?? 0) + e.amount;
-      }
-      let biggestChange: string | null = null;
-      let biggestPct = 0;
-      for (const cat of Object.keys(categoryTotals)) {
-        if (prevCats[cat]) {
-          const catDiff = ((categoryTotals[cat] - prevCats[cat]) / prevCats[cat]) * 100;
-          if (Math.abs(catDiff) > Math.abs(biggestPct)) {
-            biggestPct = catDiff;
-            biggestChange = cat;
+        // Biggest category change >15% — matches vanilla 4036-4056
+        const prevCats: Record<string, number> = {};
+        for (const e of prevExpenses) {
+          prevCats[e.category] = (prevCats[e.category] ?? 0) + e.amount;
+        }
+        let biggestChange: string | null = null;
+        let biggestPct = 0;
+        for (const cat of Object.keys(categoryTotals)) {
+          if (prevCats[cat]) {
+            const catDiff = ((categoryTotals[cat] - prevCats[cat]) / prevCats[cat]) * 100;
+            if (Math.abs(catDiff) > Math.abs(biggestPct)) {
+              biggestPct = catDiff;
+              biggestChange = cat;
+            }
           }
         }
-      }
-      if (biggestChange && Math.abs(biggestPct) > 15) {
-        monthCompareText += ` ${biggestChange} is ${biggestPct > 0 ? 'up' : 'down'} ${Math.abs(Math.round(biggestPct))}%.`;
+        if (biggestChange && Math.abs(biggestPct) > 15 && Math.abs(biggestPct) <= 200) {
+          monthCompareText += ` ${biggestChange} is ${biggestPct > 0 ? 'up' : 'down'} ${Math.abs(Math.round(biggestPct))}%.`;
+        }
       }
     }
 
