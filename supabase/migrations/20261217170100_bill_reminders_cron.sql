@@ -1,5 +1,5 @@
--- Bill reminders schedule. NOT APPLIED until the owner says yes, and only
--- after the send-bill-reminders function is deployed.
+-- Bill reminders schedule. Applied 17 Dec 2026 with the owner's yes,
+-- after the send-bill-reminders function was deployed.
 --
 -- Same pattern as invoke_send_junior_push: the cron secret comes from the
 -- vault, nothing secret is written here.

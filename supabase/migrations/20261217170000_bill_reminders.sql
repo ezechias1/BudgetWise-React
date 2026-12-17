@@ -1,4 +1,4 @@
--- Bill reminders (phone alerts). NOT APPLIED until the owner says yes.
+-- Bill reminders (phone alerts). Applied to the live database on 17 Dec 2026 with the owner's yes.
 --
 -- 1. Each person's choice of 1, 2 or 3 days' warning (2 by default).
 --    Additive: existing rows get 2, nothing else in user_settings changes.
@@ -18,6 +18,7 @@ create table if not exists public.bill_reminder_log (
   primary key (bill_id, due_date, kind)
 );
 create index if not exists bill_reminder_log_sent_at_idx on public.bill_reminder_log (sent_at);
+create index if not exists bill_reminder_log_user_id_idx on public.bill_reminder_log (user_id);
 alter table public.bill_reminder_log enable row level security;
 revoke all on public.bill_reminder_log from anon, authenticated;
 
