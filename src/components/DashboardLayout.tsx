@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
+import { MobileTabBar } from './MobileTabBar';
 import { AccountPickerModal } from './AccountPickerModal';
 import { useUserSettings } from '@/hooks/useUserSettings';
 import { isProUser } from '@/lib/access';
@@ -37,7 +38,6 @@ import type { Mode } from '@/types';
  * The overlay uses `.active` (vanilla class), not `.visible`.
  */
 export function DashboardLayout() {
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [permissionDismissed, setPermissionDismissed] = useState(false);
   // Whether this device is actually REGISTERED to receive push, which is a
   // different question from whether the browser granted permission — and the
@@ -145,17 +145,41 @@ export function DashboardLayout() {
     setShowAccountPicker(false);
   };
 
-  // Close drawer on navigation + scroll to top of the new page.
+  // Scroll to top of the new page on navigation.
   // Mobile browsers otherwise keep the previous scroll offset, which looks
   // like the new page "opened at the bottom".
   useEffect(() => {
-    setMobileOpen(false);
     // Reset both window and the .main-content container — whichever one
     // is actually the scrollable parent at the current breakpoint.
     window.scrollTo(0, 0);
     const main = document.querySelector('.main-content');
     if (main) main.scrollTop = 0;
   }, [location.pathname]);
+
+  // While typing on a phone, the bottom bar would ride up on top of the
+  // keyboard and cover the field, so hide it while a text field has focus.
+  useEffect(() => {
+    const isField = (el: EventTarget | null) =>
+      el instanceof HTMLElement &&
+      (el.tagName === 'TEXTAREA' ||
+        el.tagName === 'SELECT' ||
+        el.isContentEditable ||
+        (el.tagName === 'INPUT' &&
+          !['button', 'checkbox', 'radio', 'submit', 'reset', 'file', 'range', 'color'].includes(
+            (el as HTMLInputElement).type,
+          )));
+    const onIn = (e: FocusEvent) => {
+      if (isField(e.target)) document.body.classList.add('typing');
+    };
+    const onOut = () => document.body.classList.remove('typing');
+    document.addEventListener('focusin', onIn);
+    document.addEventListener('focusout', onOut);
+    return () => {
+      document.removeEventListener('focusin', onIn);
+      document.removeEventListener('focusout', onOut);
+      document.body.classList.remove('typing');
+    };
+  }, []);
 
   // Parent-only: poll for approval nudges queued by kids. Kids shouldn't
   // poll their parent's notifications (nor would RLS let them).
@@ -280,26 +304,11 @@ export function DashboardLayout() {
         <AccountPickerModal onPick={handlePickAccount} />
       )}
 
-      <Sidebar mobileOpen={mobileOpen} />
+      {/* Desktop keeps the side menu; phones get the bottom bar instead. */}
+      <Sidebar />
+      {user && !kidLoading && !isChild && !showAccountPicker && !pickerPending && <MobileTabBar />}
 
-      {/* Mobile overlay — clicking it closes the drawer (vanilla behavior) */}
-      <div
-        className={`sidebar-overlay ${mobileOpen ? 'active' : ''}`}
-        onClick={() => setMobileOpen(false)}
-      />
-
-      {/* Mobile header — port of dashboard.html lines 200-209 */}
       <div className="mobile-header">
-        <button
-          type="button"
-          className="menu-toggle"
-          onClick={() => setMobileOpen((o) => !o)}
-          aria-label="Toggle menu"
-        >
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M3 12h18M3 6h18M3 18h18" />
-          </svg>
-        </button>
         <span className="mobile-brand">BudgetWise</span>
         <button
           type="button"

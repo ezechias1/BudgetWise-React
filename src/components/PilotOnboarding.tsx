@@ -105,7 +105,7 @@ export function PilotOnboarding({ children }: { children: ReactNode }) {
             <h1 id="onb-title">Which bills go off every month?</h1>
             <p className="pilot-lead">Rent, car, phone, insurance. Add the big ones now, the rest later.</p>
             {!billsAvailable ? (
-              <p className="pilot-small">Bills will be ready soon. You can add them later from the menu.</p>
+              <p className="pilot-small">Bills will be ready soon. You can add them later on the Bills page.</p>
             ) : (
               <>
                 {bills.length > 0 && (

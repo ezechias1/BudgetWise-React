@@ -15,7 +15,7 @@ import { FamilyKidsDropdown } from './FamilyKidsDropdown';
 import { InstallAppCard } from './InstallAppCard';
 import type { Mode } from '@/types';
 
-interface NavEntry {
+export interface NavEntry {
   to: string;
   label: Partial<Record<Mode, string>>;
   fallback: string;
@@ -30,7 +30,7 @@ interface NavEntry {
 
 // Port of the `.sidebar-nav` `<li class="nav-item">` entries from dashboard.html (lines 82-174).
 // Order and visibility rules must match the vanilla site exactly.
-const NAV: NavEntry[] = [
+export const NAV: NavEntry[] = [
   {
     to: '/dashboard',
     fallback: 'Overview',
@@ -318,7 +318,7 @@ const NAV: NavEntry[] = [
 /** Visibility check — matches vanilla `nav-no-*` / `nav-*-only` classes. */
 const JUNIOR_ROUTES = ['/dashboard/junior', '/dashboard/allowances', '/dashboard/chores'];
 
-function isVisible(entry: NavEntry, mode: Mode): boolean {
+export function isVisible(entry: NavEntry, mode: Mode): boolean {
   // Pilot switches (src/lib/features.ts): paused pages stay in the code but
   // leave the menu.
   if (PILOT_HIDDEN_MENU.includes(entry.to)) return false;
@@ -326,6 +326,71 @@ function isVisible(entry: NavEntry, mode: Mode): boolean {
   if (entry.onlyIn && !entry.onlyIn.includes(mode)) return false;
   if (entry.hideIn?.includes(mode)) return false;
   return true;
+}
+
+/** The menu entries this person sees in the current account, in menu order. */
+export function useMenuEntries(): NavEntry[] {
+  const { mode } = useMode();
+  const { user } = useAuth();
+  const userIsAdmin = isAdmin(user);
+  return NAV.filter((n) => n.to !== '/dashboard/admin' || userIsAdmin).filter((n) => isVisible(n, mode));
+}
+
+/** Who is signed in, as the menu shows them: photo or initials, name, plan, log out. */
+export function useSignedInPerson() {
+  const { user, signOut } = useAuth();
+  const { avatarUrl, isProFromSettings } = useUserSettings();
+  const navigate = useNavigate();
+  // Google OAuth users have an avatar in user_metadata; stored avatars in
+  // user_settings override it.
+  const metadataAvatar =
+    (user?.user_metadata?.avatar_url as string | undefined) ??
+    (user?.user_metadata?.picture as string | undefined) ??
+    null;
+  const avatar = avatarUrl || metadataAvatar;
+  const name: string = user?.user_metadata?.full_name ?? user?.email ?? 'User';
+  const initials = (user?.user_metadata?.full_name || user?.email || 'U')
+    .toString()
+    .split(/\s+/)
+    .map((p: string) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+  const logout = async () => {
+    await signOut();
+    navigate('/', { replace: true });
+  };
+  return { avatar, name, initials, isPro: isProUser(isProFromSettings, user), logout };
+}
+
+/** The account types, in the order the switcher lists them. */
+export const MODE_OPTIONS = [
+  { id: 'personal', text: 'Personal', pro: false },
+  { id: 'business', text: 'Business', pro: true },
+  { id: 'family', text: 'Family', pro: true },
+] as const;
+
+export function ModeIcon({ mode, size = 16 }: { mode: Mode; size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      {mode === 'personal' && (
+        <>
+          <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </>
+      )}
+      {mode === 'business' && (
+        <path d="M3 21h18M9 8h1m4 0h1M9 12h1m4 0h1M9 16h1m4 0h1M5 21V5a2 2 0 012-2h10a2 2 0 012 2v16" />
+      )}
+      {mode === 'family' && (
+        <>
+          <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M23 21v-2a4 4 0 00-3-3.87m-4-12a4 4 0 010 7.75" />
+        </>
+      )}
+    </svg>
+  );
 }
 
 interface SidebarProps {
@@ -567,8 +632,12 @@ export function Sidebar({ mobileOpen = false }: SidebarProps) {
           >
             {effectiveAvatar ? '' : initials}
           </div>
-          <span>{user?.user_metadata?.full_name ?? user?.email ?? 'User'}</span>
-          {userIsPro && <span className="pro-badge">PRO</span>}
+          <div className="user-text">
+            <span className="user-name" title={user?.user_metadata?.full_name ?? user?.email ?? 'User'}>
+              {user?.user_metadata?.full_name ?? user?.email ?? 'User'}
+            </span>
+            <span className="user-plan">{userIsPro ? 'Pro plan' : 'Free plan'}</span>
+          </div>
         </div>
 
         <button
