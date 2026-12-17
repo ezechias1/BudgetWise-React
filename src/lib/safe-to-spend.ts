@@ -215,3 +215,47 @@ export function computeSafeToSpend(input: SafeToSpendInput): SafeToSpend {
     status,
   };
 }
+
+export interface UpcomingBill {
+  bill: Bill;
+  dueDate: Date;
+  /** Whole days from today (0 = today). Never below 0 here. */
+  inDays: number;
+}
+
+/**
+ * The next few bills still to go off, soonest first, for the home block.
+ * Late bills are left out because the block already flags them. A bill
+ * already paid this cycle shows at its next date, so the list doesn't run
+ * dry near the end of a cycle.
+ */
+export function upcomingBills(
+  bills: Bill[],
+  cycle: PayCycle,
+  today: Date,
+  expenses: Expense[] = [],
+  limit = 3,
+): UpcomingBill[] {
+  const t = startOfDay(today);
+  const out: UpcomingBill[] = [];
+  for (const bill of bills) {
+    if (!bill.due_day) continue;
+    const st = billState(bill, cycle, t, expenses);
+    let date: Date | null = null;
+    if (st.kind === 'due') {
+      if (st.inDays < 0) continue;
+      date = st.date;
+    } else if (st.kind === 'none') {
+      date = st.date;
+    } else {
+      // Paid: the next time it goes off after this payment.
+      const after = new Date(st.date.getFullYear(), st.date.getMonth(), st.date.getDate() + 1);
+      date = nextDueDate(bill, after < t ? t : after);
+      if (date < t) continue;
+    }
+    out.push({ bill, dueDate: date, inDays: daysBetween(t, date) });
+  }
+  return out
+    .sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime() || a.bill.name.localeCompare(b.bill.name))
+    .slice(0, limit);
+}

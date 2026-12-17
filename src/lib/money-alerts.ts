@@ -27,7 +27,11 @@ export interface MoneyAlert {
 
 const DATE_FMT: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
 
-export function buildMoneyAlerts(s: SafeToSpend, currency: string): MoneyAlert[] {
+/**
+ * reminderDays is the person's choice (1, 2 or 3): a bill shows up here
+ * that many days ahead, the same as the phone reminder.
+ */
+export function buildMoneyAlerts(s: SafeToSpend, currency: string, reminderDays = 2): MoneyAlert[] {
   const alerts: MoneyAlert[] = [];
   if (s.status === 'short') {
     alerts.push({
@@ -45,7 +49,7 @@ export function buildMoneyAlerts(s: SafeToSpend, currency: string): MoneyAlert[]
           ? 'is due today'
           : d.inDays === 1
             ? 'is due tomorrow'
-            : d.inDays <= 2
+            : d.inDays <= reminderDays
               ? `is due in ${d.inDays} days`
               : null;
     if (!when) continue;

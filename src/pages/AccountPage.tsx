@@ -14,6 +14,7 @@ import { ENABLE_PRO_SYSTEM, isAdmin, isProUser } from '@/lib/access';
 import { useLinkedAccounts } from '@/hooks/useLinkedAccounts';
 import { IncomeRoutingModal } from '@/components/IncomeRoutingModal';
 import { disablePush, enablePush, getPushStatus, type PushStatus } from '@/lib/push-subscription';
+import { useBillReminderDays, type ReminderDays } from '@/hooks/useBillReminderDays';
 
 // -------- Achievements (mirrors js/app.js:4261 achievementDefs) --------
 interface AchievementDef {
@@ -247,6 +248,7 @@ export default function AccountPage() {
   // Push notifications (Junior Phase 5).
   const [pushStatus, setPushStatus] = useState<PushStatus | null>(null);
   const [pushBusy, setPushBusy] = useState(false);
+  const reminder = useBillReminderDays();
   useEffect(() => {
     void getPushStatus().then(setPushStatus);
   }, []);
@@ -1388,6 +1390,34 @@ export default function AccountPage() {
                 </span>
               </div>
             )}
+            <div className="account-row reminder-row">
+              <span className="account-label" id="reminder-days-label">
+                Bill reminders
+              </span>
+              <div className="reminder-days" role="radiogroup" aria-labelledby="reminder-days-label">
+                {([1, 2, 3] as ReminderDays[]).map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    role="radio"
+                    aria-checked={reminder.days === n}
+                    className={`reminder-day${reminder.days === n ? ' is-on' : ''}`}
+                    onClick={() => void reminder.update(n)}
+                  >
+                    {n} {n === 1 ? 'day' : 'days'}
+                  </button>
+                ))}
+              </div>
+              <p className="reminder-hint">
+                {`We'll remind you ${reminder.days} ${reminder.days === 1 ? 'day' : 'days'} before a bill is due, and once more on the day if it isn't marked paid.`}
+                {pushStatus && !pushStatus.subscribed ? ' Turn on push notifications above to get them.' : ''}
+              </p>
+              {reminder.error && (
+                <p className="auth-error" role="alert">
+                  {reminder.error}
+                </p>
+              )}
+            </div>
           </div>
         </div>
 

@@ -78,6 +78,9 @@ self.addEventListener('push', (event) => {
         icon: '/icons/icon-192.png',
         badge: '/icons/icon-192.png',
         data: payload.url || '/',
+        // Same tag as the in-app alert for the same bill, so the phone
+        // shows one notification, not two.
+        ...(payload.tag ? { tag: payload.tag } : {}),
       }),
     );
   } catch {

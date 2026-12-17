@@ -5,7 +5,8 @@ import { BottomSheet } from './BottomSheet';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBills } from '@/hooks/useBills';
 import { usePilotSettings } from '@/hooks/usePilotSettings';
-import { computeSafeToSpend, monthOf } from '@/lib/safe-to-spend';
+import { useBillReminderDays } from '@/hooks/useBillReminderDays';
+import { computeSafeToSpend, monthOf, upcomingBills } from '@/lib/safe-to-spend';
 import { buildMoneyAlerts, notifyOncePerDay } from '@/lib/money-alerts';
 import { formatCurrency, todayIso } from '@/lib/format';
 import type { Bill, Expense, NewExpense } from '@/types';
@@ -36,6 +37,7 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
   const { user } = useAuth();
   const { settings } = usePilotSettings();
   const { bills, updateBill } = useBills();
+  const { days: reminderDays } = useBillReminderDays();
   const [payingId, setPayingId] = useState<string | null>(null);
   const payingRef = useRef(false); // blocks a second fast tap before state updates
   const [payError, setPayError] = useState('');
@@ -73,7 +75,11 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
       }),
     [settings.paydayDay, income, savingsGoal, expenses, bills],
   );
-  const alerts = useMemo(() => buildMoneyAlerts(s, currency), [s, currency]);
+  const alerts = useMemo(() => buildMoneyAlerts(s, currency, reminderDays), [s, currency, reminderDays]);
+  const nextBills = useMemo(
+    () => upcomingBills(bills, s.cycle, new Date(), expenses, 3),
+    [bills, s.cycle, expenses],
+  );
 
   useEffect(() => {
     if (!user || alerts.length === 0) return;
@@ -119,6 +125,19 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
           </span>
           <span className="sts-amount">{amount}</span>
           <span className="sts-sub">{subline}</span>
+          {nextBills.length > 0 && (
+            <span className="sts-next">
+              <span className="sts-next-title">Next bills</span>
+              {nextBills.map((b) => (
+                <span key={b.bill.id} className="sts-next-row">
+                  <span className="sts-next-name">{b.bill.name}</span>
+                  <span className="sts-next-meta">
+                    {formatCurrency(Number(b.bill.amount), currency)} · {whenText(b.inDays, b.dueDate)}
+                  </span>
+                </span>
+              ))}
+            </span>
+          )}
           {lateCount > 0 && (
             <span className="sts-flag">
               <span className="sts-flag-dot" aria-hidden="true" />
@@ -236,6 +255,14 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
       </BottomSheet>
     </>
   );
+}
+
+/** "today", "tomorrow", "in 3 days", or a date once it's more than a week off. */
+function whenText(inDays: number, date: Date): string {
+  if (inDays <= 0) return 'today';
+  if (inDays === 1) return 'tomorrow';
+  if (inDays <= 7) return `in ${inDays} days`;
+  return date.toLocaleDateString(undefined, DATE_FMT);
 }
 
 /** A minus sign before an amount taken off, but not before zero. */
