@@ -201,6 +201,64 @@ export default function HelpPage() {
         <h2 className="help-section-title">Family Features</h2>
         <div className="help-card">
           <div className="help-card-icon"><HelpIcon name="family" /></div>
+          <h3>Moving from single to a family</h3>
+          <p>
+            Started on Personal and now sharing a home? One of you opens{' '}
+            <strong>Spending Tracker</strong> in Family and sends the invite code or link. The other
+            person taps it, and you <strong>approve</strong> them as your partner or a parent. From
+            then on BudgetWise opens in Family for both of you. Your Personal account is still one
+            tap away in the account switch.
+          </p>
+        </div>
+        <div className="help-card">
+          <div className="help-card-icon"><HelpIcon name="cash" /></div>
+          <h3>Shared bills</h3>
+          <p>
+            After you join, BudgetWise asks which of your Personal bills you now share, like rent.
+            Tick the ones to move; <strong>nothing moves unless you tick it</strong>. Shared bills
+            sit on the Family Bills page, both of you can mark them paid, and{' '}
+            <strong>both phones get the bill reminders</strong>. You can move another bill later from
+            the Bills page.
+          </p>
+        </div>
+        <div className="help-card">
+          <div className="help-card-icon"><HelpIcon name="report" /></div>
+          <h3>Income: together and your own</h3>
+          <p>
+            Each person sets their own Family income. The Family income card shows the{' '}
+            <strong>combined</strong> total, and <strong>Each person</strong> shows what each of you
+            brings in. Safe to spend in Family uses the combined amount.
+          </p>
+        </div>
+        <div className="help-card">
+          <div className="help-card-icon"><HelpIcon name="eye" /></div>
+          <h3>What stays private</h3>
+          <p>
+            In Family you both see only <strong>Family</strong> spending and bills. What you spend
+            and the bills you keep in your Personal account stay private to you.
+          </p>
+        </div>
+        <div className="help-card">
+          <div className="help-card-icon"><HelpIcon name="trophy" /></div>
+          <h3>Family Goals</h3>
+          <p>
+            Save together as a family for something special — a holiday, new TV, etc. Each member
+            can contribute, and you'll see who contributed what.
+          </p>
+        </div>
+        <div className="help-card">
+          <div className="help-card-icon"><HelpIcon name="check" /></div>
+          <h3>Leaving a family</h3>
+          <p>
+            Open Spending Tracker and tap <strong>Leave this family</strong>. Shared bills and spending
+            stay with the family, and your Personal account becomes your main one again. The person
+            who started the family can also remove someone.
+          </p>
+        </div>
+        {JUNIOR_ENABLED && (
+          <>
+        <div className="help-card">
+          <div className="help-card-icon"><HelpIcon name="family" /></div>
           <h3>Family Members</h3>
           <p>
             Add everyone in your household — parents, teens, and kids. Each member gets their own
@@ -223,14 +281,6 @@ export default function HelpPage() {
           <p>
             Assign chores with cash rewards to motivate the family. When a chore is marked
             complete, the reward gets added to that member's allowance automatically.
-          </p>
-        </div>
-        <div className="help-card">
-          <div className="help-card-icon"><HelpIcon name="trophy" /></div>
-          <h3>Family Goals</h3>
-          <p>
-            Save together as a family for something special — a holiday, new TV, etc. Each member
-            can contribute, and you'll see who contributed what.
           </p>
         </div>
         <div className="help-card">
@@ -265,17 +315,8 @@ export default function HelpPage() {
             kids about saving, spending wisely, and earning.
           </p>
         </div>
-        <div className="help-card">
-          <div className="help-card-icon"><HelpIcon name="eye" /></div>
-          <h3>Spending Tracker</h3>
-          <p>
-            Track real spending from family members who also have BudgetWise. As a parent:{' '}
-            <strong>generate an invite code</strong> and share it. Members enter the code to link,
-            then you <strong>approve</strong> them. Members choose to{' '}
-            <strong>share all spending or specific categories only</strong>. Their expenses appear
-            in your live feed. Members can unlink at any time.
-          </p>
-        </div>
+          </>
+        )}
 
         {JUNIOR_ENABLED && (
           <>

@@ -27,6 +27,7 @@ import { FamilyIncomeCard } from '@/components/overview/FamilyIncomeCard';
 import { CrossModeDepositBanner } from '@/components/CrossModeDepositBanner';
 import { OnboardingTour } from '@/components/OnboardingTour';
 import { SafeToSpendCard } from '@/components/SafeToSpendCard';
+import { FamilyMoveBills } from '@/components/family/FamilyMoveBills';
 import { OverviewSkeleton } from '@/components/Skeleton';
 import { supabase } from '@/lib/supabase';
 import { reportWriteFailure } from '@/lib/db';
@@ -61,12 +62,16 @@ function firstName(fullName: string | undefined, email: string | undefined): str
  */
 export default function OverviewPage() {
   const navigate = useNavigate();
-  const stats = useOverviewStats();
+  const { mode } = useMode();
+  // Household income per partner. No-ops outside Family mode.
+  const familyIncome = useFamilyIncome();
+  const stats = useOverviewStats(
+    mode === 'family' && familyIncome.hasPartners ? familyIncome.combined : null,
+  );
   // Deliberately taken off `stats` rather than from a second useExpenses():
   // the page renders `stats` exclusively, so mutating a different instance
   // left every write on this page looking like it had done nothing.
   const { addExpense, moveExpense, deleteExpense, refresh } = stats;
-  const { mode } = useMode();
   const { user } = useAuth();
   const { companyName, familyName, currency: userCurrency } = useUserSettings();
   const {
@@ -74,8 +79,6 @@ export default function OverviewPage() {
     totalBalance: bankTotalBalance,
     crossModeAccounts,
   } = useLinkedAccounts();
-  // Household income per partner. No-ops outside Family mode.
-  const familyIncome = useFamilyIncome();
   const userFirstName = firstName(
     user?.user_metadata?.full_name as string | undefined,
     user?.email,
@@ -357,10 +360,12 @@ export default function OverviewPage() {
 
         {/* Pilot home number: safe to spend until payday. Business mode
             keeps its own dashboard. */}
+        {mode === 'family' && <FamilyMoveBills variant="prompt" />}
+
         {mode !== 'business' && (
           <SafeToSpendCard
             expenses={stats.expenses}
-            income={mode === 'family' && familyIncome.hasPartners ? familyIncome.combined : stats.income}
+            income={stats.income}
             savingsGoal={stats.savingsGoal}
             currency={stats.currency}
             onAddCash={() => setModalOpen(true)}

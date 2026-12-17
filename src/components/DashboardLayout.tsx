@@ -5,6 +5,7 @@ import { MobileTabBar } from './MobileTabBar';
 import { AccountPickerModal } from './AccountPickerModal';
 import { useUserSettings } from '@/hooks/useUserSettings';
 import { isProUser } from '@/lib/access';
+import { familyIsMain } from '@/lib/family-home';
 import { useAutoJoinFamily } from '@/hooks/useAutoJoinFamily';
 import { readStashedInvite } from '@/lib/family-invite';
 import { useJoinConfirmations } from '@/hooks/useJoinConfirmations';
@@ -114,21 +115,30 @@ export function DashboardLayout() {
   }, [user]);
 
   useEffect(() => {
-    if (!pickerPending || settingsLoading) return;
-    setPickerPending(false);
+    if (!pickerPending || settingsLoading || !user) return;
     // Someone arriving on an invite link has already chosen — asking which
     // account to open would be a question they can't meaningfully answer,
     // in front of a household they haven't joined yet. useAutoJoinFamily
     // sets the mode for them.
     if (fromInvite) {
+      setPickerPending(false);
       return;
     }
-    if (userIsPro) {
-      setShowAccountPicker(true);
-    } else {
-      setMode('personal');
-    }
-  }, [pickerPending, settingsLoading, userIsPro, setMode, fromInvite]);
+    let cancelled = false;
+    // Once someone is in a family as its owner, a partner or a parent,
+    // Family is their main account: open there, no question. Personal is
+    // still one tap away in the account switch.
+    void familyIsMain(user.id).then((isMain) => {
+      if (cancelled) return;
+      setPickerPending(false);
+      if (isMain) setMode('family');
+      else if (userIsPro) setShowAccountPicker(true);
+      else setMode('personal');
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [pickerPending, settingsLoading, userIsPro, setMode, fromInvite, user]);
 
   const handlePickAccount = (m: Mode) => {
     setMode(m);

@@ -2,10 +2,20 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMode } from '@/contexts/ModeContext';
+import { useFamilyGroupId } from '@/hooks/useFamilyMembers';
+import { BILLS_CHANGED_EVENT } from '@/lib/family-home';
 import type { Bill, NewBill } from '@/types';
 
 /**
  * The current user's bills for the current mode.
+ *
+ * Family mode is the household's list: every bill tagged with the family
+ * group (whoever added it), plus any of this person's own Family bills that
+ * aren't tagged yet. Once the group is known those get tagged, so a bill
+ * added while a join was still waiting for approval isn't left out. Bills a
+ * person added and then left behind when they left the family stay with the
+ * family and drop out of their own list. Who may see or change each row is
+ * still decided by the database rules.
  *
  * `available` is false when the bills table isn't in the database yet (the
  * pilot migration hasn't been applied); callers show a short note instead
@@ -14,24 +24,37 @@ import type { Bill, NewBill } from '@/types';
 export function useBills() {
   const { user } = useAuth();
   const { mode } = useMode();
+  const groupId = useFamilyGroupId();
   const [bills, setBills] = useState<Bill[]>([]);
   const [loading, setLoading] = useState(true);
   const [available, setAvailable] = useState(true);
 
   const fetchBills = useCallback(async (): Promise<Bill[] | null> => {
     if (!user) return [];
-    const { data, error } = await supabase
-      .from('bills')
-      .select('*')
-      .eq('user_id', user.id)
-      .eq('account_mode', mode)
-      .order('due_day', { ascending: true });
+    if (mode === 'family' && groupId) {
+      // Tag this person's untagged Family bills with the household. Best
+      // effort: if it fails they still show below as their own.
+      await supabase
+        .from('bills')
+        .update({ group_id: groupId })
+        .eq('user_id', user.id)
+        .eq('account_mode', 'family')
+        .is('group_id', null);
+    }
+    let query = supabase.from('bills').select('*').eq('account_mode', mode);
+    if (mode === 'family' && groupId) {
+      query = query.or(`group_id.eq.${groupId},and(user_id.eq.${user.id},group_id.is.null)`);
+    } else {
+      query = query.eq('user_id', user.id);
+      if (mode === 'family') query = query.is('group_id', null);
+    }
+    const { data, error } = await query.order('due_day', { ascending: true });
     if (error) {
       console.warn('[bills] read failed:', error.message);
       return null;
     }
     return (data ?? []) as Bill[];
-  }, [user, mode]);
+  }, [user, mode, groupId]);
 
   useEffect(() => {
     if (!user) return;
@@ -54,17 +77,30 @@ export function useBills() {
     setBills(rows ?? []);
   }, [fetchBills]);
 
+  // Another part of the page moved bills (the Family move card): re-read.
+  useEffect(() => {
+    const onChange = () => void refresh();
+    window.addEventListener(BILLS_CHANGED_EVENT, onChange);
+    return () => window.removeEventListener(BILLS_CHANGED_EVENT, onChange);
+  }, [refresh]);
+
   const addBill = useCallback(
     async (input: NewBill): Promise<{ error: string | null }> => {
       if (!user) return { error: 'Not signed in' };
       const { error } = await supabase
         .from('bills')
-        .insert({ ...input, name: input.name.trim(), user_id: user.id, account_mode: mode });
+        .insert({
+          ...input,
+          name: input.name.trim(),
+          user_id: user.id,
+          account_mode: mode,
+          ...(mode === 'family' && groupId ? { group_id: groupId } : {}),
+        });
       if (error) return { error: error.message };
       await refresh();
       return { error: null };
     },
-    [user, mode, refresh],
+    [user, mode, groupId, refresh],
   );
 
   const updateBill = useCallback(
@@ -73,8 +109,7 @@ export function useBills() {
       const { error } = await supabase
         .from('bills')
         .update(patch)
-        .eq('id', id)
-        .eq('user_id', user.id);
+        .eq('id', id);
       if (error) return { error: error.message };
       await refresh();
       return { error: null };
@@ -85,7 +120,7 @@ export function useBills() {
   const deleteBill = useCallback(
     async (id: string) => {
       if (!user) return { error: 'Not signed in' };
-      const { error } = await supabase.from('bills').delete().eq('id', id).eq('user_id', user.id);
+      const { error } = await supabase.from('bills').delete().eq('id', id);
       if (error) return { error: error.message };
       await refresh();
       return { error: null };

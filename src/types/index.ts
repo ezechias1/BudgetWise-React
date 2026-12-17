@@ -119,6 +119,8 @@ export interface Bill {
   category: string;
   /** 'YYYY-MM' of the last month this bill was marked paid, or null. */
   last_paid_month: string | null;
+  /** The family group a Family bill is shared with, or null. */
+  group_id?: string | null;
   created_at: string;
 }
 

@@ -31,7 +31,7 @@ export function FamilyIncomeCard({ family, currency, fallbackIncome }: Props) {
   const showing = showToggle && view === 'individual';
 
   return (
-    <div className="stat-card">
+    <div className="stat-card family-income-card">
       <div className="stat-icon stat-green">
         <svg
           viewBox="0 0 24 24"
@@ -47,7 +47,7 @@ export function FamilyIncomeCard({ family, currency, fallbackIncome }: Props) {
       <div className="stat-info" style={{ minWidth: 0, flex: 1 }}>
         <span
           className="stat-label"
-          style={{ display: 'flex', alignItems: 'center', gap: 8 }}
+          style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '4px 8px' }}
         >
           Family Income
           {showToggle && (

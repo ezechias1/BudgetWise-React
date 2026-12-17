@@ -7,6 +7,7 @@ import { BillForm } from '@/components/BillForm';
 import { UndoToast } from '@/components/UndoToast';
 import { useHiddenSuggestions } from '@/hooks/useHiddenSuggestions';
 import { PaydayPicker } from '@/components/PaydayPicker';
+import { FamilyMoveBills } from '@/components/family/FamilyMoveBills';
 import { formatCurrency, todayIso } from '@/lib/format';
 import { billState, monthOf, payCycle, type BillState } from '@/lib/safe-to-spend';
 import type { Bill } from '@/types';
@@ -185,6 +186,8 @@ export default function BillsPage() {
       </div>
 
       {message && <p className="auth-error" role="alert">{message}</p>}
+
+      {available && <FamilyMoveBills variant="page" />}
 
       {adding && (
         <div className="chart-card">

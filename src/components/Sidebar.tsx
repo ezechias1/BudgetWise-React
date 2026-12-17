@@ -367,7 +367,7 @@ export function useSignedInPerson() {
 export const MODE_OPTIONS = [
   { id: 'personal', text: 'Personal', pro: false },
   { id: 'business', text: 'Business', pro: true },
-  { id: 'family', text: 'Family', pro: true },
+  { id: 'family', text: 'Family', pro: false },
 ] as const;
 
 export function ModeIcon({ mode, size = 16 }: { mode: Mode; size?: number }) {
@@ -521,7 +521,7 @@ export function Sidebar({ mobileOpen = false }: SidebarProps) {
               [
                 { id: 'personal', text: 'Personal', pro: false },
                 { id: 'business', text: 'Business', pro: true },
-                { id: 'family', text: 'Family', pro: true },
+                { id: 'family', text: 'Family', pro: false },
               ] as const
             ).map((opt) => {
               const open = isModeAvailable(opt.id);

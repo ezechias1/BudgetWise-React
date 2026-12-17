@@ -61,7 +61,12 @@ function dedupeRecent(list: Expense[]): Expense[] {
  * Keeps the page component pure rendering and keeps computations in one
  * place so savings/balance/spent can be reused by other pages.
  */
-export function useOverviewStats(): OverviewStats {
+/**
+ * `householdIncome`: in Family mode with partners, the combined income of
+ * everyone in the family, so every number on the page (income left, the
+ * budget ring, the trend) uses the same figure as Safe to spend.
+ */
+export function useOverviewStats(householdIncome?: number | null): OverviewStats {
   const {
     expenses,
     loading: expensesLoading,
@@ -70,7 +75,8 @@ export function useOverviewStats(): OverviewStats {
     moveExpense,
     refresh,
   } = useExpenses();
-  const { currency, income, savingsGoal, loading: settingsLoading } = useUserSettings();
+  const { currency, income: ownIncome, savingsGoal, loading: settingsLoading } = useUserSettings();
+  const income = householdIncome ?? ownIncome;
 
   return useMemo(() => {
     const currentKey = monthKey();
