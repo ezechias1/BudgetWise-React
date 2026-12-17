@@ -2,7 +2,7 @@
 // Machine-written by Claude, not yet checked by a native speaker.
 export const fr: Record<string, string> = {
   " Turn on push notifications above to get them.": " Activez les notifications poussées ci-dessus pour les recevoir.",
-  " and ": " et ",
+  " and ": " et notre ",
   " — you can see contributions and payouts now.": " – vous voyez maintenant les cotisations et les versements.",
   " — you can see the shared budget and bills now.": " – vous voyez maintenant le budget partagé et les factures.",
   "% · Give": "% · Donner",
@@ -1186,4 +1186,6 @@ export const fr: Record<string, string> = {
   "Multi-currency support": "Plusieurs devises",
   "Real-time exchange rates": "Taux de change en temps réel",
   ".": ".",
+  "Germany": "Allemagne",
+  "United States": "États-Unis",
 };

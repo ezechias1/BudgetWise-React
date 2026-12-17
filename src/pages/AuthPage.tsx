@@ -604,7 +604,7 @@ export default function AuthPage() {
                     {!PILOT_COUNTRY && <option value="">{t("Select your country")}</option>}
                     {COUNTRIES.filter((c) => !PILOT_COUNTRY || c.code === PILOT_COUNTRY).map((c) => (
                       <option key={c.code} value={c.code}>
-                        {c.name}
+                        {t(c.name)}
                       </option>
                     ))}
                   </select>

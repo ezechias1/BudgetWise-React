@@ -1186,4 +1186,6 @@ export const de: Record<string, string> = {
   "Multi-currency support": "Mehrere Währungen",
   "Real-time exchange rates": "Aktuelle Wechselkurse",
   ".": " zu.",
+  "Germany": "Deutschland",
+  "United States": "Vereinigte Staaten",
 };
