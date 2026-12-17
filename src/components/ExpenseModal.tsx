@@ -13,7 +13,7 @@ import { reportWriteFailure } from '@/lib/db';
 import { isPendingTripReview } from '@/lib/trip-review';
 import { TripExpenseReviewPrompt } from '@/components/TripExpenseReviewPrompt';
 import type { Expense, NewExpense } from '@/types';
-import { MAX_AMOUNT } from '@/lib/money-input';
+import { amountProblem, parseAmount } from '@/lib/money-input';
 import { useSingleFlight } from '@/hooks/useSingleFlight';
 
 interface Props {
@@ -170,25 +170,25 @@ export function ExpenseModal({
   };
 
   const submitExpense = async () => {
-    const parsedAmount = parseFloat(amount);
-    if (!category || !description || Number.isNaN(parsedAmount) || !date) {
+    const cleanDescription = description.trim();
+    if (!category || !cleanDescription || !amount.trim() || !date) {
       setError('Please fill in every field.');
       return;
     }
     if (submitting) return;
-    if (parsedAmount <= 0) {
-      setError('Enter an amount above zero.');
+    // Same reading as the bill and income forms: "1 500", "1,500.50" and
+    // "12,50" work; "1500abc" or "0.004" are pointed out, not guessed at.
+    const problem = amountProblem(amount);
+    if (problem) {
+      setError(problem);
       return;
     }
-    if (parsedAmount > MAX_AMOUNT) {
-      setError('That amount looks too big. Check it and try again.');
-      return;
-    }
+    const parsedAmount = parseAmount(amount) as number;
     setSubmitting(true);
     setError(null);
     const { error: insertErr, expense } = await onSubmit({
       category,
-      description,
+      description: cleanDescription,
       amount: Math.round(parsedAmount * 100) / 100,
       date,
       recurring,
@@ -305,13 +305,13 @@ export function ExpenseModal({
           <div className="field">
             <label>Amount</label>
             <input
-              type="number"
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               required
               placeholder="0.00"
-              min="0"
-              step="0.01"
             />
           </div>
           <div className="field">

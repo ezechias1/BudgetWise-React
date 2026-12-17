@@ -9,10 +9,12 @@ interface Props {
   submitLabel: string;
   onSubmit: (bill: NewBill) => Promise<{ error: string | null }>;
   onCancel?: () => void;
+  /** Names of the other bills, so two bills can't share a name. */
+  takenNames?: string[];
 }
 
 /** Name, amount, day it goes off, category. Used by the Bills page and setup. */
-export function BillForm({ initial, submitLabel, onSubmit, onCancel }: Props) {
+export function BillForm({ initial, submitLabel, onSubmit, onCancel, takenNames = [] }: Props) {
   const { categories } = useCategories();
   const [name, setName] = useState(initial?.name ?? '');
   const [amount, setAmount] = useState(initial?.amount ? String(initial.amount) : '');
@@ -29,6 +31,12 @@ export function BillForm({ initial, submitLabel, onSubmit, onCancel }: Props) {
 
   const save = async () => {
     if (!name.trim()) return setError('Give the bill a name.');
+    // Paying a bill is matched by its name, so two bills with one name
+    // would both look paid after paying one of them.
+    const wanted = name.trim().toLowerCase();
+    if (takenNames.some((n) => n.trim().toLowerCase() === wanted)) {
+      return setError(`You already have a bill called ${name.trim()}. Give this one its own name, like ${name.trim()} (car).`);
+    }
     const problem = amountProblem(amount);
     if (problem) return setError(problem);
     const value = parseAmount(amount) as number;
