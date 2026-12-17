@@ -345,7 +345,7 @@ export default function AuthPage() {
             ].map((text) => (
               <div className="feature-item" key={text}>
                 <div className="feature-dot" />
-                <span>{text}</span>
+                <span>{t(text)}</span>
               </div>
             ))}
           </div>
@@ -707,7 +707,7 @@ export default function AuthPage() {
                 {tab === 'signup' ? t("By creating an account you agree to our ") : t("By signing in you agree to our ")}
                 <a href="/terms.html">{t("Terms of Service")}</a>
                 {t(" and ")}
-                <a href="/privacy.html">{t("Privacy Policy")}</a>.
+                <a href="/privacy.html">{t("Privacy Policy")}</a>{/* end of the terms sentence: German needs " zu." */ t(".")}
               </p>
             )}
           </div>

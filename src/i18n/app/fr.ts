@@ -1181,4 +1181,9 @@ export const fr: Record<string, string> = {
   "★ Main": "★ Principal",
   "★ Set Main": "★ Définir comme principal",
   "🎉 Wish achieved! You saved enough for": "🎉 Souhait réalisé! Vous avez assez épargné pour",
+  "Visual spending breakdowns": "Vos dépenses en un coup d’œil",
+  "Smart savings recommendations": "Conseils d’épargne intelligents",
+  "Multi-currency support": "Plusieurs devises",
+  "Real-time exchange rates": "Taux de change en temps réel",
+  ".": ".",
 };
