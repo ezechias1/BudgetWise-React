@@ -9,6 +9,7 @@ import {
   setLang,
   setMarket,
 } from '@/lib/market';
+import { DEMO_MODE, resetDemoData, setDemoMode } from '@/lib/demo';
 
 /**
  * The country switch for the TEST COPY only (never in the live app).
@@ -65,9 +66,27 @@ export function MarketSwitch() {
               </div>
             </>
           )}
+          <p className="market-switch-title">Demo mode</p>
+          <div className="market-switch-grid">
+            <button
+              type="button"
+              className={`market-switch-btn${DEMO_MODE ? ' active' : ''}`}
+              aria-pressed={DEMO_MODE}
+              onClick={() => setDemoMode(!DEMO_MODE)}
+            >
+              {DEMO_MODE ? 'Demo is on: turn off' : 'Open the demo'}
+            </button>
+            {DEMO_MODE && (
+              <button type="button" className="market-switch-btn" onClick={resetDemoData}>
+                Start the demo again
+              </button>
+            )}
+          </div>
           <p className="market-switch-note">
-            Only on this device. Nothing is saved to your account. Money shows in{' '}
-            {current.currency}.
+            {DEMO_MODE
+              ? 'Demo: a made-up person with made-up money. Nothing touches the real database. '
+              : 'Only on this device. Nothing is saved to your account. '}
+            Money shows in {current.currency}.
           </p>
         </div>
       )}
@@ -78,7 +97,7 @@ export function MarketSwitch() {
         onClick={() => setOpen((o) => !o)}
       >
         <span aria-hidden="true">{current.flag}</span>
-        <span>TEST · {current.code}{current.langs.length > 1 ? ` · ${lang.toUpperCase()}` : ''}</span>
+        <span>{DEMO_MODE ? 'DEMO' : 'TEST'} · {current.code}{current.langs.length > 1 ? ` · ${lang.toUpperCase()}` : ''}</span>
       </button>
     </div>
   );
