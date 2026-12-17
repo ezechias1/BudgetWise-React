@@ -1,3 +1,4 @@
+import { plainError } from '@/lib/db';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useBills } from '@/hooks/useBills';
 import { useExpenses } from '@/hooks/useExpenses';
@@ -117,7 +118,7 @@ export default function BillsPage() {
     const claim = await claimPaid(bill.id, monthOf(state.date));
     if (claim.error) {
       setBusyId(null);
-      setMessage(`Couldn't mark it paid: ${claim.error}`);
+      setMessage(`Couldn't mark it paid: ${plainError(claim.error)}`);
       return;
     }
     if (!claim.claimed) {
@@ -136,7 +137,7 @@ export default function BillsPage() {
       if (error) {
         await updateBill(bill.id, { last_paid_month: claim.previous });
         setBusyId(null);
-        setMessage(`Couldn't log the payment: ${error}`);
+        setMessage(`Couldn't log the payment: ${plainError(error)}`);
         return;
       }
     }

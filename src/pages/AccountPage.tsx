@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent 
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { ok } from '@/lib/db';
+import { amountProblem, parseAmount } from '@/lib/money-input';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMode } from '@/contexts/ModeContext';
 import { useTheme } from '@/contexts/ThemeContext';
@@ -843,14 +844,23 @@ export default function AccountPage() {
 
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
-    setSaving(true);
     setSaveMsg(null);
-    const newIncome = parseFloat(incomeInput) || 0;
+    // Same reading as onboarding: a typo or a minus sign is pointed out,
+    // never saved as an income of 0 or below zero.
+    for (const [label, raw] of [['Monthly income', incomeInput], ['Savings goal', goalInput]] as const) {
+      const problem = raw.trim() ? amountProblem(raw, { allowZero: true }) : '';
+      if (problem) {
+        setSaveMsg({ text: `${label}: ${problem}`, ok: false });
+        return;
+      }
+    }
+    setSaving(true);
+    const newIncome = parseAmount(incomeInput) ?? 0;
     const incomeChanged = newIncome !== income && newIncome > 0;
     const { error } = await updateSettings({
       currency: currencyInput,
       income: newIncome,
-      savings_goal: parseFloat(goalInput) || 0,
+      savings_goal: parseAmount(goalInput) ?? 0,
     });
     setSaving(false);
     setSaveMsg(
@@ -1273,23 +1283,21 @@ export default function AccountPage() {
             <div className="field">
               <label>Monthly Income</label>
               <input
-                type="number"
+                type="text"
+                inputMode="decimal"
                 value={incomeInput}
                 onChange={(e) => setIncomeInput(e.target.value)}
                 placeholder="e.g. 25000"
-                min="0"
-                step="0.01"
               />
             </div>
             <div className="field">
               <label>Monthly Savings Goal</label>
               <input
-                type="number"
+                type="text"
+                inputMode="decimal"
                 value={goalInput}
                 onChange={(e) => setGoalInput(e.target.value)}
                 placeholder="e.g. 5000"
-                min="0"
-                step="0.01"
               />
             </div>
             {saveMsg && (

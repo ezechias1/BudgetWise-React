@@ -1,3 +1,4 @@
+import { plainError } from '@/lib/db';
 import { ordinal } from './BillForm';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -71,7 +72,7 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
     }
     payingRef.current = false;
     setPayingId(null);
-    if (err) setPayError(`Couldn't mark ${bill.name} paid: ${err}`);
+    if (err) setPayError(`Couldn't mark ${bill.name} paid: ${plainError(err)}`);
   };
 
   const s = useMemo(
