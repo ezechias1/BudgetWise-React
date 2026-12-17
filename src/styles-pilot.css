@@ -751,3 +751,12 @@ body.light .family-role-select option { background: #fff; color: #111; }
   .sidebar .install-card-head { margin-bottom: 8px; }
   .sidebar .nav-item { padding-top: 10px; padding-bottom: 10px; }
 }
+/* The page title uses see-through gradient text, which made the "Beta"
+   word inside its badge invisible (empty orange pill on Bank Connect). */
+.page-header .beta-tag,
+h1 .beta-tag,
+h2 .beta-tag {
+  -webkit-text-fill-color: #fff;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+}

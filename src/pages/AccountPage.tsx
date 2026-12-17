@@ -1093,8 +1093,8 @@ export default function AccountPage() {
                   </p>
                 )}
                 <p>
-                  Everything is unlocked — Business &amp; Family modes, bank sync,
-                  alerts, and priority support.
+                  Everything is unlocked: Family mode, bank statement import, bill
+                  alerts and priority support.
                 </p>
               </div>
             </div>
