@@ -4,7 +4,7 @@
 // 20261217170000_bill_reminders_cron.sql). Each run works out, for every
 // person with push turned on, which bills need a reminder today (see
 // plan.ts), and sends each one at most once: bill_reminder_log holds a row
-// per bill, due date and kind, claimed before sending. A later run the same
+// per bill, person, due date and kind, claimed before sending. A later run the same
 // day only retries what failed to send.
 //
 // Same shape as send-expense-review-push: service-role client, VAPID keys
@@ -88,21 +88,42 @@ Deno.serve(async (req) => {
     const userIds = [...subsByUser.keys()];
     if (userIds.length === 0) return Response.json({ users: 0, planned: 0, sent: 0 });
 
-    // 2. Their bills, settings and recent expenses.
-    const bills: PlanBill[] = [];
-    const settings = new Map<string, SettingsRow>();
-    const expensesByUser = new Map<string, PlanExpense[]>();
+    // 2. Which households they belong to. A Family bill tagged with a
+    //    household (bills.group_id) goes to every approved member of that
+    //    household, each on their own 1, 2 or 3 day setting.
+    const myLinks: { user_id: string; group_id: string }[] = [];
     for (const ids of chunks(userIds, CHUNK)) {
-      bills.push(
-        ...(await all<PlanBill>((a, b) =>
+      myLinks.push(
+        ...(await all<{ user_id: string; group_id: string }>((a, b) =>
           sb
-            .from('bills')
-            .select('id, user_id, account_mode, name, amount, due_day, last_paid_month')
+            .from('family_links')
+            .select('user_id, group_id')
             .in('user_id', ids)
+            .eq('approved', true)
             .order('id')
             .range(a, b),
         )),
       );
+    }
+    const groupIds = [...new Set(myLinks.map((l) => l.group_id))];
+
+    // 3. Their own bills, their households' bills, settings and recent
+    //    expenses (a household's Family spending counts as "paid" whoever
+    //    logged it).
+    const billById = new Map<string, PlanBill>();
+    const settings = new Map<string, SettingsRow>();
+    const expensesByUser = new Map<string, PlanExpense[]>();
+    const expensesByGroup = new Map<string, PlanExpense[]>();
+    for (const ids of chunks(userIds, CHUNK)) {
+      const own = await all<PlanBill>((a, b) =>
+        sb
+          .from('bills')
+          .select('id, user_id, account_mode, name, amount, due_day, last_paid_month, group_id')
+          .in('user_id', ids)
+          .order('id')
+          .range(a, b),
+      );
+      for (const bill of own) billById.set(bill.id, bill);
       const rows = await all<SettingsRow>((a, b) =>
         sb
           .from('user_settings')
@@ -127,34 +148,89 @@ Deno.serve(async (req) => {
         expensesByUser.set(e.user_id, list);
       }
     }
-
-    // 3. Work out today's reminders, person by person and mode by mode.
-    const reminders: Reminder[] = [];
-    const billsByUser = new Map<string, PlanBill[]>();
-    for (const b of bills) {
-      const list = billsByUser.get(b.user_id) ?? [];
-      list.push(b);
-      billsByUser.set(b.user_id, list);
+    for (const gids of chunks(groupIds, CHUNK)) {
+      const shared = await all<PlanBill>((a, b) =>
+        sb
+          .from('bills')
+          .select('id, user_id, account_mode, name, amount, due_day, last_paid_month, group_id')
+          .in('group_id', gids)
+          .eq('account_mode', 'family')
+          .order('id')
+          .range(a, b),
+      );
+      for (const bill of shared) billById.set(bill.id, bill);
+      const exps = await all<PlanExpense & { group_id: string }>((a, b) =>
+        sb
+          .from('expenses')
+          .select('group_id, account_mode, description, date')
+          .in('group_id', gids)
+          .eq('account_mode', 'family')
+          .gte('date', since)
+          .order('id')
+          .range(a, b),
+      );
+      for (const e of exps) {
+        const list = expensesByGroup.get(e.group_id) ?? [];
+        list.push(e);
+        expensesByGroup.set(e.group_id, list);
+      }
     }
-    for (const [userId, list] of billsByUser) {
+
+    // Who should hear about each bill: a household bill goes to the members
+    // of that household who have push on; any other bill only to the person
+    // who added it.
+    const membersByGroup = new Map<string, string[]>();
+    for (const l of myLinks) {
+      const list = membersByGroup.get(l.group_id) ?? [];
+      list.push(l.user_id);
+      membersByGroup.set(l.group_id, list);
+    }
+    const billsByRecipient = new Map<string, PlanBill[]>();
+    const give = (userId: string, bill: PlanBill) => {
+      if (!subsByUser.has(userId)) return;
+      const list = billsByRecipient.get(userId) ?? [];
+      list.push(bill);
+      billsByRecipient.set(userId, list);
+    };
+    for (const bill of billById.values()) {
+      if (bill.account_mode === 'family' && bill.group_id) {
+        for (const member of membersByGroup.get(bill.group_id) ?? []) give(member, bill);
+      } else {
+        give(bill.user_id, bill);
+      }
+    }
+
+    // 4. Work out today's reminders, person by person and mode by mode.
+    const reminders: Reminder[] = [];
+    for (const [userId, list] of billsByRecipient) {
       const st = settings.get(userId);
       for (const mode of ['personal', 'family', 'business']) {
         const modeBills = list.filter((b) => (b.account_mode || 'personal') === mode);
         if (modeBills.length === 0) continue;
         const currency =
           (mode === 'family' ? st?.fam_currency : mode === 'business' ? st?.biz_currency : null) || st?.currency || 'ZAR';
-        reminders.push(
-          ...planReminders(
-            today,
-            modeBills,
-            { paydayDay: st?.payday_day ?? null, reminderDays: st?.bill_reminder_days ?? 2, currency },
-            expensesByUser.get(userId) ?? [],
-          ),
-        );
+        const planSettings = { paydayDay: st?.payday_day ?? null, reminderDays: st?.bill_reminder_days ?? 2, currency };
+        const ownExpenses = expensesByUser.get(userId) ?? [];
+        // A household bill counts as paid from that household's Family
+        // spending; everything else from the person's own spending.
+        const grouped = modeBills.filter((b) => mode === 'family' && b.group_id);
+        const solo = modeBills.filter((b) => !(mode === 'family' && b.group_id));
+        if (solo.length) reminders.push(...planReminders(today, solo, planSettings, ownExpenses, userId));
+        for (const gid of new Set(grouped.map((b) => b.group_id!))) {
+          reminders.push(
+            ...planReminders(
+              today,
+              grouped.filter((b) => b.group_id === gid),
+              planSettings,
+              expensesByGroup.get(gid) ?? [],
+              userId,
+            ),
+          );
+        }
       }
     }
 
-    // 4. Send each one once. Claim the log row first, so two runs at the
+    // 5. Send each one once. Claim the log row first, so two runs at the
     //    same moment can't both send it; give the claim back if nothing
     //    went out, so a later run today tries again.
     let sent = 0;
@@ -166,7 +242,7 @@ Deno.serve(async (req) => {
         .from('bill_reminder_log')
         .upsert(
           { bill_id: r.billId, user_id: r.userId, due_date: r.dueDate, kind: r.kind },
-          { onConflict: 'bill_id,due_date,kind', ignoreDuplicates: true },
+          { onConflict: 'bill_id,user_id,due_date,kind', ignoreDuplicates: true },
         )
         .select('bill_id');
       if (claimErr) {
@@ -203,11 +279,11 @@ Deno.serve(async (req) => {
         await sb
           .from('bill_reminder_log')
           .delete()
-          .match({ bill_id: r.billId, due_date: r.dueDate, kind: r.kind });
+          .match({ bill_id: r.billId, user_id: r.userId, due_date: r.dueDate, kind: r.kind });
       }
     }
 
-    // 5. Keep the log small: nothing older than 90 days is needed.
+    // 6. Keep the log small: nothing older than 90 days is needed.
     await sb
       .from('bill_reminder_log')
       .delete()

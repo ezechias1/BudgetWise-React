@@ -21,6 +21,8 @@ export interface PlanBill {
   amount: number;
   due_day: number;
   last_paid_month: string | null;
+  /** Set on Family bills shared with a household. */
+  group_id?: string | null;
 }
 
 export interface PlanSettings {
@@ -165,6 +167,9 @@ export function planReminders(
   bills: PlanBill[],
   settings: PlanSettings,
   expenses: PlanExpense[],
+  /** Who gets the alert. Family bills go to every member of the household,
+   *  so this can differ from the person who added the bill. */
+  recipientId?: string,
 ): Reminder[] {
   const n = [1, 2, 3].includes(settings.reminderDays) ? settings.reminderDays : 2;
   const out: Reminder[] = [];
@@ -178,7 +183,7 @@ export function planReminders(
     if (inDays === n && !isPaid(bill, due, settings, expenses)) {
       out.push({
         billId: bill.id,
-        userId: bill.user_id,
+        userId: recipientId ?? bill.user_id,
         kind: 'before',
         dueDate: iso(due),
         title: n === 1 ? `${capital(what)} is due tomorrow` : `${n} days until ${what} is due`,
@@ -188,7 +193,7 @@ export function planReminders(
     } else if (inDays === 0 && !isPaid(bill, due, settings, expenses)) {
       out.push({
         billId: bill.id,
-        userId: bill.user_id,
+        userId: recipientId ?? bill.user_id,
         kind: 'due_day',
         dueDate: iso(due),
         title: `${capital(what)} is due today`,
