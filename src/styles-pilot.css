@@ -790,4 +790,6 @@ body.tour-active .market-switch { display: none; }
 @media (max-width: 768px) {
     .market-switch { right: 10px; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
     body.typing .market-switch { display: none; }
+    /* Room under the consent buttons so the test badge never sits on them. */
+    body:has(.market-switch) .pilot-consent { padding-bottom: 72px; }
 }

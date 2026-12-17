@@ -141,7 +141,7 @@ export const fr: Record<string, string> = {
   "Based on your spending habits, here's what you should be earning": "Selon vos habitudes de dépense, voici ce que vous devriez gagner",
   "Before bills": "Avant les factures",
   "Before you start, here is what we keep about you and why.": "Avant de commencer, voici ce que nous gardons à votre sujet et pourquoi.",
-  "Before you start, here is what we keep about you and why. Canada’s privacy law (PIPEDA, and Law 25 in Quebec) says you should know this.": "Avant de commencer, voici ce que nous gardons à votre sujet et pourquoi. La loi canadienne sur la protection des renseignements personnels (LPRPDE, et la Loi 25 au Québec) prévoit que vous le sachiez.",
+  "Before you start, here is what we keep about you and why. Canada’s privacy law (PIPEDA, and Law 25 in Quebec) says you should know this.": "Avant de commencer, voici ce que nous gardons à votre sujet et pourquoi. La loi canadienne sur la protection des renseignements personnels (LPRPDE, et la Loi 25 au Québec) exige que vous en soyez informé.",
   "Before you start, here is what we keep about you and why. South Africa’s privacy law (POPIA) says you should know this.": "Avant de commencer, voici ce que nous gardons à votre sujet et pourquoi. La loi sud-africaine sur la vie privée (POPIA) prévoit que vous le sachiez.",
   "Before you start, here is what we keep about you and why. The EU’s data protection law (GDPR) says you should know this.": "Avant de commencer, voici ce que nous gardons à votre sujet et pourquoi. La loi de l’UE sur la protection des données (RGPD) prévoit que vous le sachiez.",
   "Being rebuilt — not open yet.": "En reconstruction – pas encore ouvert.",
