@@ -521,25 +521,25 @@ export default function AuthPage() {
                 <div className="field">
                   <label>{t("Account Type")}</label>
                   <div className="account-type-toggle">
-                    {(['personal', 'business', 'family'] as const).map((t) => {
+                    {(['personal', 'business', 'family'] as const).map((kind) => {
                       // Left visible so people looking for a business account
                       // learn it's coming rather than concluding the app
                       // doesn't do it — but not selectable, since signing up
                       // for a workspace you can't open is a dead end.
-                      const open = isModeAvailable(t);
+                      const open = isModeAvailable(kind);
                       return (
                       <button
-                        key={t}
+                        key={kind}
                         type="button"
-                        data-type={t}
-                        className={`type-btn ${signupType === t ? 'active' : ''}${open ? '' : ' is-soon'}`}
-                        onClick={open ? () => setSignupType(t) : undefined}
+                        data-type={kind}
+                        className={`type-btn ${signupType === kind ? 'active' : ''}${open ? '' : ' is-soon'}`}
+                        onClick={open ? () => setSignupType(kind) : undefined}
                         disabled={!open}
                         aria-disabled={!open}
                         title={open ? undefined : BUSINESS_SOON_NOTE}
                       >
-                        {t === 'personal' && t("Personal")}
-                        {t === 'business' && (
+                        {kind === 'personal' && t("Personal")}
+                        {kind === 'business' && (
                           <>
                             {t("Business")}{' '}
                             <span className={open ? 'pro-tag' : 'soon-tag'}>
@@ -547,7 +547,7 @@ export default function AuthPage() {
                             </span>
                           </>
                         )}
-                        {t === 'family' && (
+                        {kind === 'family' && (
                           <>
                             {t("Family")}{' '}<span className="pro-tag">{t("PRO")}</span>
                           </>
