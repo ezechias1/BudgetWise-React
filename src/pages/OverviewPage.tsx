@@ -404,8 +404,9 @@ export default function OverviewPage() {
             icon={<path d="M18 15l-6-6-6 6" />}
           />
           <StatCard
-            label={mode === 'business' ? 'Net Profit' : 'Income left this month (before bills)'}
+            label={mode === 'business' ? 'Net Profit' : 'Left this month'}
             value={formatCurrency(stats.balance, stats.currency)}
+            sub={mode === 'business' ? undefined : 'Before bills'}
             iconClass="stat-blue"
             icon={
               <>
@@ -1039,9 +1040,11 @@ interface StatCardProps {
   value: string;
   iconClass: string;
   icon: React.ReactNode;
+  /** A short note under the amount, like "before bills". */
+  sub?: string;
 }
 
-function StatCard({ label, value, iconClass, icon }: StatCardProps) {
+function StatCard({ label, value, iconClass, icon, sub }: StatCardProps) {
   // Animate the number counting up from 0
   const [display, setDisplay] = useState(value);
   const prevValue = useRef(value);
@@ -1095,7 +1098,8 @@ function StatCard({ label, value, iconClass, icon }: StatCardProps) {
       </div>
       <div className="stat-info">
         <span className="stat-label">{label}</span>
-        <span className="stat-value">{display}</span>
+        <span className="stat-value" title={value}>{display}</span>
+        {sub && <span className="stat-sub">{sub}</span>}
       </div>
     </div>
   );
