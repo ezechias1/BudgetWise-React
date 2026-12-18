@@ -314,11 +314,9 @@ export function clearTestMarket(): void {
 }
 
 export function setLang(lang: AppLang): void {
-  try {
-    window.localStorage.setItem(LANG_KEY, lang);
-  } catch {
-    // ignore
-  }
+  // With a test country picked, the language belongs to that test view;
+  // otherwise it is the person's own language choice.
+  write(TEST_OVERRIDE ? LANG_KEY : ACCOUNT_LANG_KEY, lang);
   window.location.reload();
 }
 
