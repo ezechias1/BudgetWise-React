@@ -179,8 +179,13 @@ function readLang(): AppLang {
   const picks = [
     TEST_OVERRIDE ? read(LANG_KEY) : null,
     read(ACCOUNT_LANG_KEY),
-    // The phone's own language, if this country offers it.
-    (typeof navigator !== 'undefined' ? navigator.language : '').slice(0, 2).toLowerCase(),
+    // The phone's own language, if this country offers it and it is the
+    // local one (French in Canada). An English phone in Germany still starts
+    // in German; the language picker switches it.
+    (() => {
+      const p = (typeof navigator !== 'undefined' ? navigator.language : '').slice(0, 2).toLowerCase();
+      return p === 'en' ? null : p;
+    })(),
   ];
   const hit = picks.find((p) => p && langs.includes(p));
   return (hit ?? langs[0]) as AppLang;
