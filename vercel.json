@@ -58,5 +58,18 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/:path((?!moved\\.html|moved\\.js|icons/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "^budget-wise-react(-git-main)?(-ezechias1s-projects)?\\.vercel\\.app$"
+        }
+      ],
+      "destination": "/moved.html",
+      "permanent": false
+    }
   ]
 }
