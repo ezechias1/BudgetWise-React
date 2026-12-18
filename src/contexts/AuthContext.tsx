@@ -86,7 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // deploys don't bake a dead ephemeral URL into the reset link.
     const origin = window.location.hostname === 'localhost'
       ? window.location.origin
-      : 'https://budget-wise-react.vercel.app';
+      : 'https://app.budgetwiseglobal.com';
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${origin}/`,
     });
