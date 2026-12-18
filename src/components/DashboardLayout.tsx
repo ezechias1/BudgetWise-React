@@ -404,6 +404,14 @@ export function DashboardLayout() {
             <button onClick={() => setSundayBanner(null)} aria-label="Dismiss">×</button>
           </div>
         )}
+        {/* Phones only (CSS): the side menu's install card is hidden there,
+            and the one under More is easy to miss. Home page only. Shown
+            above the reminders question, not instead of it being hidden by
+            it: on Android Chrome that question nearly always shows, and it
+            used to hide this banner completely. */}
+        {user && !kidLoading && !isChild && location.pathname === '/dashboard' && (
+          <InstallAppCard variant="banner" />
+        )}
         {showPermissionBanner && (
           <div className="permission-banner">
             <span style={{ fontSize: '0.95rem' }}>
@@ -432,11 +440,6 @@ export function DashboardLayout() {
             </div>
           </div>
         )}
-        {/* Phones only (CSS): the side menu's install card is hidden there,
-            and the one under More is easy to miss. Home page only, and not
-            stacked on top of the reminders question. */}
-        {user && !kidLoading && !isChild && !showPermissionBanner &&
-          location.pathname === '/dashboard' && <InstallAppCard variant="banner" />}
         {pushNote && (
           <div role="status" className="permission-banner permission-banner-note">
             <span style={{ fontSize: '0.95rem' }}>{pushNote}</span>

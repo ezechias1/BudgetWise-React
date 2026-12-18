@@ -10056,3 +10056,15 @@ body.light .install-banner .install-card-steps { color: rgba(0, 0, 0, 0.62); }
 body.light .install-banner-later { color: #475569; border-color: #cbd5e1; }
 body.light .install-card-steps strong { color: #0f172a; }
 body.light .install-card-close { color: rgba(0, 0, 0, 0.4); }
+
+/* Install bar on the sign-in page: every screen size, inside the sign-in card. */
+.install-banner.install-banner-auth {
+    display: block;
+    margin: 20px 0 0;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--accent, #10b981) 32%, transparent);
+    background: color-mix(in srgb, var(--accent, #10b981) 10%, transparent);
+    text-align: left;
+}
+.install-banner-auth .install-card-btn { background: var(--accent, #10b981); }
