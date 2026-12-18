@@ -5,7 +5,6 @@ import { SpeedInsights } from '@vercel/speed-insights/react';
 import { DashboardLayout } from '@/components/DashboardLayout';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { LoadingOverlay } from '@/components/LoadingOverlay';
-import { AdminRoute } from '@/components/ProtectedRoute';
 import { AuthRoleGate } from '@/components/AuthRoleGate';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { ThemeProvider } from '@/contexts/ThemeContext';
@@ -122,7 +121,6 @@ const JuniorDashboardPage = lazyWithRetry(() => import('@/pages/JuniorDashboardP
 const HelpPage = lazyWithRetry(() => import('@/pages/HelpPage'));
 const BillsPage = lazyWithRetry(() => import('@/pages/BillsPage'));
 const JuniorPausedPage = lazyWithRetry(() => import('@/pages/junior/JuniorPausedPage'));
-const AdminPage = lazyWithRetry(() => import('@/pages/AdminPage'));
 const JuniorHomePage = lazyWithRetry(() => import('@/pages/junior/JuniorHomePage'));
 const JuniorChoresPage = lazyWithRetry(() => import('@/pages/junior/JuniorChoresPage'));
 const JuniorMissionsPage = lazyWithRetry(() => import('@/pages/junior/JuniorMissionsPage'));
@@ -200,16 +198,10 @@ export default function App() {
               <Route path="family-goals" element={<FamilyGoalsPage />} />
               <Route path="spending-tracker" element={<SpendingTrackerPage />} />
 
-              {/* Help + Admin */}
+              {/* Help. The admin page moved to the separate Insight site;
+                  the old address only sends people back to the dashboard. */}
               <Route path="help" element={<HelpPage />} />
-              <Route
-                path="admin"
-                element={
-                  <AdminRoute>
-                    <AdminPage />
-                  </AdminRoute>
-                }
-              />
+              <Route path="admin" element={<Navigate to="/dashboard" replace />} />
             </Route>
 
             {/* While Junior is paused, every kid address shows a short note
