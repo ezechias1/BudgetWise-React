@@ -1,3 +1,5 @@
+import { t } from '@/i18n/app';
+import { marketCurrency } from '@/lib/market';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
@@ -57,7 +59,7 @@ export default function MembersPage() {
   const { isProFromSettings } = useUserSettings();
   const isPro = isProUser(isProFromSettings, user);
   const [members, setMembers] = useState<FamilyMember[]>([]);
-  const [currency, setCurrency] = useState('ZAR');
+  const [currency, setCurrency] = useState(marketCurrency() ?? 'ZAR');
   const [showModal, setShowModal] = useState(false);
   const [showKidModal, setShowKidModal] = useState(false);
   const [kidGateBlocked, setKidGateBlocked] = useState<{ current: number; limit: number } | null>(null);
@@ -86,7 +88,7 @@ export default function MembersPage() {
         .maybeSingle(),
     ]);
     setMembers((mRes.data as FamilyMember[]) || []);
-    if (sRes.data?.currency) setCurrency(sRes.data.currency);
+    if (sRes.data?.currency) setCurrency(marketCurrency() ?? sRes.data.currency);
   }, [user]);
 
   useEffect(() => {
@@ -138,7 +140,7 @@ export default function MembersPage() {
         .eq('user_id', user.id);
       if (error) {
         setMembers(snapshot);
-        alert(`Could not save changes: ${error.message}`);
+        alert(t("Could not save changes: {message}", { message: error.message }));
         setSubmitting(false);
         return;
       }
@@ -160,7 +162,7 @@ export default function MembersPage() {
         .select()
         .single();
       if (error) {
-        alert(`Could not add member: ${error.message}`);
+        alert(t("Could not add member: {message}", { message: error.message }));
         setSubmitting(false);
         return;
       }
@@ -177,7 +179,7 @@ export default function MembersPage() {
     const target = members.find((m) => m.id === id);
     const isJuniorKid = target?.role === 'child' && !!target?.auth_user_id;
     const prompt = isJuniorKid
-      ? `Remove ${target.name}?\n\nThis will permanently delete:\n• Their Junior login (PIN reset won't bring it back)\n• All their IOU ledger history (paid and unpaid)\n• All their chore progress, missions, streak, and goal assignments\n\nThis cannot be undone. Type "delete" in the next prompt to confirm.`
+      ? t("Remove {name}?\n\nThis will permanently delete:\n• Their Junior login (PIN reset won't bring it back)\n• All their IOU ledger history (paid and unpaid)\n• All their chore progress, missions, streak, and goal assignments\n\nThis cannot be undone. Type \"delete\" in the next prompt to confirm.", { name: target.name })
       : `Remove ${target?.name ?? 'this family member'}?`;
     if (!confirm(prompt)) return;
     if (isJuniorKid) {
@@ -206,8 +208,8 @@ export default function MembersPage() {
       );
       if (!res.ok) {
         setMembers(snapshot);
-        const body = await res.json().catch(() => ({ error: 'Unknown error' }));
-        alert(`Could not remove Junior kid: ${body.error ?? res.statusText}`);
+        const body = await res.json().catch(() => ({ error: t("Unknown error") }));
+        alert(t("Could not remove Junior kid: {v1}", { v1: body.error ?? res.statusText }));
       }
       return;
     }
@@ -220,7 +222,7 @@ export default function MembersPage() {
       .eq('user_id', user.id);
     if (error) {
       setMembers(snapshot);
-      alert(`Could not remove member: ${error.message}`);
+      alert(t("Could not remove member: {message}", { message: error.message }));
     }
   };
 
@@ -231,7 +233,7 @@ export default function MembersPage() {
     );
     if (!newPin) return;
     if (!/^\d{4}$/.test(newPin)) {
-      alert('PIN must be exactly 4 digits.');
+      alert(t("PIN must be exactly 4 digits."));
       return;
     }
     const { data: { session } } = await supabase.auth.getSession();
@@ -247,11 +249,11 @@ export default function MembersPage() {
       },
     );
     if (!res.ok) {
-      const body = await res.json().catch(() => ({ error: 'Unknown error' }));
-      alert(`Could not reset PIN: ${body.error ?? res.statusText}`);
+      const body = await res.json().catch(() => ({ error: t("Unknown error") }));
+      alert(t("Could not reset PIN: {v1}", { v1: body.error ?? res.statusText }));
       return;
     }
-    alert(`PIN reset. ${member.name} can now sign in with the new PIN.`);
+    alert(t("PIN reset. {name} can now sign in with the new PIN.", { name: member.name }));
   };
 
   const sym = symbolFor(currency);
@@ -260,8 +262,8 @@ export default function MembersPage() {
     <section className="page active" id="page-members">
       <div className="page-header">
         <div>
-          <h1>Family Members</h1>
-          <p className="page-subtitle">Manage your household</p>
+          <h1>{t("Family Members")}</h1>
+          <p className="page-subtitle">{t("Manage your household")}</p>
         </div>
         <button
           className="btn-primary"
@@ -278,7 +280,7 @@ export default function MembersPage() {
           >
             <path d="M12 5v14m-7-7h14" />
           </svg>
-          Add Member
+          {t("Add Member")}
         </button>
         {/* Junior kid logins are paused for the pilot (JUNIOR_ENABLED). */}
         {JUNIOR_ENABLED && (
@@ -313,7 +315,7 @@ export default function MembersPage() {
             <line x1="20" y1="8" x2="20" y2="14" />
             <line x1="23" y1="11" x2="17" y2="11" />
           </svg>
-          Add Junior Kid
+          {t("Add Junior Kid")}
         </button>
         )}
       </div>
@@ -333,7 +335,7 @@ export default function MembersPage() {
               <circle cx="9" cy="7" r="4" />
               <path d="M23 21v-2a4 4 0 00-3-3.87m-4-12a4 4 0 010 7.75" />
             </svg>
-            <p>No family members yet. Add your first member to get started.</p>
+            <p>{t("No family members yet. Add your first member to get started.")}</p>
           </div>
         ) : (
           members.map((m) => {
@@ -378,7 +380,7 @@ export default function MembersPage() {
                               borderRadius: 999,
                             }}
                           >
-                            Graduation due
+                            {t("Graduation due")}
                           </span>
                         )}
                         {bracket && !hasGraduated && (
@@ -392,7 +394,7 @@ export default function MembersPage() {
                               borderRadius: 999,
                             }}
                           >
-                            Bracket {bracket}
+                            {t("Bracket")}{' '}{bracket}
                           </span>
                         )}
                         {birthdaySoon && (
@@ -405,10 +407,10 @@ export default function MembersPage() {
                               padding: '2px 8px',
                               borderRadius: 999,
                             }}
-                            title={`${daysToBirthday} day${daysToBirthday === 1 ? '' : 's'} to birthday`}
+                            title={t("{daysToBirthday} {v2} to birthday", { daysToBirthday, v2: daysToBirthday === 1 ? t('day') : t('days') })}
                           >
                             {daysToBirthday === 0
-                              ? 'Happy birthday!'
+                              ? t("Happy birthday!")
                               : `${daysToBirthday}d to birthday`}
                           </span>
                         )}
@@ -422,14 +424,14 @@ export default function MembersPage() {
                       {sym}
                       {Number(m.allowance).toFixed(2)}
                     </span>
-                    <span className="member-stat-lbl">Allowance/wk</span>
+                    <span className="member-stat-lbl">{t("Allowance/wk")}</span>
                   </div>
                   <div className="member-stat">
                     <span className="member-stat-val">
                       {sym}
                       {Number(m.spent || 0).toFixed(2)}
                     </span>
-                    <span className="member-stat-lbl">Spent</span>
+                    <span className="member-stat-lbl">{t("Spent")}</span>
                   </div>
                 </div>
                 <div className="member-actions">
@@ -437,7 +439,7 @@ export default function MembersPage() {
                     <button
                       className="btn-edit-member"
                       onClick={() => setLinkForMember(m)}
-                      title={`Show ${m.name}'s login link`}
+                      title={t("Show {name}'s login link", { name: m.name })}
                     >
                       <svg
                         width="14"
@@ -453,29 +455,29 @@ export default function MembersPage() {
                         <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
                         <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
                       </svg>
-                      Link
+                      {t("Link")}
                     </button>
                   )}
                   {JUNIOR_ENABLED && m.role === 'child' && m.auth_user_id && (
                     <button
                       className="btn-edit-member"
                       onClick={() => handleResetPin(m)}
-                      title={`Reset ${m.name}'s PIN`}
+                      title={t("Reset {name}'s PIN", { name: m.name })}
                     >
-                      Reset PIN
+                      {t("Reset PIN")}
                     </button>
                   )}
                   <button
                     className="btn-edit-member"
                     onClick={() => openEdit(m)}
                   >
-                    Edit
+                    {t("Edit")}
                   </button>
                   <button
                     className="btn-remove"
                     onClick={() => handleRemove(m.id)}
                   >
-                    Remove
+                    {t("Remove")}
                   </button>
                 </div>
               </div>
@@ -495,7 +497,7 @@ export default function MembersPage() {
         >
           <div className="modal">
             <div className="modal-header">
-              <h2 id="member-modal-title">{editingMember ? 'Edit Family Member' : 'Add Family Member'}</h2>
+              <h2 id="member-modal-title">{editingMember ? t("Edit Family Member") : t("Add Family Member")}</h2>
               <button
                 className="modal-close"
                 onClick={() => { setShowModal(false); resetForm(); }}
@@ -505,41 +507,41 @@ export default function MembersPage() {
             </div>
             <form onSubmit={handleSubmit}>
               <div className="field">
-                <label>Name</label>
+                <label>{t("Name")}</label>
                 <input
                   type="text"
                   required
                   maxLength={80}
-                  placeholder="e.g. Sarah"
+                  placeholder={t("e.g. Sarah")}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                 />
               </div>
               <div className="field">
-                <label>Role</label>
+                <label>{t("Role")}</label>
                 <select
                   required
                   value={role}
                   onChange={(e) => setRole(e.target.value)}
                 >
-                  <option value="parent">Parent</option>
-                  <option value="teen">Teen (13-17)</option>
-                  <option value="child">Child (under 13)</option>
+                  <option value="parent">{t("Parent")}</option>
+                  <option value="teen">{t("Teen (13-17)")}</option>
+                  <option value="child">{t("Child (under 13)")}</option>
                 </select>
               </div>
               <div className="field">
-                <label>Age</label>
+                <label>{t("Age")}</label>
                 <input
                   type="number"
                   min="1"
                   max="99"
-                  placeholder="Optional"
+                  placeholder={t("Optional")}
                   value={age}
                   onChange={(e) => setAge(e.target.value)}
                 />
               </div>
               <div className="field">
-                <label>Avatar Color</label>
+                <label>{t("Avatar Color")}</label>
                 <div className="color-picker-row">
                   {AVATAR_COLORS.map((c) => (
                     <button
@@ -553,7 +555,7 @@ export default function MembersPage() {
                 </div>
               </div>
               <div className="field">
-                <label>Weekly Allowance</label>
+                <label>{t("Weekly Allowance")}</label>
                 <input
                   type="number"
                   min="0"
@@ -569,7 +571,7 @@ export default function MembersPage() {
                 style={{ width: '100%' }}
                 disabled={submitting}
               >
-                {submitting ? 'Saving…' : editingMember ? 'Save Changes' : 'Add Member'}
+                {submitting ? t("Saving…") : editingMember ? t("Save Changes") : t("Add Member")}
               </button>
             </form>
           </div>

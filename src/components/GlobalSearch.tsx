@@ -1,3 +1,5 @@
+import { formatDay } from '@/lib/market';
+import { t } from '@/i18n/app';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useExpenses } from '@/hooks/useExpenses';
@@ -87,7 +89,7 @@ export function GlobalSearch() {
           <path d="M21 21l-4.35-4.35" />
         </svg>
         <span style={{ flex: 1, textAlign: 'left' }}>
-          Search expenses, goals, categories…
+          {t("Search expenses, goals, categories…")}
         </span>
         <span
           style={{
@@ -111,23 +113,23 @@ export function GlobalSearch() {
               type="text"
               value={query}
               onChange={(ev) => setQuery(ev.target.value)}
-              placeholder="Search expenses, goals, categories…"
+              placeholder={t("Search expenses, goals, categories…")}
               className="global-search-input"
             />
             <div className="global-search-results">
               {q.length < 2 && (
                 <div className="search-no-results">
-                  Type at least 2 characters to search
+                  {t("Type at least 2 characters to search")}
                 </div>
               )}
 
               {q.length >= 2 && !hasResults && (
-                <div className="search-no-results">No matches for "{query}"</div>
+                <div className="search-no-results">{t("No matches for \"")}{query}"</div>
               )}
 
               {matchedExpenses.length > 0 && (
                 <>
-                  <div className="search-result-group">Expenses</div>
+                  <div className="search-result-group">{t("Expenses")}</div>
                   {matchedExpenses.map((e) => {
                     const color =
                       CATEGORY_COLORS[e.category as Category] ?? '#6b7280';
@@ -147,7 +149,7 @@ export function GlobalSearch() {
                         <div className="search-result-info">
                           <div className="search-result-title">{e.description}</div>
                           <div className="search-result-meta">
-                            {e.category} • {e.date}
+                            {t(e.category)} • {formatDay(e.date)}
                           </div>
                         </div>
                         <div className="search-result-amount">
@@ -161,7 +163,7 @@ export function GlobalSearch() {
 
               {matchedGoals.length > 0 && (
                 <>
-                  <div className="search-result-group">Savings Goals</div>
+                  <div className="search-result-group">{t("Savings Goals")}</div>
                   {matchedGoals.map((g) => (
                     <div
                       key={g.id}
@@ -180,7 +182,7 @@ export function GlobalSearch() {
                       <div className="search-result-info">
                         <div className="search-result-title">{g.name}</div>
                         <div className="search-result-meta">
-                          Goal: {formatCurrency(g.target_amount, currency)}
+                          {t("Goal:")}{' '}{formatCurrency(g.target_amount, currency)}
                         </div>
                       </div>
                     </div>

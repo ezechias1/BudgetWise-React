@@ -1,3 +1,5 @@
+import { t as tx } from '@/i18n/app';
+import { marketCurrency } from '@/lib/market';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '@/lib/supabase';
 import { reportWriteFailure } from '@/lib/db';
@@ -60,7 +62,7 @@ export default function FamilyGoalsPage() {
   const [goals, setGoals] = useState<FamilyGoal[]>([]);
   const [pendingGoals, setPendingGoals] = useState<PendingGoal[]>([]);
   const [members, setMembers] = useState<FamilyMember[]>([]);
-  const [currency, setCurrency] = useState('ZAR');
+  const [currency, setCurrency] = useState(marketCurrency() ?? 'ZAR');
   const [showModal, setShowModal] = useState(false);
   const [name, setName] = useState('');
   const [target, setTarget] = useState('');
@@ -120,7 +122,7 @@ export default function FamilyGoalsPage() {
     }
     setGoals(baseGoals);
     setMembers((mRes.data as FamilyMember[]) || []);
-    if (sRes.data?.currency) setCurrency(sRes.data.currency);
+    if (sRes.data?.currency) setCurrency(marketCurrency() ?? sRes.data.currency);
   }, [user]);
 
   useEffect(() => {
@@ -133,7 +135,7 @@ export default function FamilyGoalsPage() {
     // AUDIT Imp #21: reject NaN / non-positive targets.
     const parsedTarget = parseFloat(target);
     if (!Number.isFinite(parsedTarget) || parsedTarget <= 0) {
-      alert('Enter a target amount greater than 0.');
+      alert(tx("Enter a target amount greater than 0."));
       return;
     }
     setSubmitting(true);
@@ -150,7 +152,7 @@ export default function FamilyGoalsPage() {
       .select()
       .single();
     if (error) {
-      alert(`Could not create goal: ${error.message}`);
+      alert(tx("Could not create goal: {message}", { message: error.message }));
       setSubmitting(false);
       return;
     }
@@ -169,7 +171,7 @@ export default function FamilyGoalsPage() {
 
   const contribute = async (goal: FamilyGoal) => {
     if (members.length === 0) {
-      alert('Add family members first!');
+      alert(tx("Add family members first!"));
       return;
     }
     const memberNames = members.map((m, i) => `${i + 1}. ${m.name}`).join('\n');
@@ -177,7 +179,7 @@ export default function FamilyGoalsPage() {
     if (!choice) return;
     const idx = parseInt(choice) - 1;
     if (idx < 0 || idx >= members.length) {
-      alert('Invalid choice');
+      alert(tx("Invalid choice"));
       return;
     }
     const amount = prompt('How much to contribute?');
@@ -185,7 +187,7 @@ export default function FamilyGoalsPage() {
     const amt = parseFloat(amount);
     // AUDIT Imp #21: reject NaN / infinite / non-positive contributions.
     if (!Number.isFinite(amt) || amt <= 0) {
-      alert('Enter a valid positive amount.');
+      alert(tx("Enter a valid positive amount."));
       return;
     }
     const member = members[idx];
@@ -198,7 +200,7 @@ export default function FamilyGoalsPage() {
       .eq('id', goal.id)
       .eq('user_id', user.id);
     if (updErr) {
-      alert(`Could not record contribution: ${updErr.message}`);
+      alert(tx("Could not record contribution: {message}", { message: updErr.message }));
       return;
     }
     // AUDIT: this insert used to discard its error. The two writes are not in a
@@ -233,10 +235,10 @@ export default function FamilyGoalsPage() {
         );
         console.error('[write failed]', 'roll back goal total', rollbackErr.message);
         alert(
-          `Could not record ${member.name}'s contribution: ${contribErr.message}\n\n` +
-            `The goal total was already raised to ${fmt(nextSaved, symbolFor(currency))} ` +
-            `and could not be put back (${rollbackErr.message}). ` +
-            `That total is now too high by ${fmt(amt, symbolFor(currency))} — please correct it manually.`,
+          tx("Could not record {name}'s contribution: {message}\n\n", { name: member.name, message: contribErr.message }) +
+            tx("The goal total was already raised to {v1} ", { v1: fmt(nextSaved, symbolFor(currency)) }) +
+            tx("and could not be put back ({message}). ", { message: rollbackErr.message }) +
+            tx("That total is now too high by {v1} — please correct it manually.", { v1: fmt(amt, symbolFor(currency)) }),
         );
         return;
       }
@@ -262,7 +264,7 @@ export default function FamilyGoalsPage() {
       .eq('id', id)
       .eq('user_id', user.id);
     if (error) {
-      alert(`Could not update goal: ${error.message}`);
+      alert(tx("Could not update goal: {message}", { message: error.message }));
       return;
     }
     await load();
@@ -270,7 +272,7 @@ export default function FamilyGoalsPage() {
 
   const deleteGoal = async (id: string) => {
     if (!user) return;
-    if (!confirm('Delete this family goal?')) return;
+    if (!confirm(tx("Delete this family goal?"))) return;
     // AUDIT Imp #9: optimistic + rollback.
     const snapshot = goals;
     setGoals((prev) => prev.filter((g) => g.id !== id));
@@ -283,7 +285,7 @@ export default function FamilyGoalsPage() {
       setGoals(snapshot);
       // Deliberately not echoing error.message: this used to alert the raw
       // Postgres text (constraint names and all) straight at a parent.
-      alert('Could not delete goal. Please try again.');
+      alert(tx("Could not delete goal. Please try again."));
     }
   };
 
@@ -293,8 +295,8 @@ export default function FamilyGoalsPage() {
     <section className="page active" id="page-family-goals">
       <div className="page-header">
         <div>
-          <h1>Family Goals</h1>
-          <p className="page-subtitle">Save together as a family</p>
+          <h1>{tx("Family Goals")}</h1>
+          <p className="page-subtitle">{tx("Save together as a family")}</p>
         </div>
         <button
           className="btn-primary"
@@ -311,13 +313,13 @@ export default function FamilyGoalsPage() {
           >
             <path d="M12 5v14m-7-7h14" />
           </svg>
-          New Goal
+          {tx("New Goal")}
         </button>
       </div>
       {pendingGoals.length > 0 && (
         <div style={{ marginBottom: 20 }}>
           <h3 style={{ margin: '0 0 10px', fontSize: '0.95rem', opacity: 0.7 }}>
-            Waiting for your approval
+            {tx("Waiting for your approval")}
           </h3>
           {pendingGoals.map((g) => {
             const proposer = members.find((m) => m.id === g.member_id);
@@ -338,8 +340,8 @@ export default function FamilyGoalsPage() {
                 }}
               >
                 <span>
-                  <strong>{proposer?.name ?? 'A kid'}</strong> wants to save{' '}
-                  <strong>{fmt(g.target, sym)}</strong> for "{g.name}"
+                  <strong>{proposer?.name ?? tx("A kid")}</strong>{' '}{tx("wants to save")}{' '}
+                  <strong>{fmt(g.target, sym)}</strong>{' '}{tx("for \"")}{g.name}"
                 </span>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <button
@@ -347,7 +349,7 @@ export default function FamilyGoalsPage() {
                     className="btn-primary btn-sm"
                     onClick={() => decidePendingGoal(g.id, 'active')}
                   >
-                    Approve
+                    {tx("Approve")}
                   </button>
                   <button
                     type="button"
@@ -355,7 +357,7 @@ export default function FamilyGoalsPage() {
                     onClick={() => decidePendingGoal(g.id, 'declined')}
                     style={{ background: 'transparent', border: '1px solid currentColor', opacity: 0.6, borderRadius: 6, padding: '6px 12px' }}
                   >
-                    Decline
+                    {tx("Decline")}
                   </button>
                 </div>
               </div>
@@ -381,8 +383,7 @@ export default function FamilyGoalsPage() {
               <circle cx="12" cy="12" r="2" />
             </svg>
             <p>
-              No family goals yet. Start saving together for something
-              special!
+              {tx("No family goals yet. Start saving together for something special!")}
             </p>
           </div>
         ) : (
@@ -422,7 +423,7 @@ export default function FamilyGoalsPage() {
                 </div>
                 {contribEntries.length > 0 && (
                   <div className="family-goal-contributors">
-                    <h5>Contributors</h5>
+                    <h5>{tx("Contributors")}</h5>
                     {contribEntries.map(([memId, amt]) => {
                       const member = members.find((m) => m.id === memId);
                       if (!member) return null;
@@ -448,13 +449,13 @@ export default function FamilyGoalsPage() {
                     className="btn-contribute"
                     onClick={() => contribute(g)}
                   >
-                    Contribute
+                    {tx("Contribute")}
                   </button>
                   <button
                     className="btn-goal-delete"
                     onClick={() => deleteGoal(g.id)}
                   >
-                    Delete
+                    {tx("Delete")}
                   </button>
                 </div>
               </div>
@@ -474,7 +475,7 @@ export default function FamilyGoalsPage() {
         >
           <div className="modal">
             <div className="modal-header">
-              <h2 id="family-goal-title">New Family Goal</h2>
+              <h2 id="family-goal-title">{tx("New Family Goal")}</h2>
               <button
                 className="modal-close"
                 onClick={() => setShowModal(false)}
@@ -484,18 +485,18 @@ export default function FamilyGoalsPage() {
             </div>
             <form onSubmit={handleSubmit}>
               <div className="field">
-                <label>Goal Name</label>
+                <label>{tx("Goal Name")}</label>
                 <input
                   type="text"
                   required
                   maxLength={120}
-                  placeholder="e.g. Family Vacation"
+                  placeholder={tx("e.g. Family Vacation")}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                 />
               </div>
               <div className="field">
-                <label>Target Amount</label>
+                <label>{tx("Target Amount")}</label>
                 <input
                   type="number"
                   min="1"
@@ -507,7 +508,7 @@ export default function FamilyGoalsPage() {
                 />
               </div>
               <div className="field">
-                <label>Target Date</label>
+                <label>{tx("Target Date")}</label>
                 <input
                   type="date"
                   value={deadline}
@@ -520,7 +521,7 @@ export default function FamilyGoalsPage() {
                 style={{ width: '100%' }}
                 disabled={submitting}
               >
-                {submitting ? 'Creating…' : 'Create Goal'}
+                {submitting ? tx("Creating…") : tx("Create Goal")}
               </button>
             </form>
           </div>

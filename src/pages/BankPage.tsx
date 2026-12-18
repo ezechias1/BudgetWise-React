@@ -1,3 +1,5 @@
+import { getMarketInfo, isSouthAfrica, formatDay } from '@/lib/market';
+import { t } from '@/i18n/app';
 import {
   useCallback,
   useMemo,
@@ -101,7 +103,7 @@ export default function BankPage() {
   // a server-only shared secret, not a user JWT. Manual/legacy accounts
   // still get the balance-entry "Update" flow below.
   const handleSync = async () => {
-    alert('Stitch accounts sync automatically every 15–30 minutes.');
+    alert(t("Stitch accounts sync automatically every 15–30 minutes."));
   };
 
   const handleUpdateBalance = async (acc: LinkedAccount) => {
@@ -128,7 +130,7 @@ export default function BankPage() {
 
   const handleRemove = async (acc: LinkedAccount) => {
     if (!user) return;
-    if (!confirm('Remove this account? Transaction history will be kept.')) return;
+    if (!confirm(t("Remove this account? Transaction history will be kept."))) return;
     // Silently failed before: the delete discarded both its error and its
     // result, so a blocked removal left the account linked while the card
     // disappeared until the next visit. .select() returns the rows actually
@@ -211,14 +213,14 @@ export default function BankPage() {
         setCsvPreview([]);
         setCsvSkipped(result.skippedCount);
         setCsvError(
-          'No expense rows found. Make sure the file has Date, Description, and Amount/Debit columns.'
+          t("No expense rows found. Make sure the file has Date, Description, and Amount/Debit columns.")
         );
         return;
       }
       setCsvPreview(result.transactions);
       setCsvSkipped(result.skippedCount);
     } catch (err) {
-      setCsvError('Could not read file: ' + (err as Error).message);
+      setCsvError(t("Could not read file: ") + (err as Error).message);
     }
   };
 
@@ -280,12 +282,12 @@ export default function BankPage() {
       <div className="page-header">
         <div>
           <h1>
-            Bank Connect <span className="beta-tag">Beta</span>
+            {t('Bank Connect')} <span className="beta-tag">{t('Beta')}</span>
           </h1>
           <p className="page-subtitle">
             {BANK_CONNECT_ENABLED
-              ? 'Link your bank for automatic expense tracking'
-              : 'Add an account manually or import a CSV statement — automatic bank links are coming soon'}
+              ? t('Link your bank for automatic expense tracking')
+              : t('Add an account manually or import a CSV statement — automatic bank links are coming soon')}
           </p>
         </div>
         <div className="header-actions">
@@ -308,26 +310,24 @@ export default function BankPage() {
           to know automatic linking isn't available. Shown in every mode. */}
       {!BANK_CONNECT_ENABLED && hasAccounts && (
         <div className="bank-coming-soon-note" role="status">
-          <strong>Automatic bank connections aren&rsquo;t live yet.</strong>{' '}
-          We&rsquo;re still working through provider approvals. For now, add
-          accounts manually or import a CSV statement from your bank &mdash;
-          both work fully.
+          <strong>{t('Automatic bank connections aren’t live yet.')}</strong>{' '}
+          {t('We’re still working through provider approvals. For now, add accounts manually or import a CSV statement from your bank — both work fully.')}
         </div>
       )}
 
       {/* Total Balance Banner */}
       {hasAccounts && (
         <div className="bank-balance-banner" id="bankBalanceBanner">
-          <div className="balance-label">Total Balance</div>
+          <div className="balance-label">{t("Total Balance")}</div>
           <div className="balance-amount" id="totalBankBalance">
             {fmt(totalBalance)}
           </div>
           <div className="balance-sub" id="bankAccountCount">
-            {linkedAccounts.length} account
-            {linkedAccounts.length !== 1 ? 's' : ''} linked
+            {linkedAccounts.length}{' '}{t("account")}
+            {linkedAccounts.length !== 1 ? 's' : ''}{' '}{t("linked")}
             {primaryAccount && (
               <span style={{ marginLeft: 8, color: '#10b981' }}>
-                · Main: {primaryAccount.institution_name} ****{primaryAccount.mask}
+                {t("· Main:")}{' '}{primaryAccount.institution_name} ****{primaryAccount.mask}
               </span>
             )}
           </div>
@@ -356,7 +356,7 @@ export default function BankPage() {
             <div className={'bank-card ' + cardType} key={acc.id} style={isPrimary ? { border: '2px solid #10b981' } : undefined}>
               <div className="bank-card-top">
                 <span className="bank-card-institution">
-                  {acc.institution_name || 'Bank'}
+                  {acc.institution_name || t("Bank")}
                   {isPrimary && (
                     <span
                       style={{
@@ -370,7 +370,7 @@ export default function BankPage() {
                         verticalAlign: 'middle',
                       }}
                     >
-                      ★ Main
+                      {t("★ Main")}
                     </span>
                   )}
                 </span>
@@ -380,7 +380,7 @@ export default function BankPage() {
               <div className="bank-card-bottom">
                 <div>
                   <div className="bank-card-balance-label">
-                    {acc.account_type === 'credit' ? 'Balance Owed' : 'Available'}
+                    {acc.account_type === 'credit' ? t("Balance Owed") : t("Available")}
                   </div>
                   <div className="bank-card-balance">
                     {fmt(acc.balance_current || 0)}
@@ -393,7 +393,7 @@ export default function BankPage() {
                       data-id={acc.id}
                       onClick={() => handleUpdateBalance(acc)}
                     >
-                      Update
+                      {t("Update")}
                     </button>
                   ) : (
                     <button
@@ -401,7 +401,7 @@ export default function BankPage() {
                       data-id={acc.id}
                       onClick={() => handleSync()}
                     >
-                      Sync
+                      {t("Sync")}
                     </button>
                   )}
                   {!isPrimary && (
@@ -409,7 +409,7 @@ export default function BankPage() {
                       className="btn-set-primary"
                       onClick={() => setPrimary(acc.id)}
                     >
-                      ★ Set Main
+                      {t("★ Set Main")}
                     </button>
                   )}
                   <button
@@ -417,7 +417,7 @@ export default function BankPage() {
                     data-id={acc.id}
                     onClick={() => handleRemove(acc)}
                   >
-                    Remove
+                    {t("Remove")}
                   </button>
                 </div>
               </div>
@@ -444,29 +444,27 @@ export default function BankPage() {
               </svg>
               {BANK_CONNECT_ENABLED ? (
                 <>
-                  <h3>Connect Your Bank Account</h3>
+                  <h3>{t("Connect Your Bank Account")}</h3>
                   <p>
-                    Link your bank to automatically import transactions. We support
-                    banks across 5 regions worldwide.
+                    {t("Link your bank to automatically import transactions. We support banks across 5 regions worldwide.")}
                   </p>
                 </>
               ) : (
                 <>
                   <h3>
-                    Connect Your Bank Account{' '}
-                    <span className="beta-tag">Coming Soon</span>
+                    {t('Connect Your Bank Account')}{' '}
+                    <span className="beta-tag">{t('Coming Soon')}</span>
                   </h3>
                   <p>
-                    Automatic bank connections are not available yet. We are
-                    still working through provider approvals, and we would
-                    rather say so here than send you to a bank login that
-                    cannot finish.
+                    {isSouthAfrica()
+                      ? t('Automatic bank connections are not available yet. We are still working through provider approvals, and we would rather say so here than send you to a bank login that cannot finish.')
+                      : t('Automatic bank connections for {country} will come through {provider}. They are not set up yet, so there is no bank login to try.', {
+                          country: t(getMarketInfo().name),
+                          provider: getMarketInfo().bankProvider,
+                        })}
                   </p>
                   <p>
-                    What works today: <strong>Add Manually</strong> at the top
-                    of this page to add an account and keep its balance up to
-                    date, or <strong>Import CSV Bank Statement</strong> below
-                    to bring in transactions from your bank's own download.
+                    {t('What works today: Add Manually at the top of this page to add an account and keep its balance up to date, or Import CSV Bank Statement below to bring in transactions from your bank’s own download.')}
                   </p>
                 </>
               )}
@@ -482,52 +480,43 @@ export default function BankPage() {
                   margin: '20px 0 -12px',
                 }}
               >
-                Providers we plan to support
+                {t('Providers we plan to support')}
               </p>
             )}
             <div className="bank-providers-strip">
-              {PROVIDER_STRIP.map((p) => (
+              {(isSouthAfrica() ? PROVIDER_STRIP : [getMarketInfo().bankProvider]).map((p) => (
                 <span key={p}>{p}</span>
               ))}
             </div>
           </div>
 
           <div className="chart-card full-width bank-info-card">
-            <h3>{BANK_CONNECT_ENABLED ? 'How It Works' : 'How It Will Work'}</h3>
+            <h3>{BANK_CONNECT_ENABLED ? t('How It Works') : t('How It Will Work')}</h3>
             {!BANK_CONNECT_ENABLED && (
               <p style={{ fontSize: '0.85rem', opacity: 0.55, margin: '4px 0 0' }}>
-                Linking will take three steps once connections are switched on.
-                None of it is live yet.
+                {t('Linking will take three steps once connections are switched on. None of it is live yet.')}
               </p>
             )}
             <div className="bank-steps">
               <div className="bank-step">
                 <div className="bank-step-num">1</div>
                 <div>
-                  <strong>Choose Region</strong>
-                  <p>
-                    Select your region to connect with the right banking
-                    provider
-                  </p>
+                  <strong>{t('Choose Region')}</strong>
+                  <p>{t('Select your region to connect with the right banking provider')}</p>
                 </div>
               </div>
               <div className="bank-step">
                 <div className="bank-step-num">2</div>
                 <div>
-                  <strong>Link Your Bank</strong>
-                  <p>
-                    Securely log in to your bank through an encrypted portal
-                  </p>
+                  <strong>{t('Link Your Bank')}</strong>
+                  <p>{t('Securely log in to your bank through an encrypted portal')}</p>
                 </div>
               </div>
               <div className="bank-step">
                 <div className="bank-step-num">3</div>
                 <div>
-                  <strong>Auto-Import</strong>
-                  <p>
-                    Transactions are categorized and added to your expenses
-                    automatically
-                  </p>
+                  <strong>{t('Auto-Import')}</strong>
+                  <p>{t('Transactions are categorized and added to your expenses automatically')}</p>
                 </div>
               </div>
             </div>
@@ -556,8 +545,8 @@ export default function BankPage() {
         >
           <div>
             <h3 style={{ margin: 0 }}>
-              Import CSV Bank Statement{' '}
-              <span className="beta-tag">Beta</span>
+              {t('Import CSV Bank Statement')}{' '}
+              <span className="beta-tag">{t('Beta')}</span>
             </h3>
             <p
               style={{
@@ -566,8 +555,9 @@ export default function BankPage() {
                 opacity: 0.6,
               }}
             >
-              Upload a CSV from FNB, Capitec, Standard Bank, Absa, Nedbank, TymeBank or Bidvest.
-              We auto-detect columns and categorize each transaction.
+              {isSouthAfrica()
+                ? t("Upload a CSV from FNB, Capitec, Standard Bank, Absa, Nedbank, TymeBank or Bidvest. We auto-detect columns and categorize each transaction.")
+                : t('Upload a CSV statement from your bank. We auto-detect columns and categorize each transaction.')}
             </p>
             {mode !== 'business' && (
               <div className="csv-import-kind-toggle">
@@ -576,14 +566,14 @@ export default function BankPage() {
                   className={csvImportKind === 'personal' ? 'active' : ''}
                   onClick={() => setCsvImportKind('personal')}
                 >
-                  My Own Statement
+                  {t('My Own Statement')}
                 </button>
                 <button
                   type="button"
                   className={csvImportKind === 'business' ? 'active' : ''}
                   onClick={() => setCsvImportKind('business')}
                 >
-                  Business Credit Card Statement
+                  {t('Business Credit Card Statement')}
                 </button>
               </div>
             )}
@@ -603,7 +593,7 @@ export default function BankPage() {
               onClick={() => csvInputRef.current?.click()}
               disabled={csvImporting}
             >
-              {csvPreview.length > 0 ? 'Choose Different File' : 'Choose CSV File'}
+              {csvPreview.length > 0 ? t("Choose Different File") : t("Choose CSV File")}
             </button>
             {(csvPreview.length > 0 || csvError || csvSuccess !== null) && (
               <button
@@ -619,7 +609,7 @@ export default function BankPage() {
                   padding: '6px 12px',
                 }}
               >
-                Clear
+                {t("Clear")}
               </button>
             )}
           </div>
@@ -627,12 +617,11 @@ export default function BankPage() {
 
         {csvFileName && (
           <p style={{ fontSize: '0.8rem', opacity: 0.6, marginBottom: 8 }}>
-            File: <strong>{csvFileName}</strong>
+            {t("File:")}{' '}<strong>{csvFileName}</strong>
             {csvSkipped > 0 && (
               <>
                 {' — '}
-                {csvSkipped} row{csvSkipped !== 1 ? 's' : ''} skipped (credits,
-                empty, or zero-amount)
+                {csvSkipped}{' '}{t("row")}{csvSkipped !== 1 ? 's' : ''}{' '}{t("skipped (credits, empty, or zero-amount)")}
               </>
             )}
           </p>
@@ -669,25 +658,25 @@ export default function BankPage() {
             }}
           >
             <strong>
-              Imported {csvSuccess} transaction{csvSuccess !== 1 ? 's' : ''}.
+              {t("Imported")}{' '}{csvSuccess}{' '}{t("transaction")}{csvSuccess !== 1 ? 's' : ''}.
             </strong>{' '}
             <Link to="/dashboard/expenses" className="btn-link">
-              View in Expenses
+              {t("View in Expenses")}
             </Link>
             {csvFailedRows.length > 0 && (
               <div style={{ marginTop: 8, color: '#ef4444' }}>
                 <strong>
-                  {csvFailedRows.length} row
-                  {csvFailedRows.length !== 1 ? 's' : ''} failed:
+                  {csvFailedRows.length}{' '}{t("row")}
+                  {csvFailedRows.length !== 1 ? 's' : ''}{' '}{t("failed:")}
                 </strong>
                 <ul style={{ margin: '6px 0 0 20px', fontSize: '0.8rem' }}>
                   {csvFailedRows.slice(0, 10).map((f) => (
                     <li key={f.row}>
-                      Row {f.row} — {f.description}: {f.error}
+                      {t("Row")}{' '}{f.row} — {f.description}: {f.error}
                     </li>
                   ))}
                   {csvFailedRows.length > 10 && (
-                    <li>…and {csvFailedRows.length - 10} more</li>
+                    <li>{t("…and")}{' '}{csvFailedRows.length - 10}{' '}{t("more")}</li>
                   )}
                 </ul>
               </div>
@@ -718,11 +707,11 @@ export default function BankPage() {
                       textAlign: 'left',
                     }}
                   >
-                    <th style={{ padding: '8px 10px' }}>Date</th>
-                    <th style={{ padding: '8px 10px' }}>Description</th>
-                    <th style={{ padding: '8px 10px' }}>Category</th>
+                    <th style={{ padding: '8px 10px' }}>{t("Date")}</th>
+                    <th style={{ padding: '8px 10px' }}>{t("Description")}</th>
+                    <th style={{ padding: '8px 10px' }}>{t("Category")}</th>
                     <th style={{ padding: '8px 10px', textAlign: 'right' }}>
-                      Amount
+                      {t("Amount")}
                     </th>
                     <th style={{ padding: '8px 10px', width: 32 }}></th>
                   </tr>
@@ -736,7 +725,7 @@ export default function BankPage() {
                       }}
                     >
                       <td style={{ padding: '6px 10px', whiteSpace: 'nowrap' }}>
-                        {tx.date}
+                        {formatDay(tx.date)}
                       </td>
                       <td
                         style={{
@@ -790,7 +779,7 @@ export default function BankPage() {
                             cursor: 'pointer',
                             fontSize: '1rem',
                           }}
-                          aria-label="Remove row"
+                          aria-label={t("Remove row")}
                         >
                           ×
                         </button>
@@ -814,15 +803,15 @@ export default function BankPage() {
               <div style={{ fontSize: '0.85rem', opacity: 0.8 }}>
                 {csvPreview.length > 20 && (
                   <span>
-                    Showing first 20 of {csvPreview.length} rows.{' '}
+                    {t("Showing first 20 of")}{' '}{csvPreview.length}{' '}{t("rows.")}{' '}
                   </span>
                 )}
-                <strong>{csvPreview.length}</strong> transaction
-                {csvPreview.length !== 1 ? 's' : ''} · Total{' '}
+                <strong>{csvPreview.length}</strong>{' '}{t("transaction")}
+                {csvPreview.length !== 1 ? 's' : ''}{' '}{t("· Total")}{' '}
                 <strong>{fmt(csvTotalAmount)}</strong>
                 {csvImportKind === 'business' && mode !== 'business' && (
                   <div style={{ marginTop: 4, opacity: 0.6 }}>
-                    Every row will be marked Business immediately — no review needed.
+                    {t("Every row will be marked Business immediately — no review needed.")}
                   </div>
                 )}
               </div>
@@ -834,9 +823,7 @@ export default function BankPage() {
               >
                 {csvImporting
                   ? `Importing ${csvProgress} / ${csvPreview.length}...`
-                  : `Import ${csvPreview.length} Transaction${
-                      csvPreview.length !== 1 ? 's' : ''
-                    }`}
+                  : (csvPreview.length === 1 ? t("Import 1 Transaction") : t("Import {length} Transactions", { length: csvPreview.length }))}
               </button>
             </div>
 

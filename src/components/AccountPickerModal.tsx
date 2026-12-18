@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import type { Mode } from '@/types';
 import { useDialogA11y } from '@/hooks/useDialogA11y';
 import { BUSINESS_SOON_NOTE, isModeAvailable } from '@/lib/features';
@@ -28,8 +29,8 @@ const OPTIONS: Array<{
 }> = [
   {
     mode: 'personal',
-    label: 'Personal',
-    description: 'Your day-to-day budget, spending, and savings.',
+    label: t("Personal"),
+    description: t("Your day-to-day budget, spending, and savings."),
     accent: '#10b981',
     accentSoft: 'rgba(16,185,129,0.12)',
     icon: (
@@ -41,8 +42,8 @@ const OPTIONS: Array<{
   },
   {
     mode: 'business',
-    label: 'Business',
-    description: 'Revenue, expenses, clients and invoices.',
+    label: t("Business"),
+    description: t("Revenue, expenses, clients and invoices."),
     accent: '#3b82f6',
     accentSoft: 'rgba(59,130,246,0.12)',
     icon: (
@@ -54,8 +55,8 @@ const OPTIONS: Array<{
   },
   {
     mode: 'family',
-    label: 'Family',
-    description: 'Shared budget, kids, chores and Junior.',
+    label: t("Family"),
+    description: t("Shared budget, kids, chores and Junior."),
     accent: '#8b5cf6',
     accentSoft: 'rgba(139,92,246,0.12)',
     icon: (
@@ -82,10 +83,10 @@ export function AccountPickerModal({ onPick }: Props) {
     >
       <div className="modal" style={{ maxWidth: 560 }}>
         <div className="modal-header">
-          <h2 id="account-picker-title">Welcome back</h2>
+          <h2 id="account-picker-title">{t("Welcome back")}</h2>
         </div>
         <p style={{ marginTop: 0, opacity: 0.75 }}>
-          Which account do you want to open?
+          {t("Which account do you want to open?")}
         </p>
 
         <div
@@ -153,10 +154,10 @@ export function AccountPickerModal({ onPick }: Props) {
                   }}
                 >
                   {opt.label}
-                  {!open && <span className="soon-tag">COMING SOON</span>}
+                  {!open && <span className="soon-tag">{t("COMING SOON")}</span>}
                 </strong>
                 <span className="account-picker-desc">
-                  {open ? opt.description : 'Being rebuilt — not open yet.'}
+                  {open ? opt.description : t("Being rebuilt — not open yet.")}
                 </span>
               </button>
             );
@@ -164,7 +165,7 @@ export function AccountPickerModal({ onPick }: Props) {
         </div>
 
         <p className="account-picker-hint">
-          You can switch anytime from the mode dropdown in the sidebar.
+          {t("You can switch anytime from the mode dropdown in the sidebar.")}
         </p>
       </div>
     </div>

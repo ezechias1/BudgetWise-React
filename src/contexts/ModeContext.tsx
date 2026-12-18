@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import {
   createContext,
   useCallback,
@@ -57,7 +58,7 @@ export function ModeProvider({ children }: { children: ReactNode }) {
 
   const label = useCallback(
     (labels: Partial<Record<Mode, string>>, fallback: string) =>
-      labels[mode] ?? fallback,
+      t(labels[mode] ?? fallback),
     [mode],
   );
 

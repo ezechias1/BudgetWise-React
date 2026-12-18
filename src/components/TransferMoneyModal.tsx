@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
@@ -84,7 +85,7 @@ export function TransferMoneyModal({ open, onClose, onTransferred }: Props) {
   const handleConfirm = async () => {
     if (!user || amt <= 0 || from === to) return;
     if (insufficient) {
-      setError(`Not enough funds in ${from} (${formatCurrency(fromBalance, currency)})`);
+      setError(t("Not enough funds in {from} ({v2})", { from, v2: formatCurrency(fromBalance, currency) }));
       return;
     }
     setBusy(true);
@@ -137,15 +138,15 @@ export function TransferMoneyModal({ open, onClose, onTransferred }: Props) {
           width: 'min(440px, 90vw)',
         }}
       >
-        <h2 style={{ marginTop: 0 }}>Transfer Money</h2>
+        <h2 style={{ marginTop: 0 }}>{t("Transfer Money")}</h2>
         <p style={{ opacity: 0.5, fontSize: '0.85rem', marginTop: 0 }}>
-          Move money between your account ledgers.
+          {t("Move money between your account ledgers.")}
         </p>
 
         <div style={{ display: 'grid', gap: 14, marginTop: 16 }}>
           <label style={{ display: 'block' }}>
             <div style={{ fontSize: '0.78rem', opacity: 0.6, marginBottom: 6 }}>
-              From — {formatCurrency(fromBalance, currency)} available
+              {t("From —")}{' '}{formatCurrency(fromBalance, currency)}{' '}{t("available")}
             </div>
             <select
               value={from}
@@ -162,7 +163,7 @@ export function TransferMoneyModal({ open, onClose, onTransferred }: Props) {
 
           <label style={{ display: 'block' }}>
             <div style={{ fontSize: '0.78rem', opacity: 0.6, marginBottom: 6 }}>
-              To
+              {t("To")}
             </div>
             <select
               value={to}
@@ -181,7 +182,7 @@ export function TransferMoneyModal({ open, onClose, onTransferred }: Props) {
 
           <label style={{ display: 'block' }}>
             <div style={{ fontSize: '0.78rem', opacity: 0.6, marginBottom: 6 }}>
-              Amount
+              {t("Amount")}
             </div>
             <input
               type="number"
@@ -221,7 +222,7 @@ export function TransferMoneyModal({ open, onClose, onTransferred }: Props) {
               disabled={busy || amt <= 0 || from === to || insufficient}
               style={{ flex: 1 }}
             >
-              {busy ? 'Transferring…' : 'Confirm Transfer'}
+              {busy ? t("Transferring…") : t("Confirm Transfer")}
             </button>
             <button
               type="button"
@@ -235,7 +236,7 @@ export function TransferMoneyModal({ open, onClose, onTransferred }: Props) {
                 cursor: 'pointer',
               }}
             >
-              Cancel
+              {t("Cancel")}
             </button>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { t as tx } from '@/i18n/app';
 import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
@@ -10,6 +11,7 @@ import { useAutoJoinFamily } from '@/hooks/useAutoJoinFamily';
 import { readStashedInvite } from '@/lib/family-invite';
 import { useJoinConfirmations } from '@/hooks/useJoinConfirmations';
 import { TripReviewBanner } from './TripReviewBanner';
+import { InstallAppCard } from './InstallAppCard';
 import { BudgetSmartWidget } from './BudgetSmartWidget';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -286,7 +288,7 @@ export function DashboardLayout() {
     // while the browser or the push service is slow to answer. The short note
     // below says what happened once there is an answer.
     rememberPushAnswer();
-    setPushNote('Turning on reminders…');
+    setPushNote(tx("Turning on reminders…"));
     let result: EnablePushResult = 'failed';
     try {
       // Ask the browser first (inside the tap), then give registering at
@@ -319,12 +321,12 @@ export function DashboardLayout() {
       {user && !kidLoading && !isChild && !showAccountPicker && !pickerPending && <MobileTabBar />}
 
       <div className="mobile-header">
-        <span className="mobile-brand">BudgetWise</span>
+        <span className="mobile-brand">{tx("BudgetWise")}</span>
         <button
           type="button"
           className="theme-toggle"
           onClick={toggleTheme}
-          aria-label="Toggle theme"
+          aria-label={tx("Toggle theme")}
         >
           <svg
             className="icon-sun"
@@ -360,22 +362,21 @@ export function DashboardLayout() {
           <div key={c.key} role="status" className="invite-result is-joined">
             {c.kind === 'handover' ? (
               <span>
-                {c.from} closed their account, so you now run{' '}
-                <strong>{c.name}</strong>. Shared bills and spending stayed, and
-                you can approve new members.
+                {c.from}{tx(" closed their account, so you now run")}{' '}
+                <strong>{c.name}</strong>{tx(". Shared bills and spending stayed, and you can approve new members.")}
               </span>
             ) : (
               <span>
-                You&rsquo;ve joined <strong>{c.name}</strong>
+                {tx("You’ve joined")}{' '}<strong>{c.name}</strong>
                 {c.kind === 'stokvel'
-                  ? ' — you can see contributions and payouts now.'
-                  : ' — you can see the shared budget and bills now.'}
+                  ? tx(" — you can see contributions and payouts now.")
+                  : tx(" — you can see the shared budget and bills now.")}
               </span>
             )}
             <button
               type="button"
               onClick={() => acknowledge(c.key)}
-              aria-label="Dismiss"
+              aria-label={tx("Dismiss")}
             >
               &times;
             </button>
@@ -395,13 +396,21 @@ export function DashboardLayout() {
         {sundayBanner && (
           <div role="alert" className="sunday-banner">
             <div>
-              <strong>Sunday settle-up</strong>
+              <strong>{tx("Sunday settle-up")}</strong>
               <br />
-              You owe R{(sundayBanner.totalOwedCents / 100).toFixed(2)} across {sundayBanner.kidsCount} {sundayBanner.kidsCount === 1 ? 'child' : 'children'}.
-              <a href="/dashboard/junior" style={{ marginLeft: 8 }}>Open Junior →</a>
+              {tx("You owe R")}{(sundayBanner.totalOwedCents / 100).toFixed(2)}{' '}{tx("across")}{' '}{sundayBanner.kidsCount} {sundayBanner.kidsCount === 1 ? tx("child") : tx("children")}.
+              <a href="/dashboard/junior" style={{ marginLeft: 8 }}>{tx("Open Junior →")}</a>
             </div>
-            <button onClick={() => setSundayBanner(null)} aria-label="Dismiss">×</button>
+            <button onClick={() => setSundayBanner(null)} aria-label={tx("Dismiss")}>×</button>
           </div>
+        )}
+        {/* Phones only (CSS): the side menu's install card is hidden there,
+            and the one under More is easy to miss. Home page only. Shown
+            above the reminders question, not instead of it being hidden by
+            it: on Android Chrome that question nearly always shows, and it
+            used to hide this banner completely. */}
+        {user && !kidLoading && !isChild && location.pathname === '/dashboard' && (
+          <InstallAppCard variant="banner" />
         )}
         {showPermissionBanner && (
           <div className="permission-banner">
@@ -409,8 +418,8 @@ export function DashboardLayout() {
               {/* Covers Junior approvals AND stokvel payment reminders now, so
                   it no longer names only the kids. */}
               {JUNIOR_ENABLED
-                ? 'Want reminders when the kids need approval, or a stokvel payment is due?'
-                : 'Want a heads-up when a bill is due or you’re running short before payday?'}
+                ? tx("Want reminders when the kids need approval, or a stokvel payment is due?")
+                : tx("Want a heads-up when a bill is due or you’re running short before payday?")}
             </span>
             <div style={{ display: 'flex', gap: 8 }}>
               <button
@@ -419,14 +428,14 @@ export function DashboardLayout() {
                 onClick={() => void handleEnablePush()}
                 disabled={pushBusy}
               >
-                {pushBusy ? 'Turning on…' : 'Allow'}
+                {pushBusy ? tx("Turning on…") : tx("Allow")}
               </button>
               <button
                 type="button"
                 className="permission-banner-dismiss"
                 onClick={rememberPushAnswer}
               >
-                Not now
+                {tx("Not now")}
               </button>
             </div>
           </div>
@@ -438,9 +447,9 @@ export function DashboardLayout() {
               type="button"
               className="permission-banner-dismiss"
               onClick={() => setPushNote(null)}
-              aria-label="Dismiss"
+              aria-label={tx("Dismiss")}
             >
-              OK
+              {tx("OK")}
             </button>
           </div>
         )}
@@ -482,10 +491,10 @@ function pushPromptKey(userId: string) {
 }
 
 const PUSH_NOTES: Record<EnablePushResult, string> = {
-  on: 'Reminders are on for this device.',
+  on: tx('Reminders are on for this device.'),
   blocked:
-    'Your browser has blocked notifications for BudgetWise. You can allow them in your browser’s site settings, then turn reminders on in Account.',
-  dismissed: 'No problem. You can turn reminders on later in Account.',
-  unsupported: 'This browser can’t show notifications.',
-  failed: 'Reminders couldn’t be turned on for this device. You can try again later in Account.',
+    tx('Your browser has blocked notifications for BudgetWise. You can allow them in your browser’s site settings, then turn reminders on in Account.'),
+  dismissed: tx('No problem. You can turn reminders on later in Account.'),
+  unsupported: tx('This browser can’t show notifications.'),
+  failed: tx('Reminders couldn’t be turned on for this device. You can try again later in Account.'),
 };

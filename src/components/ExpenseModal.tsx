@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import {
   useEffect,
   useRef,
@@ -172,7 +173,7 @@ export function ExpenseModal({
   const submitExpense = async () => {
     const cleanDescription = description.trim();
     if (!category || !cleanDescription || !amount.trim() || !date) {
-      setError('Please fill in every field.');
+      setError(t("Please fill in every field."));
       return;
     }
     if (submitting) return;
@@ -239,7 +240,7 @@ export function ExpenseModal({
       >
         <div className="modal">
           <div className="modal-header">
-            <h2 id="expense-sort-title">Sort this expense</h2>
+            <h2 id="expense-sort-title">{t("Sort this expense")}</h2>
           </div>
           <TripExpenseReviewPrompt
             expense={pendingReview}
@@ -266,25 +267,25 @@ export function ExpenseModal({
     >
       <div className="modal">
         <div className="modal-header">
-          <h2 id="add-expense-title">Add Expense</h2>
+          <h2 id="add-expense-title">{t("Add Expense")}</h2>
           <button
             type="button"
             className="modal-close"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("Close")}
           >
             ×
           </button>
         </div>
         <form onSubmit={handleSubmit}>
           <div className="field">
-            <label>Category</label>
+            <label>{t("Category")}</label>
             <select
               value={category}
               onChange={(e) => handleCategoryChange(e.target.value)}
               required
             >
-              <option value="">Select...</option>
+              <option value="">{t("Select...")}</option>
               {modeCategories.map((c) => (
                 <option key={c.value} value={c.value}>
                   {c.label}
@@ -293,17 +294,17 @@ export function ExpenseModal({
             </select>
           </div>
           <div className="field">
-            <label>Description</label>
+            <label>{t("Description")}</label>
             <input
               type="text"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               required
-              placeholder="e.g. Monthly rent"
+              placeholder={t("e.g. Monthly rent")}
             />
           </div>
           <div className="field">
-            <label>Amount</label>
+            <label>{t("Amount")}</label>
             <input
               type="text"
               inputMode="decimal"
@@ -315,7 +316,7 @@ export function ExpenseModal({
             />
           </div>
           <div className="field">
-            <label>Date</label>
+            <label>{t("Date")}</label>
             <input
               type="date"
               value={date}
@@ -324,16 +325,16 @@ export function ExpenseModal({
             />
           </div>
           <div className="field">
-            <label>Recurring?</label>
+            <label>{t("Recurring?")}</label>
             <select
               value={recurring}
               onChange={(e) =>
                 setRecurring(e.target.value as 'no' | 'weekly' | 'monthly')
               }
             >
-              <option value="no">No - One time</option>
-              <option value="monthly">Yes - Monthly</option>
-              <option value="weekly">Yes - Weekly</option>
+              <option value="no">{t("No - One time")}</option>
+              <option value="monthly">{t("Yes - Monthly")}</option>
+              <option value="weekly">{t("Yes - Weekly")}</option>
             </select>
           </div>
           {error && (
@@ -342,7 +343,7 @@ export function ExpenseModal({
             </p>
           )}
           <button type="submit" className="btn-primary" disabled={submitting}>
-            {submitting ? 'Adding…' : 'Add Expense'}
+            {submitting ? t("Adding…") : t("Add Expense")}
           </button>
         </form>
       </div>

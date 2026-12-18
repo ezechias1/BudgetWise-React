@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { useState } from 'react';
 import type { FamilyIncomeState } from '@/hooks/useFamilyIncome';
 import { formatCurrency } from '@/lib/format';
@@ -49,7 +50,7 @@ export function FamilyIncomeCard({ family, currency, fallbackIncome }: Props) {
           className="stat-label"
           style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '4px 8px' }}
         >
-          Family Income
+          {t("Family Income")}
           {showToggle && (
             <button
               type="button"
@@ -58,12 +59,12 @@ export function FamilyIncomeCard({ family, currency, fallbackIncome }: Props) {
               }
               aria-label={
                 showing
-                  ? 'Show combined family income'
-                  : 'Show income for each person'
+                  ? t("Show combined family income")
+                  : t("Show income for each person")
               }
               className="btn-link btn-link-tight"
             >
-              {showing ? 'Combined' : 'Each person'}
+              {showing ? t("Combined") : t("Each person")}
             </button>
           )}
         </span>
@@ -91,7 +92,7 @@ export function FamilyIncomeCard({ family, currency, fallbackIncome }: Props) {
                   {m.display_name}
                 </span>
                 <span style={{ opacity: m.visible ? 1 : 0.5 }}>
-                  {m.visible ? formatCurrency(m.income, currency) : 'Hidden'}
+                  {m.visible ? formatCurrency(m.income, currency) : t("Hidden")}
                 </span>
               </div>
             ))}
@@ -108,7 +109,7 @@ export function FamilyIncomeCard({ family, currency, fallbackIncome }: Props) {
               marginTop: 2,
             }}
           >
-            Partner income unavailable — total is incomplete
+            {t("Partner income unavailable — total is incomplete")}
           </span>
         )}
       </div>

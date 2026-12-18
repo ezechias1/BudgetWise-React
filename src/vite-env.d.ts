@@ -9,3 +9,6 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+/** True in the test copy only. Set in vite.config.ts. */
+declare const __MARKET_SWITCH__: boolean;

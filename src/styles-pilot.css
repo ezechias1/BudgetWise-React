@@ -737,6 +737,62 @@ body.light .family-role-select option { background: #fff; color: #111; }
     .expense-table td:nth-child(3) { overflow-wrap: anywhere; word-break: break-word; }
 }
 
+/* ------------------------------------------------------------------
+   Country switch (test copy only, src/components/MarketSwitch.tsx)
+   ------------------------------------------------------------------ */
+.market-switch {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    font-size: 0.85rem;
+}
+.market-switch-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 36px; padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(245, 158, 11, 0.6);
+    background: #1f1a0e; color: #fbbf24;
+    font: inherit; font-weight: 600; letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.5);
+}
+.market-switch-panel {
+    width: min(300px, calc(100vw - 32px));
+    padding: 14px;
+    border-radius: 14px;
+    background: #16161e; color: #f4f4f5;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.6);
+}
+.market-switch-title { margin: 0 0 8px; font-weight: 600; }
+.market-switch-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+    margin-bottom: 12px;
+}
+.market-switch-btn {
+    min-height: 40px; padding: 6px 8px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.04); color: inherit;
+    font: inherit; text-align: left; cursor: pointer;
+    overflow-wrap: anywhere;
+}
+.market-switch-btn.active { border-color: #f59e0b; background: rgba(245, 158, 11, 0.14); }
+.market-switch-note { margin: 0; font-size: 0.78rem; opacity: 0.7; }
+/* Hide the test badge while the walkthrough is open, so it never covers
+   the walkthrough's Next or Done button. */
+body.tour-active .market-switch { display: none; }
+@media (max-width: 768px) {
+    .market-switch { right: 10px; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+    body.typing .market-switch { display: none; }
+    /* Room under the consent buttons so the test badge never sits on them. */
+    body:has(.market-switch) .pilot-consent { padding-bottom: 72px; }
+}
 /* ===== Live check fixes (17 Dec, evening) ===== */
 /* Savings page has 3 boxes: use 3 columns so there's no empty gap. */
 @media (min-width: 1025px) {
@@ -798,3 +854,14 @@ body.light .feedback-tabs button, body.light .feedback-kinds button { border-col
 body.light .feedback-stars button { color: rgba(0,0,0,0.18); }
 body.light .feedback-stars button.on { color: #e0a100; }
 body.light .feedback-box textarea { background: rgba(0,0,0,0.03); border-color: var(--lm-border); color: #111; }
+
+/* Sign-in page: country and language picker above the tabs. */
+.auth-country-picker {
+  display: flex; flex-wrap: wrap; gap: 10px;
+  margin: 0 0 16px;
+}
+.auth-country-field {
+  flex: 1 1 140px; display: flex; flex-direction: column; gap: 4px;
+  font-size: 0.78rem; opacity: 0.9;
+}
+.auth-country-field .auth-select { min-height: 40px; }

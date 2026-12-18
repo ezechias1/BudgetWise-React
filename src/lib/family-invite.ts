@@ -77,7 +77,7 @@ export async function shareInvite(
 ): Promise<'shared' | 'copied' | 'cancelled' | 'failed'> {
   const url = buildInviteLink(code);
   const who = familyName?.trim() ? familyName.trim() : 'our family';
-  const text = `Join ${who} on BudgetWise so we can budget together. Tap this link and sign up — the code is already in it.`;
+  const text = t("Join {who} on BudgetWise so we can budget together. Tap this link and sign up — the code is already in it.", { who });
 
   // Only attempt the native sheet on a touch device.
   //
@@ -98,7 +98,7 @@ export async function shareInvite(
 
   if (canNativeShare) {
     try {
-      await navigator.share({ title: 'Join us on BudgetWise', text, url });
+      await navigator.share({ title: t("Join us on BudgetWise"), text, url });
       return 'shared';
     } catch (err) {
       // AbortError is the user closing the sheet — not a failure.
@@ -113,4 +113,5 @@ export async function shareInvite(
   } catch {
     return 'failed';
   }
-}
+}import { t } from '@/i18n/app';
+

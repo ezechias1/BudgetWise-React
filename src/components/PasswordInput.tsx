@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { useState } from 'react';
 
 interface Props {
@@ -39,7 +40,7 @@ export function PasswordInput({
         type="button"
         className="toggle-pw"
         onClick={() => setVisible((v) => !v)}
-        aria-label={visible ? 'Hide password' : 'Show password'}
+        aria-label={visible ? t("Hide password") : t("Show password")}
       >
         {visible ? (
           <svg

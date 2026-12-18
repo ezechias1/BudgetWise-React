@@ -6,12 +6,14 @@ import { DashboardLayout } from '@/components/DashboardLayout';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { PageTracker } from '@/lib/pageTracker';
 import { LoadingOverlay } from '@/components/LoadingOverlay';
+import { MarketSwitch } from '@/components/MarketSwitch';
 import { AuthRoleGate } from '@/components/AuthRoleGate';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import { ModeProvider } from '@/contexts/ModeContext';
 import { JuniorLangProvider } from '@/i18n/junior';
 import { BUSINESS_MODE_ENABLED, JUNIOR_ENABLED } from '@/lib/features';
+import { isSouthAfrica } from '@/lib/market';
 
 /**
  * Sends business-only pages back to the dashboard while Business mode is
@@ -176,8 +178,8 @@ export default function App() {
 
               {/* All Pro pages fully ported from vanilla */}
               <Route path="bank" element={<BankPage />} />
-              <Route path="stokvel" element={<StokvelPage />} />
-              <Route path="loadshedding" element={<LoadSheddingPage />} />
+              <Route path="stokvel" element={isSouthAfrica() ? <StokvelPage /> : <Navigate to="/dashboard" replace />} />
+              <Route path="loadshedding" element={isSouthAfrica() ? <LoadSheddingPage /> : <Navigate to="/dashboard" replace />} />
 
               {/* Business module. The sidebar already hides these outside
                   Business mode and the mode itself is closed, but a typed or
@@ -245,6 +247,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
           </Suspense>
+          <MarketSwitch />
         </AuthProvider>
       </ModeProvider>
     </ThemeProvider>

@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { useState, type ReactNode } from 'react';
 import { useMode } from '@/contexts/ModeContext';
 import { usePilotSettings } from '@/hooks/usePilotSettings';
@@ -45,7 +46,7 @@ export function PilotOnboarding({ children }: { children: ReactNode }) {
       const res = await settings.updateSettings({ income: value });
       if (res.error) {
         setSaving(false);
-        return setError(`Couldn't save your income: ${res.error}`);
+        return setError(t("Couldn't save your income: {error}", { error: res.error }));
       }
     }
     if (payday) await pilot.update({ paydayDay: payday });
@@ -64,7 +65,7 @@ export function PilotOnboarding({ children }: { children: ReactNode }) {
       const res = await settings.updateSettings({ savings_goal: value });
       if (res.error) {
         setSaving(false);
-        return setError(`Couldn't save your target: ${res.error}`);
+        return setError(t("Couldn't save your target: {error}", { error: res.error }));
       }
     }
     await finish();
@@ -74,14 +75,14 @@ export function PilotOnboarding({ children }: { children: ReactNode }) {
   return (
     <section className="page active pilot-onboarding" aria-labelledby="onb-title">
       <div className="chart-card pilot-panel">
-        <p className="pilot-step">Step {step + 1} of 3</p>
+        <p className="pilot-step">{t("Step")}{' '}{step + 1}{' '}{t("of 3")}</p>
 
         {step === 0 && (
           <>
-            <h1 id="onb-title">What comes in each month?</h1>
-            <p className="pilot-lead">Your take-home pay after tax, and the day it lands.</p>
+            <h1 id="onb-title">{t("What comes in each month?")}</h1>
+            <p className="pilot-lead">{t("Your take-home pay after tax, and the day it lands.")}</p>
             <div className="field">
-              <label htmlFor="onb-income">Take-home pay</label>
+              <label htmlFor="onb-income">{t("Take-home pay")}</label>
               <input
                 id="onb-income"
                 type="text"
@@ -94,7 +95,7 @@ export function PilotOnboarding({ children }: { children: ReactNode }) {
               />
             </div>
             <div className="field">
-              <label htmlFor="onb-payday">Payday</label>
+              <label htmlFor="onb-payday">{t("Payday")}</label>
               <PaydayPicker id="onb-payday" value={payday ?? pilot.settings.paydayDay} onChange={setPayday} />
             </div>
           </>
@@ -102,10 +103,10 @@ export function PilotOnboarding({ children }: { children: ReactNode }) {
 
         {step === 1 && (
           <>
-            <h1 id="onb-title">Which bills go off every month?</h1>
-            <p className="pilot-lead">Rent, car, phone, insurance. Add the big ones now, the rest later.</p>
+            <h1 id="onb-title">{t("Which bills go off every month?")}</h1>
+            <p className="pilot-lead">{t("Rent, car, phone, insurance. Add the big ones now, the rest later.")}</p>
             {!billsAvailable ? (
-              <p className="pilot-small">Bills will be ready soon. You can add them later on the Bills page.</p>
+              <p className="pilot-small">{t("Bills will be ready soon. You can add them later on the Bills page.")}</p>
             ) : (
               <>
                 {bills.length > 0 && (
@@ -125,10 +126,10 @@ export function PilotOnboarding({ children }: { children: ReactNode }) {
 
         {step === 2 && (
           <>
-            <h1 id="onb-title">How much do you want to save each month?</h1>
-            <p className="pilot-lead">We keep this aside before showing what’s safe to spend. Leave it empty if you’re not sure.</p>
+            <h1 id="onb-title">{t("How much do you want to save each month?")}</h1>
+            <p className="pilot-lead">{t("We keep this aside before showing what’s safe to spend. Leave it empty if you’re not sure.")}</p>
             <div className="field">
-              <label htmlFor="onb-goal">Monthly savings target</label>
+              <label htmlFor="onb-goal">{t("Monthly savings target")}</label>
               <input
                 id="onb-goal"
                 type="text"
@@ -148,26 +149,26 @@ export function PilotOnboarding({ children }: { children: ReactNode }) {
         <div className="pilot-actions">
           {step === 0 && (
             <button type="button" className="btn-primary" disabled={saving} onClick={() => void saveStep1()}>
-              Next
+              {t("Next")}
             </button>
           )}
           {step === 1 && (
             <button type="button" className="btn-primary" onClick={() => setStep(2)}>
-              Next
+              {t("Next")}
             </button>
           )}
           {step === 2 && (
             <button type="button" className="btn-primary" disabled={saving} onClick={() => void saveStep3()}>
-              {saving ? 'Saving…' : 'Done'}
+              {saving ? t("Saving…") : t("Done")}
             </button>
           )}
           {step > 0 && (
             <button type="button" className="btn-link" onClick={() => setStep(step - 1)}>
-              Back
+              {t("Back")}
             </button>
           )}
           <button type="button" className="btn-link" onClick={() => void finish()}>
-            Skip setup
+            {t("Skip setup")}
           </button>
         </div>
       </div>

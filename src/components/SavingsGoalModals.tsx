@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useDialogA11y } from '@/hooks/useDialogA11y';
 import type { NewSavingsGoal } from '@/types';
@@ -44,7 +45,7 @@ export function NewGoalModal({ open, onClose, onSubmit }: NewGoalProps) {
     const parsedTarget = parseFloat(target);
     const parsedMonthly = parseFloat(monthly);
     if (!name || Number.isNaN(parsedTarget) || Number.isNaN(parsedMonthly)) {
-      setError('Please fill in every field.');
+      setError(t("Please fill in every field."));
       return;
     }
     setSubmitting(true);
@@ -76,24 +77,24 @@ export function NewGoalModal({ open, onClose, onSubmit }: NewGoalProps) {
     >
       <div className="modal">
         <div className="modal-header">
-          <h2 id="new-goal-title">New Savings Goal</h2>
+          <h2 id="new-goal-title">{t("New Savings Goal")}</h2>
           <button type="button" className="modal-close" onClick={onClose}>
             ×
           </button>
         </div>
         <form onSubmit={handleSubmit}>
           <div className="field">
-            <label>What are you saving for?</label>
+            <label>{t("What are you saving for?")}</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              placeholder="e.g. New Laptop, Car, Holiday"
+              placeholder={t("e.g. New Laptop, Car, Holiday")}
             />
           </div>
           <div className="field">
-            <label>How much does it cost?</label>
+            <label>{t("How much does it cost?")}</label>
             <input
               type="number"
               value={target}
@@ -105,7 +106,7 @@ export function NewGoalModal({ open, onClose, onSubmit }: NewGoalProps) {
             />
           </div>
           <div className="field">
-            <label>How much can you save per month?</label>
+            <label>{t("How much can you save per month?")}</label>
             <input
               type="number"
               value={monthly}
@@ -117,7 +118,7 @@ export function NewGoalModal({ open, onClose, onSubmit }: NewGoalProps) {
             />
           </div>
           <div className="field">
-            <label>Target date (optional)</label>
+            <label>{t("Target date (optional)")}</label>
             <input
               type="date"
               value={deadline}
@@ -130,7 +131,7 @@ export function NewGoalModal({ open, onClose, onSubmit }: NewGoalProps) {
             </p>
           )}
           <button type="submit" className="btn-primary" disabled={submitting}>
-            {submitting ? 'Creating…' : 'Create Goal'}
+            {submitting ? t("Creating…") : t("Create Goal")}
           </button>
         </form>
       </div>
@@ -174,7 +175,7 @@ export function AddToGoalModal({ open, onClose, goalName, onSubmit }: AddToGoalP
     e.preventDefault();
     const parsed = parseFloat(amount);
     if (Number.isNaN(parsed) || parsed <= 0) {
-      setError('Please enter a positive amount.');
+      setError(t("Please enter a positive amount."));
       return;
     }
     setSubmitting(true);
@@ -200,17 +201,17 @@ export function AddToGoalModal({ open, onClose, goalName, onSubmit }: AddToGoalP
     >
       <div className="modal">
         <div className="modal-header">
-          <h2 id="add-to-goal-title">Add Money to Goal</h2>
+          <h2 id="add-to-goal-title">{t("Add Money to Goal")}</h2>
           <button type="button" className="modal-close" onClick={onClose}>
             ×
           </button>
         </div>
         <form onSubmit={handleSubmit}>
           <p style={{ marginBottom: 16, opacity: 0.6 }}>
-            Adding to: <strong>{goalName}</strong>
+            {t("Adding to:")}{' '}<strong>{goalName}</strong>
           </p>
           <div className="field">
-            <label>Amount</label>
+            <label>{t("Amount")}</label>
             <input
               type="number"
               value={amount}
@@ -228,7 +229,7 @@ export function AddToGoalModal({ open, onClose, goalName, onSubmit }: AddToGoalP
             </p>
           )}
           <button type="submit" className="btn-primary" disabled={submitting}>
-            {submitting ? 'Adding…' : 'Add'}
+            {submitting ? t("Adding…") : t("Add")}
           </button>
         </form>
       </div>

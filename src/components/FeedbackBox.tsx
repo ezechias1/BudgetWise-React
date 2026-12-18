@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { appVersion, currentPage, deviceLabel } from '@/lib/errorReporter';
@@ -6,10 +7,10 @@ type Tab = 'problem' | 'feedback';
 type Kind = 'idea' | 'praise' | 'other';
 
 const ERRORS: Record<string, string> = {
-  too_short: 'Please write a little more so we can find it.',
-  too_many: "You've sent a lot today. Please try again tomorrow.",
-  empty: 'Pick a star rating or write a message.',
-  signed_out: 'Please sign in again, then send it.',
+  too_short: t('Please write a little more so we can find it.'),
+  too_many: t("You've sent a lot today. Please try again tomorrow."),
+  empty: t('Pick a star rating or write a message.'),
+  signed_out: t('Please sign in again, then send it.'),
 };
 
 /**
@@ -49,12 +50,12 @@ export function FeedbackBox() {
           : await supabase.rpc('ops_send_feedback', { p_kind: kind, p_rating: rating, p_text: text || null, ...common });
       const res = data as { ok?: boolean; error?: string } | null;
       if (rpcError || !res?.ok) {
-        setError(ERRORS[res?.error ?? ''] ?? "That didn't send. Please try again in a moment.");
+        setError(ERRORS[res?.error ?? ''] ?? t("That didn't send. Please try again in a moment."));
         return;
       }
       setText('');
       setRating(null);
-      setDone(tab === 'problem' ? 'Thanks. We got your report and will look at it.' : 'Thanks for telling us. We read every message.');
+      setDone(tab === 'problem' ? t('Thanks. We got your report and will look at it.') : t('Thanks for telling us. We read every message.'));
     } finally {
       setBusy(false);
     }
@@ -64,32 +65,32 @@ export function FeedbackBox() {
 
   return (
     <div className="help-section feedback-box" id="report">
-      <h2 className="help-section-title">Report a problem or send feedback</h2>
-      <div className="feedback-tabs" role="tablist" aria-label="What would you like to send?">
+      <h2 className="help-section-title">{t("Report a problem or send feedback")}</h2>
+      <div className="feedback-tabs" role="tablist" aria-label={t("What would you like to send?")}>
         <button type="button" role="tab" aria-selected={tab === 'problem'}
           className={tab === 'problem' ? 'active' : ''} onClick={() => reset('problem')}>
-          Report a problem
+          {t('Report a problem')}
         </button>
         <button type="button" role="tab" aria-selected={tab === 'feedback'}
           className={tab === 'feedback' ? 'active' : ''} onClick={() => reset('feedback')}>
-          Send feedback
+          {t('Send feedback')}
         </button>
       </div>
 
       {tab === 'feedback' && (
         <>
-          <div className="feedback-kinds" role="radiogroup" aria-label="Type of feedback">
+          <div className="feedback-kinds" role="radiogroup" aria-label={t("Type of feedback")}>
             {(['idea', 'praise', 'other'] as Kind[]).map((k) => (
               <button key={k} type="button" role="radio" aria-checked={kind === k}
                 className={kind === k ? 'active' : ''} onClick={() => setKind(k)}>
-                {k === 'idea' ? 'An idea' : k === 'praise' ? 'Something I like' : 'Something else'}
+                {k === 'idea' ? t('An idea') : k === 'praise' ? t('Something I like') : t('Something else')}
               </button>
             ))}
           </div>
-          <div className="feedback-stars" role="radiogroup" aria-label="How do you rate BudgetWise?">
+          <div className="feedback-stars" role="radiogroup" aria-label={t("How do you rate BudgetWise?")}>
             {[1, 2, 3, 4, 5].map((n) => (
               <button key={n} type="button" role="radio" aria-checked={rating === n}
-                aria-label={`${n} star${n > 1 ? 's' : ''}`}
+                aria-label={n > 1 ? t('{n} stars', { n }) : t('1 star')}
                 className={rating !== null && n <= rating ? 'on' : ''}
                 onClick={() => setRating(rating === n ? null : n)}>
                 ★
@@ -101,20 +102,19 @@ export function FeedbackBox() {
 
       <div className="field">
         <label htmlFor="feedbackText">
-          {tab === 'problem' ? 'What went wrong? What were you trying to do?' : 'Your message (optional)'}
+          {tab === 'problem' ? t('What went wrong? What were you trying to do?') : t('Your message (optional)')}
         </label>
         <textarea id="feedbackText" rows={4} maxLength={2000} value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={tab === 'problem' ? 'For example: the Bills page shows nothing after I add a bill.' : 'Tell us what you think.'} />
+          placeholder={tab === 'problem' ? t('For example: the Bills page shows nothing after I add a bill.') : t('Tell us what you think.')} />
       </div>
       <p className="feedback-note">
-        Please don&apos;t include passwords, card numbers or bank details. We remove emails and amounts
-        automatically. We also send the screen you were on, the app version and your device type.
+        {t("Please don't include passwords, card numbers or bank details. We remove emails and amounts automatically. We also send the screen you were on, the app version and your device type.")}
       </p>
       {error && <p className="feedback-error" role="alert">{error}</p>}
       {done && <p className="feedback-done" role="status">{done}</p>}
       <button type="button" className="btn-primary" disabled={!canSend || busy} onClick={send}>
-        {busy ? 'Sending…' : tab === 'problem' ? 'Send report' : 'Send feedback'}
+        {busy ? t('Sending…') : tab === 'problem' ? t('Send report') : t('Send feedback')}
       </button>
     </div>
   );

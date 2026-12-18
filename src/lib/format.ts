@@ -2,14 +2,40 @@
 // identical between the vanilla app and the React port.
 
 import { CURRENCY_INFO } from './currencies';
+import { appLocale, isSouthAfrica } from './market';
 
 /** Matches `getCurrencySymbol()` in js/app.js. */
 export function getCurrencySymbol(currency: string): string {
+  if (!isSouthAfrica()) {
+    // Country test copy: the symbol people there expect ("$" in Canada).
+    try {
+      const part = new Intl.NumberFormat(appLocale(), { style: 'currency', currency })
+        .formatToParts(0)
+        .find((p) => p.type === 'currency');
+      if (part) return part.value;
+    } catch {
+      // Unknown code: fall through to the table.
+    }
+  }
   return CURRENCY_INFO[currency]?.symbol ?? `${currency} `;
 }
 
 /** Matches `fmt()` in js/app.js line 2191. */
 export function formatCurrency(amount: number, currency: string): string {
+  if (!isSouthAfrica()) {
+    // Country test copy: local style, e.g. $1,234.56 (US), 1 234,56 $ (French
+    // Canada), 1.234,56 € (Germany). South Africa keeps the original below.
+    try {
+      return new Intl.NumberFormat(appLocale(), {
+        style: 'currency',
+        currency,
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(Number(amount));
+    } catch {
+      // Unknown code: fall through.
+    }
+  }
   return (
     getCurrencySymbol(currency) +
     Number(amount).toLocaleString(undefined, {

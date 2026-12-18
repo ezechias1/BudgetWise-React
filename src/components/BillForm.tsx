@@ -1,3 +1,4 @@
+import { currentLang, t } from '@/i18n/app';
 import { useState, type FormEvent } from 'react';
 import { useCategories } from '@/hooks/useCategories';
 import type { NewBill } from '@/types';
@@ -30,12 +31,12 @@ export function BillForm({ initial, submitLabel, onSubmit, onCancel, takenNames 
   };
 
   const save = async () => {
-    if (!name.trim()) return setError('Give the bill a name.');
+    if (!name.trim()) return setError(t("Give the bill a name."));
     // Paying a bill is matched by its name, so two bills with one name
     // would both look paid after paying one of them.
     const wanted = name.trim().toLowerCase();
     if (takenNames.some((n) => n.trim().toLowerCase() === wanted)) {
-      return setError(`You already have a bill called ${name.trim()}. Give this one its own name, like ${name.trim()} (car).`);
+      return setError(t("You already have a bill called {v1}. Give this one its own name, like {v2} (car).", { v1: name.trim(), v2: name.trim() }));
     }
     const problem = amountProblem(amount);
     if (problem) return setError(problem);
@@ -50,7 +51,7 @@ export function BillForm({ initial, submitLabel, onSubmit, onCancel, takenNames 
     });
     setBusy(false);
     if (err) {
-      setError(`Couldn't save: ${err}`);
+      setError(t("Couldn't save: {err}", { err }));
       return;
     }
     if (!initial) {
@@ -62,17 +63,17 @@ export function BillForm({ initial, submitLabel, onSubmit, onCancel, takenNames 
   return (
     <form className="bill-form" onSubmit={submit}>
       <div className="field">
-        <label htmlFor="bill-name">Bill</label>
+        <label htmlFor="bill-name">{t("Bill")}</label>
         <input
           id="bill-name"
           value={name}
           maxLength={80}
-          placeholder="Rent, car payment, phone…"
+          placeholder={t("Rent, car payment, phone…")}
           onChange={(e) => setName(e.target.value)}
         />
       </div>
       <div className="field">
-        <label htmlFor="bill-amount">Amount</label>
+        <label htmlFor="bill-amount">{t("Amount")}</label>
         <input
           id="bill-amount"
           type="text"
@@ -85,17 +86,17 @@ export function BillForm({ initial, submitLabel, onSubmit, onCancel, takenNames 
         />
       </div>
       <div className="field">
-        <label htmlFor="bill-day">Goes off on</label>
+        <label htmlFor="bill-day">{t("Goes off on")}</label>
         <select id="bill-day" className="pilot-select" value={dueDay} onChange={(e) => setDueDay(e.target.value)}>
           {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
             <option key={d} value={d}>
-              {d === 31 ? 'Last day of the month' : `The ${ordinal(d)}`}
+              {d === 31 ? t("Last day of the month") : t('The {day}', { day: ordinal(d) })}
             </option>
           ))}
         </select>
       </div>
       <div className="field">
-        <label htmlFor="bill-category">Category</label>
+        <label htmlFor="bill-category">{t("Category")}</label>
         <select id="bill-category" className="pilot-select" value={category} onChange={(e) => setCategory(e.target.value)}>
           {categories.map((c) => (
             <option key={c.value} value={c.value}>
@@ -107,11 +108,11 @@ export function BillForm({ initial, submitLabel, onSubmit, onCancel, takenNames 
       {error && <p className="auth-error">{error}</p>}
       <div className="bill-form-actions">
         <button type="submit" className="btn-primary" disabled={busy}>
-          {busy ? 'Saving…' : submitLabel}
+          {busy ? t("Saving…") : submitLabel}
         </button>
         {onCancel && (
           <button type="button" className="btn-link" onClick={onCancel}>
-            Cancel
+            {t("Cancel")}
           </button>
         )}
       </div>
@@ -120,6 +121,10 @@ export function BillForm({ initial, submitLabel, onSubmit, onCancel, takenNames 
 }
 
 export function ordinal(n: number): string {
+  // Country test copy: German writes "5.", French "1er" / "5".
+  const lang = currentLang();
+  if (lang === 'de') return `${n}.`;
+  if (lang === 'fr') return n === 1 ? '1er' : String(n);
   const s = ['th', 'st', 'nd', 'rd'];
   const v = n % 100;
   return n + (s[(v - 20) % 10] || s[v] || s[0]);

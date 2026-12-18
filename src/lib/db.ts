@@ -55,8 +55,8 @@ export async function warnOnFailure(
  */
 export function reportWriteFailure(action: string, detail?: string) {
   const message = detail
-    ? `Could not ${action}: ${detail}`
-    : `Could not ${action}. Please try again.`;
+    ? t("Could not {action}: {detail}", { action, detail })
+    : t("Could not {action}. Please try again.", { action });
   console.error('[write failed]', action, detail);
   alert(message);
 }
@@ -65,7 +65,8 @@ export function reportWriteFailure(action: string, detail?: string) {
 export function plainError(detail: string | null | undefined): string {
   const d = String(detail ?? '');
   if (/failed to fetch|networkerror|load failed|network request failed/i.test(d)) {
-    return "you seem to be offline. Nothing was saved. Try again once you're connected.";
+    return t("you seem to be offline. Nothing was saved. Try again once you're connected.");
   }
   return d;
-}
+}import { t } from '@/i18n/app';
+

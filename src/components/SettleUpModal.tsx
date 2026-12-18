@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useKidLedger, type KidLedgerRow } from '@/hooks/useKidLedger';
@@ -40,7 +41,7 @@ export function SettleUpModal({ kid, currencySymbol, onClose, onPaid }: Props) {
     setSubmitting(true);
     setError(null);
     const paidAt = new Date().toISOString();
-    const note = `Paid via ${method}`;
+    const note = t("Paid via {method}", { method });
     // Per-row updates rather than one bulk write: the bulk version set
     // `notes` to "Paid via <method>" on every owed row, permanently
     // destroying each entry's description (the chore name / request reason)
@@ -83,21 +84,21 @@ export function SettleUpModal({ kid, currencySymbol, onClose, onPaid }: Props) {
     >
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h2 id="settle-up-title">Settle up with {kid.name}</h2>
-          <button className="modal-close" onClick={onClose} aria-label="Close">×</button>
+          <h2 id="settle-up-title">{t("Settle up with")}{' '}{kid.name}</h2>
+          <button className="modal-close" onClick={onClose} aria-label={t("Close")}>×</button>
         </div>
 
         {loading ? (
-          <p>Loading…</p>
+          <p>{t("Loading…")}</p>
         ) : owedRows.length === 0 ? (
-          <p>Nothing owed right now.</p>
+          <p>{t("Nothing owed right now.")}</p>
         ) : (
           <>
             <p style={{ fontSize: '1.5rem', fontWeight: 700 }}>
-              You owe {formatRands(owed_cents, sym)}
+              {t("You owe")}{' '}{formatRands(owed_cents, sym)}
             </p>
 
-            <h4 style={{ marginTop: 20 }}>Breakdown ({owedRows.length} items)</h4>
+            <h4 style={{ marginTop: 20 }}>{t("Breakdown (")}{owedRows.length}{' '}{t("items)")}</h4>
             <ul style={{ listStyle: 'none', padding: 0, maxHeight: 180, overflowY: 'auto' }}>
               {owedRows.map((r: KidLedgerRow) => (
                 <li
@@ -118,15 +119,15 @@ export function SettleUpModal({ kid, currencySymbol, onClose, onPaid }: Props) {
               ))}
             </ul>
 
-            <h4 style={{ marginTop: 20 }}>Will split into</h4>
+            <h4 style={{ marginTop: 20 }}>{t("Will split into")}</h4>
             <p style={{ margin: '6px 0' }}>
-              Save {kid.jar_split.save}% · Spend {kid.jar_split.spend}% · Give {kid.jar_split.give}%
+              {t("Save")}{' '}{kid.jar_split.save}{t("% · Spend")}{' '}{kid.jar_split.spend}{t("% · Give")}{' '}{kid.jar_split.give}%
             </p>
             <p style={{ fontSize: '0.85rem', opacity: 0.7 }}>
-              (kid&apos;s current allocation at time of payment — they set this themselves)
+              {t("(kid's current allocation at time of payment — they set this themselves)")}
             </p>
 
-            <h4 style={{ marginTop: 20 }}>How did you pay?</h4>
+            <h4 style={{ marginTop: 20 }}>{t("How did you pay?")}</h4>
             <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
               {(['cash', 'eft', 'other'] as const).map((m) => (
                 <label key={m} style={{ textTransform: 'capitalize', cursor: 'pointer' }}>
@@ -137,7 +138,7 @@ export function SettleUpModal({ kid, currencySymbol, onClose, onPaid }: Props) {
                     checked={method === m}
                     onChange={() => setMethod(m)}
                   />{' '}
-                  {m === 'eft' ? 'EFT' : m}
+                  {m === 'eft' ? t("EFT") : m}
                 </label>
               ))}
             </div>
@@ -148,7 +149,7 @@ export function SettleUpModal({ kid, currencySymbol, onClose, onPaid }: Props) {
 
         <div style={{ display: 'flex', gap: 12, marginTop: 24, flexWrap: 'wrap' }}>
           <button type="button" className="btn-secondary" onClick={onClose}>
-            Cancel
+            {t("Cancel")}
           </button>
           <button
             type="button"
@@ -156,7 +157,7 @@ export function SettleUpModal({ kid, currencySymbol, onClose, onPaid }: Props) {
             disabled={owedRows.length === 0 || submitting}
             onClick={handlePaid}
           >
-            {submitting ? 'Settling…' : 'Confirm paid'}
+            {submitting ? t("Settling…") : t("Confirm paid")}
           </button>
         </div>
       </div>

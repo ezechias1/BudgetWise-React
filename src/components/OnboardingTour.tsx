@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { supabase } from '@/lib/supabase';
@@ -19,24 +20,24 @@ interface TourStep {
 const STEPS: TourStep[] = [
   {
     target: '.sts-card',
-    title: 'Safe to spend',
-    text: "This is what you can spend until payday, after your bills and savings. Tap it to see how it's worked out and to mark bills paid.",
+    title: t("Safe to spend"),
+    text: t("This is what you can spend until payday, after your bills and savings. Tap it to see how it's worked out and to mark bills paid."),
   },
   {
     target: '.tabbar, .sidebar-nav',
-    title: 'Your pages',
-    text: 'Overview, Expenses and Bills are always one tap away at the bottom.',
+    title: t("Your pages"),
+    text: t("Overview, Expenses and Bills are always one tap away at the bottom."),
     desktopText: 'All your pages are in this menu: Overview, Expenses, Bills, Savings and the rest.',
   },
   {
     target: '.tabbar a[href="/dashboard/bills"], .sidebar-nav a[href="/dashboard/bills"]',
-    title: 'Bills',
-    text: 'Add rent, your phone, your car. Safe to spend keeps that money aside until you mark each one paid.',
+    title: t("Bills"),
+    text: t("Add rent, your phone, your car. Safe to spend keeps that money aside until you mark each one paid."),
   },
   {
     target: '.tabbar-more, .sidebar-footer',
-    title: 'More',
-    text: 'More has Savings, Advice, Help, your account, light or dark, and log out. The round button switches between Personal and Family. In Family, Family & invites is where you invite your partner.',
+    title: t("More"),
+    text: t("More has Savings, Advice, Help, your account, light or dark, and log out. The round button switches between Personal and Family. In Family, Family & invites is where you invite your partner."),
     desktopText: 'Your account, light or dark, and log out are down here. Switch between Personal and Family at the top of the menu. In Family, invite your partner from Family & invites.',
   },
 ];
@@ -160,6 +161,14 @@ export function OnboardingTour() {
   // so closing the app mid-tour, a new device, or the installed app (which
   // keeps its own storage) all brought it back on the next sign-in.
   // Now it's marked as seen on the account the moment it appears.
+  // While the walkthrough is open, tell the page, so the test copy's
+  // country badge can step out of the way of its buttons.
+  useEffect(() => {
+    if (!visible) return;
+    document.body.classList.add('tour-active');
+    return () => document.body.classList.remove('tour-active');
+  }, [visible]);
+
   const userId = user?.id;
   useEffect(() => {
     if (!userId) return;
@@ -500,7 +509,7 @@ export function OnboardingTour() {
         <p>{stepText(current)}</p>
         <div className="tour-actions">
           <button className="tour-skip" onClick={skip}>
-            Skip tour
+            {t("Skip tour")}
           </button>
           <div className="tour-dots">
             {STEPS.map((_, i) => (
@@ -511,7 +520,7 @@ export function OnboardingTour() {
             ))}
           </div>
           <button className="tour-next" onClick={next}>
-            {step === STEPS.length - 1 ? 'Done' : 'Next'}
+            {step === STEPS.length - 1 ? t("Done") : t("Next")}
           </button>
         </div>
       </div>

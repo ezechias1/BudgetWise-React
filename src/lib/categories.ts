@@ -1,6 +1,8 @@
 // Category catalog — ported from js/app.js lines 193-213 and 5498-5572 so
 // the React port uses the exact same categories per mode as the vanilla app.
 
+import { isSouthAfrica } from './market';
+import { t } from '@/i18n/app';
 import type { Mode } from '@/types';
 
 export interface CategoryOption {
@@ -80,8 +82,14 @@ export const SA_EXTRA_CATEGORIES: CategoryOption[] = [
  */
 export function getCategoriesForMode(
   mode: Mode,
-  isSA: boolean = true,
+  isSA: boolean = isSouthAfrica(),
 ): CategoryOption[] {
+  // Labels in the person's language (country test copy). The saved value
+  // stays the English one, so data is the same in every country.
+  return rawCategoriesForMode(mode, isSA).map((c) => ({ ...c, label: t(c.label) }));
+}
+
+function rawCategoriesForMode(mode: Mode, isSA: boolean): CategoryOption[] {
   let base: CategoryOption[];
   if (mode === 'business') return BUSINESS_CATEGORIES;
   if (mode === 'family') base = FAMILY_CATEGORIES;
@@ -104,7 +112,7 @@ export type Category = string;
 
 /** Back-compat label map (personal mode only). Prefer getCategoriesForMode. */
 export const CATEGORY_LABELS: Record<string, string> = Object.fromEntries(
-  PERSONAL_CATEGORIES.map((c) => [c.value, c.label]),
+  PERSONAL_CATEGORIES.map((c) => [c.value, t(c.label)]),
 );
 
 export const CATEGORY_COLORS: Record<string, string> = {

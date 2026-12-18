@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { useState } from 'react';
 import { formatCurrency } from '@/lib/format';
 import type { LinkedAccount } from '@/hooks/useLinkedAccounts';
@@ -40,7 +41,7 @@ export function IncomeRoutingModal({
     >
       <div className="modal" style={{ maxWidth: 440 }}>
         <div className="modal-header">
-          <h2 id="income-routing-title" style={{ fontSize: '1rem' }}>Where does this income go?</h2>
+          <h2 id="income-routing-title" style={{ fontSize: '1rem' }}>{t("Where does this income go?")}</h2>
           <button className="modal-close" onClick={onSkip}>
             ×
           </button>
@@ -54,8 +55,7 @@ export function IncomeRoutingModal({
             padding: '0 20px',
           }}
         >
-          {formatCurrency(incomeAmount, currency)} received — choose which
-          account to deposit it to.
+          {formatCurrency(incomeAmount, currency)}{' '}{t("received — choose which account to deposit it to.")}
         </p>
 
         <div style={{ padding: '0 20px 16px', display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -107,7 +107,7 @@ export function IncomeRoutingModal({
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontWeight: 600, fontSize: '0.82rem', display: 'flex', gap: 6, alignItems: 'center' }}>
-                    {acc.institution_name || 'Bank'}
+                    {acc.institution_name || t("Bank")}
                     {acc.mask && (
                       <span style={{ fontSize: '0.68rem', opacity: 0.4 }}>
                         ****{acc.mask}
@@ -124,12 +124,12 @@ export function IncomeRoutingModal({
                           borderRadius: 4,
                         }}
                       >
-                        Main
+                        {t("Main")}
                       </span>
                     )}
                   </div>
                   <div style={{ fontSize: '0.68rem', opacity: 0.4 }}>
-                    Balance: {formatCurrency(acc.balance_current ?? 0, currency)}
+                    {t("Balance:")}{' '}{formatCurrency(acc.balance_current ?? 0, currency)}
                   </div>
                 </div>
               </label>
@@ -144,7 +144,7 @@ export function IncomeRoutingModal({
             onClick={() => selected && onRoute(selected)}
             disabled={!selected}
           >
-            Deposit Here
+            {t("Deposit Here")}
           </button>
           <button
             className="btn-primary"
@@ -156,7 +156,7 @@ export function IncomeRoutingModal({
             }}
             onClick={onSkip}
           >
-            Skip
+            {t("Skip")}
           </button>
         </div>
       </div>

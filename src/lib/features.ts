@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import type { Mode } from '@/types';
 
 /**
@@ -38,8 +39,8 @@ export function isModeAvailable(mode: Mode): boolean {
  * One string so the picker, the sidebar and signup can't drift apart.
  */
 export const BUSINESS_SOON_NOTE =
-  'Business accounts are being rebuilt and aren’t open yet. ' +
-  'Personal and Family both work fully in the meantime.';
+  t("Business accounts are being rebuilt and aren’t open yet. ") +
+  t("Personal and Family both work fully in the meantime.");
 
 /**
  * Junior (the kids' side of Family mode) is paused for the SA pilot.
@@ -55,8 +56,8 @@ export const BUSINESS_SOON_NOTE =
 export const JUNIOR_ENABLED: boolean = false;
 
 export const JUNIOR_PAUSED_NOTE =
-  'BudgetWise Junior is paused while we run a small pilot. ' +
-  'Your kids’ accounts and progress are kept safe and will come back.';
+  t("BudgetWise Junior is paused while we run a small pilot. ") +
+  t("Your kids’ accounts and progress are kept safe and will come back.");
 
 /**
  * The pilot runs in one country first. Signup shows only this country, and

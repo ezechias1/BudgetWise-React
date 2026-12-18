@@ -11,6 +11,8 @@ import {
   PILOT_HIDDEN_MENU,
   isModeAvailable,
 } from '@/lib/features';
+import { isRouteAvailableInMarket } from '@/lib/market';
+import { t } from '@/i18n/app';
 import { FamilyKidsDropdown } from './FamilyKidsDropdown';
 import { InstallAppCard } from './InstallAppCard';
 import type { Mode } from '@/types';
@@ -311,6 +313,8 @@ export function isVisible(entry: NavEntry, mode: Mode): boolean {
   // Pilot switches (src/lib/features.ts): paused pages stay in the code but
   // leave the menu.
   if (PILOT_HIDDEN_MENU.includes(entry.to)) return false;
+  // Country test copy: Stokvel and Load shedding are South Africa only.
+  if (!isRouteAvailableInMarket(entry.to)) return false;
   if (!JUNIOR_ENABLED && JUNIOR_ROUTES.includes(entry.to)) return false;
   if (entry.onlyIn && !entry.onlyIn.includes(mode)) return false;
   if (entry.hideIn?.includes(mode)) return false;
@@ -352,9 +356,9 @@ export function useSignedInPerson() {
 
 /** The account types, in the order the switcher lists them. */
 export const MODE_OPTIONS = [
-  { id: 'personal', text: 'Personal', pro: false },
-  { id: 'business', text: 'Business', pro: true },
-  { id: 'family', text: 'Family', pro: false },
+  { id: 'personal', text: t("Personal"), pro: false },
+  { id: 'business', text: t("Business"), pro: true },
+  { id: 'family', text: t("Family"), pro: false },
 ] as const;
 
 export function ModeIcon({ mode, size = 16 }: { mode: Mode; size?: number }) {
@@ -429,7 +433,7 @@ export function Sidebar({ mobileOpen = false }: SidebarProps) {
     navigate('/dashboard');
   };
 
-  const modeLabel = mode === 'personal' ? 'Personal' : mode === 'business' ? 'Business' : 'Family';
+  const modeLabel = mode === 'personal' ? t("Personal") : mode === 'business' ? t("Business") : t("Family");
   const initials = (user?.user_metadata?.full_name || user?.email || 'U')
     .toString()
     .split(/\s+/)
@@ -457,7 +461,7 @@ export function Sidebar({ mobileOpen = false }: SidebarProps) {
           <path d="M3 14L19 3" stroke="currentColor" strokeWidth="1.8" />
           <path d="M16 2.5L20 3L18.5 6.5" fill="currentColor" stroke="none" />
         </svg>
-        <span>BudgetWise</span>
+        <span>{t("BudgetWise")}</span>
       </div>
 
       {/* Mode dropdown — port of .mode-dropdown from dashboard.html lines 53-80 */}
@@ -488,9 +492,9 @@ export function Sidebar({ mobileOpen = false }: SidebarProps) {
           <div className="mode-dropdown-menu">
             {(
               [
-                { id: 'personal', text: 'Personal', pro: false },
-                { id: 'business', text: 'Business', pro: true },
-                { id: 'family', text: 'Family', pro: false },
+                { id: 'personal', text: t("Personal"), pro: false },
+                { id: 'business', text: t("Business"), pro: true },
+                { id: 'family', text: t("Family"), pro: false },
               ] as const
             ).map((opt) => {
               const open = isModeAvailable(opt.id);
@@ -506,8 +510,8 @@ export function Sidebar({ mobileOpen = false }: SidebarProps) {
               >
                 <span className={`mode-dot ${opt.id}`} aria-hidden="true" />
                 <span>{opt.text}</span>
-                {open && opt.pro && <span className="pro-mode-tag">Pro</span>}
-                {!open && <span className="soon-tag">Soon</span>}
+                {open && opt.pro && <span className="pro-mode-tag">{t("Pro")}</span>}
+                {!open && <span className="soon-tag">{t("Soon")}</span>}
                 {mode === opt.id && (
                   <svg
                     className="mode-check"
@@ -542,7 +546,7 @@ export function Sidebar({ mobileOpen = false }: SidebarProps) {
               {n.icon}
               <span className="nav-label">
                 {label(n.label, n.fallback)}
-                {n.beta && <span className="beta-badge">Beta</span>}
+                {n.beta && <span className="beta-badge">{t("Beta")}</span>}
               </span>
             </NavLink>
           </li>
@@ -559,7 +563,7 @@ export function Sidebar({ mobileOpen = false }: SidebarProps) {
           type="button"
           className="theme-toggle"
           onClick={toggleTheme}
-          aria-label="Toggle theme"
+          aria-label={t("Toggle theme")}
         >
           <svg
             className="icon-sun"
@@ -602,10 +606,10 @@ export function Sidebar({ mobileOpen = false }: SidebarProps) {
             {effectiveAvatar ? '' : initials}
           </div>
           <div className="user-text">
-            <span className="user-name" title={user?.user_metadata?.full_name ?? user?.email ?? 'User'}>
-              {user?.user_metadata?.full_name ?? user?.email ?? 'User'}
+            <span className="user-name" title={user?.user_metadata?.full_name ?? user?.email ?? t("User")}>
+              {user?.user_metadata?.full_name ?? user?.email ?? t("User")}
             </span>
-            <span className="user-plan">{userIsPro ? 'Pro plan' : 'Free plan'}</span>
+            <span className="user-plan">{userIsPro ? t("Pro plan") : t("Free plan")}</span>
           </div>
         </div>
 
@@ -613,7 +617,7 @@ export function Sidebar({ mobileOpen = false }: SidebarProps) {
           type="button"
           className="btn-logout"
           onClick={handleLogout}
-          aria-label="Log out"
+          aria-label={t("Log out")}
         >
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5">
             <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4m7 14l5-5-5-5m5 5H9" />

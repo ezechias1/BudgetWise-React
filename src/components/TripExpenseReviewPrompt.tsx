@@ -1,3 +1,5 @@
+import { formatDay } from '@/lib/market';
+import { t } from '@/i18n/app';
 import { formatCurrency } from '@/lib/format';
 import type { Expense } from '@/types';
 
@@ -21,11 +23,11 @@ export function TripExpenseReviewPrompt({ expense, currency, onChoose, submittin
       <div className="trip-review-standalone-summary">
         <div className="trip-review-standalone-desc">{expense.description}</div>
         <div className="trip-review-standalone-meta">
-          {expense.date} &middot; {formatCurrency(expense.amount, currency)}
+          {formatDay(expense.date)} &middot; {formatCurrency(expense.amount, currency)}
         </div>
       </div>
       <p className="trip-review-standalone-question">
-        Was this paid for with your own money, or a business card?
+        {t("Was this paid for with your own money, or a business card?")}
       </p>
       <div className="trip-review-standalone-actions">
         <button
@@ -34,7 +36,7 @@ export function TripExpenseReviewPrompt({ expense, currency, onChoose, submittin
           disabled={submitting}
           onClick={() => onChoose(true)}
         >
-          Business
+          {t("Business")}
         </button>
         <button
           type="button"
@@ -42,7 +44,7 @@ export function TripExpenseReviewPrompt({ expense, currency, onChoose, submittin
           disabled={submitting}
           onClick={() => onChoose(false)}
         >
-          Personal
+          {t("Personal")}
         </button>
       </div>
     </div>

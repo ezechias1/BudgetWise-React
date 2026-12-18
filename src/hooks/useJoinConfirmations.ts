@@ -1,3 +1,4 @@
+import { t } from '@/i18n/app';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
@@ -112,7 +113,7 @@ export function useJoinConfirmations() {
         found.push({
           key,
           kind: 'family',
-          name: embedded(r.family_groups, 'family_name') ?? 'your family',
+          name: embedded(r.family_groups, 'family_name') ?? t('your family'),
         });
       }
 
@@ -132,10 +133,10 @@ export function useJoinConfirmations() {
         if (acked.has(key)) continue;
         const famName = typeof r.family_name === 'string' && r.family_name.trim()
           ? r.family_name
-          : 'your family';
+          : t('your family');
         const from = typeof r.handed_over_from === 'string' && r.handed_over_from.trim()
           ? r.handed_over_from
-          : 'The previous owner';
+          : t('The previous owner');
         found.push({ key, kind: 'handover', name: famName, from });
       }
 
