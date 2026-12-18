@@ -109,7 +109,7 @@ export function MobileTabBar() {
           ))}
         </ul>
 
-        <InstallAppCard />
+        <InstallAppCard variant="sheet" />
 
         <div className="more-person">
           <div

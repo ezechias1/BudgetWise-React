@@ -10,6 +10,7 @@ import { useAutoJoinFamily } from '@/hooks/useAutoJoinFamily';
 import { readStashedInvite } from '@/lib/family-invite';
 import { useJoinConfirmations } from '@/hooks/useJoinConfirmations';
 import { TripReviewBanner } from './TripReviewBanner';
+import { InstallAppCard } from './InstallAppCard';
 import { BudgetSmartWidget } from './BudgetSmartWidget';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -431,6 +432,11 @@ export function DashboardLayout() {
             </div>
           </div>
         )}
+        {/* Phones only (CSS): the side menu's install card is hidden there,
+            and the one under More is easy to miss. Home page only, and not
+            stacked on top of the reminders question. */}
+        {user && !kidLoading && !isChild && !showPermissionBanner &&
+          location.pathname === '/dashboard' && <InstallAppCard variant="banner" />}
         {pushNote && (
           <div role="status" className="permission-banner permission-banner-note">
             <span style={{ fontSize: '0.95rem' }}>{pushNote}</span>

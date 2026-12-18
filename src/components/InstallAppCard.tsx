@@ -1,101 +1,232 @@
-import { useState } from 'react';
-import { useInstallPrompt } from '@/hooks/useInstallPrompt';
+import { useState, type ReactNode } from 'react';
+import { useInstallPrompt, type InstallState } from '@/hooks/useInstallPrompt';
 
 /**
- * Sidebar prompt to add BudgetWise to the home screen.
+ * "Install the app" prompt, in three places:
  *
- * Renders NOTHING once the app is installed — that is the whole contract. It is
- * also silent in browsers that cannot install at all (desktop Firefox, Chrome
- * on iOS), because telling someone to tap a button their browser does not have
- * is worse than saying nothing.
+ *   sidebar — the desktop side menu (Mac, Windows). Hides for this visit on ×.
+ *   sheet   — the phone's More sheet. No ×: this is where people go looking
+ *             for it, so it stays until the app is installed.
+ *   banner  — a slim bar at the top of the phone home page. "Not now" hides
+ *             it for two weeks.
  *
- * This is not a growth nag. Push notifications do not reach a browser tab on
- * iOS at all, so a stokvel "your contribution is due tomorrow" reminder or a
- * Junior approval nudge can only arrive on an installed app. Right now 1 of 31
- * accounts has a push subscription, which is the real reason reminders would
- * reach nobody.
+ * Renders NOTHING once the app is installed, and nothing in browsers that
+ * cannot install at all (Firefox on a computer), because pointing at a button
+ * the browser does not have is worse than saying nothing.
+ *
+ * Where the browser offers one-tap install (Chrome, Edge, Samsung Internet),
+ * the button installs. Everywhere else (iPhone, iPad, Mac Safari, or Chrome
+ * after the offer was used up) it opens the short steps for that browser.
  */
-export function InstallAppCard() {
-  const { state, install } = useInstallPrompt();
-  // Session-only. Dismissing hides it until the next visit rather than for
-  // good: the reminders it unlocks are the point, and someone who dismissed it
-  // once in March should still be offered it in June. It never returns within
-  // a session, so it cannot become a thing you keep swatting away.
-  const [dismissed, setDismissed] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [showIosSteps, setShowIosSteps] = useState(false);
+type Variant = 'sidebar' | 'sheet' | 'banner';
 
-  if (state === 'installed' || state === 'unavailable' || dismissed) return null;
+const BANNER_KEY = 'bw-install-banner-hidden-until';
+const BANNER_SNOOZE_DAYS = 14;
+// One answer for every copy on the page this visit (sidebar + More sheet).
+const SESSION_KEY = 'bw-install-card-hidden';
+
+function readFlag(storage: 'local' | 'session', key: string): string | null {
+  try {
+    return (storage === 'local' ? localStorage : sessionStorage).getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeFlag(storage: 'local' | 'session', key: string, value: string) {
+  try {
+    (storage === 'local' ? localStorage : sessionStorage).setItem(key, value);
+  } catch {
+    /* storage disabled: hides for this screen only */
+  }
+}
+
+function bannerSnoozed(): boolean {
+  const until = Number(readFlag('local', BANNER_KEY) || 0);
+  return until > Date.now();
+}
+
+const ShareIcon = () => (
+  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-label="Share" role="img" style={{ verticalAlign: '-2px', margin: '0 3px' }}>
+    <path d="M12 16V4m0 0L8 8m4-4l4 4" />
+    <path d="M4 14v5a2 2 0 002 2h12a2 2 0 002-2v-5" />
+  </svg>
+);
+
+function isPhoneState(s: InstallState) {
+  return s === 'ios-safari' || s === 'ios-chrome' || s === 'ios-other' || s === 'android-menu';
+}
+
+function title(s: InstallState, phone: boolean): string {
+  if (s === 'mac-safari') return 'Add BudgetWise to your Dock';
+  if (s === 'desktop-menu') return 'Install the BudgetWise app';
+  if (s === 'prompt' && !phone) return 'Install the BudgetWise app';
+  return 'Add BudgetWise to your home screen';
+}
+
+function copy(s: InstallState): string {
+  if (s === 'ios-safari' || s === 'ios-chrome' || s === 'ios-other') {
+    return 'Opens like a normal app, and it’s the only way reminders (like a bill due tomorrow) can reach your iPhone.';
+  }
+  if (s === 'mac-safari' || s === 'desktop-menu') {
+    return 'Opens in its own window, like a normal app, without the browser around it.';
+  }
+  return 'Opens like a normal app, works offline, and lets us send you reminders.';
+}
+
+function steps(s: InstallState): ReactNode[] {
+  switch (s) {
+    case 'ios-safari':
+      return [
+        <>Tap the Share button<ShareIcon />in Safari. If you don’t see it, tap <strong>⋯</strong> first.</>,
+        <>Scroll down and tap <strong>Add to Home Screen</strong>.</>,
+        <>Tap <strong>Add</strong>, then open BudgetWise from your home screen.</>,
+      ];
+    case 'ios-chrome':
+      return [
+        <>Tap the Share button<ShareIcon />at the top, next to the address.</>,
+        <>Scroll down and tap <strong>Add to Home Screen</strong>.</>,
+        <>Tap <strong>Add</strong>, then open BudgetWise from your home screen.</>,
+      ];
+    case 'ios-other':
+      return [
+        <>Open this page in <strong>Safari</strong>.</>,
+        <>Tap the Share button<ShareIcon />then <strong>Add to Home Screen</strong>.</>,
+        <>Tap <strong>Add</strong>, then open BudgetWise from your home screen.</>,
+      ];
+    case 'mac-safari':
+      return [
+        <>In the menu bar at the top of the screen, click <strong>File</strong>.</>,
+        <>Click <strong>Add to Dock</strong>, then <strong>Add</strong>.</>,
+        <>Open BudgetWise from your Dock or Launchpad.</>,
+      ];
+    case 'android-menu':
+      return [
+        <>Tap your browser’s menu (<strong>⋮</strong> or <strong>≡</strong>).</>,
+        <>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</>,
+        <>Tap <strong>Install</strong>. If you see <strong>Open in app</strong> instead, it’s already installed.</>,
+      ];
+    case 'desktop-menu':
+      return [
+        <>Click the install icon at the right end of the address bar.</>,
+        <>No icon? Open the browser menu <strong>⋮</strong> and choose <strong>Install BudgetWise</strong> (in Chrome it’s under <strong>Cast, save and share</strong>; in Edge under <strong>Apps</strong>).</>,
+        <>Click <strong>Install</strong>. If you see <strong>Open in BudgetWise</strong> instead, it’s already installed.</>,
+      ];
+    default:
+      return [];
+  }
+}
+
+export function InstallAppCard({ variant = 'sidebar' }: { variant?: Variant }) {
+  const { state, install } = useInstallPrompt();
+  const [hidden, setHidden] = useState(() =>
+    variant === 'banner'
+      ? bannerSnoozed()
+      : variant === 'sidebar'
+        ? readFlag('session', SESSION_KEY) === '1'
+        : false,
+  );
+  const [busy, setBusy] = useState(false);
+  const [showSteps, setShowSteps] = useState(false);
+
+  if (state === 'installed' || state === 'unavailable' || hidden) return null;
+
+  const phone = isPhoneState(state) || (typeof window !== 'undefined' && window.matchMedia?.('(max-width: 768px)').matches);
 
   const handleInstall = async () => {
     setBusy(true);
-    await install();
-    setBusy(false);
+    try {
+      await install();
+    } finally {
+      setBusy(false);
+    }
   };
 
-  return (
-    <div className="install-card">
+  const hide = () => {
+    setHidden(true);
+    if (variant === 'banner') {
+      writeFlag('local', BANNER_KEY, String(Date.now() + BANNER_SNOOZE_DAYS * 86400000));
+    } else {
+      writeFlag('session', SESSION_KEY, '1');
+    }
+  };
+
+  const mainButton =
+    state === 'prompt' ? (
+      <button type="button" className="install-card-btn" onClick={() => void handleInstall()} disabled={busy}>
+        {busy ? 'Installing…' : 'Install app'}
+      </button>
+    ) : (
       <button
         type="button"
-        className="install-card-close"
-        aria-label="Hide install prompt"
-        onClick={() => setDismissed(true)}
+        className="install-card-btn"
+        onClick={() => setShowSteps((v) => !v)}
+        aria-expanded={showSteps}
       >
-        &times;
+        {showSteps ? 'Hide steps' : 'Show me how'}
       </button>
+    );
+
+  const stepList = showSteps && state !== 'prompt' && (
+    <ol className="install-card-steps">
+      {steps(state).map((s, i) => (
+        <li key={i}>{s}</li>
+      ))}
+    </ol>
+  );
+
+  if (variant === 'banner') {
+    return (
+      <div className="install-banner" role="region" aria-label="Install BudgetWise">
+        <div className="install-banner-row">
+          <span className="install-banner-icon" aria-hidden="true">
+            <img src="/icons/icon-192.png" alt="" width="36" height="36" />
+          </span>
+          <div className="install-banner-text">
+            <strong>{title(state, phone)}</strong>
+            <span>{copy(state)}</span>
+          </div>
+        </div>
+        <div className="install-banner-actions">
+          {mainButton}
+          <button type="button" className="install-banner-later" onClick={hide}>
+            Not now
+          </button>
+        </div>
+        {stepList}
+      </div>
+    );
+  }
+
+  return (
+    <div className={`install-card${variant === 'sheet' ? ' install-card-sheet' : ''}`}>
+      {variant === 'sidebar' && (
+        <button type="button" className="install-card-close" aria-label="Hide install prompt" onClick={hide}>
+          &times;
+        </button>
+      )}
 
       <div className="install-card-head">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <rect x="5" y="2" width="14" height="20" rx="2" />
-          <path d="M12 18h.01" />
+          {phone ? (
+            <>
+              <rect x="5" y="2" width="14" height="20" rx="2" />
+              <path d="M12 18h.01" />
+            </>
+          ) : (
+            <>
+              <rect x="2" y="4" width="20" height="13" rx="2" />
+              <path d="M8 21h8M12 17v4" />
+            </>
+          )}
         </svg>
-        <strong>Add to your home screen</strong>
+        <strong>{title(state, phone)}</strong>
       </div>
 
-      <p className="install-card-copy">
-        {state === 'manual'
-          ? 'Reminders — like a stokvel payment due tomorrow — can only reach you once BudgetWise is on your home screen.'
-          : 'Opens like a normal app, works offline, and lets us send you reminders.'}
-      </p>
+      <p className="install-card-copy">{copy(state)}</p>
 
-      {state === 'prompt' ? (
-        <button
-          type="button"
-          className="install-card-btn"
-          onClick={handleInstall}
-          disabled={busy}
-        >
-          {busy ? 'Installing…' : 'Install app'}
-        </button>
-      ) : (
-        <>
-          {/* iOS Safari has no install API — the Share sheet is the only route,
-              so the honest thing is to point at it rather than offer a button
-              that cannot work. */}
-          <button
-            type="button"
-            className="install-card-btn"
-            onClick={() => setShowIosSteps((s) => !s)}
-            aria-expanded={showIosSteps}
-          >
-            {showIosSteps ? 'Hide steps' : 'Show me how'}
-          </button>
-          {showIosSteps && (
-            <ol className="install-card-steps">
-              <li>
-                Tap the Share button
-                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ verticalAlign: '-2px', margin: '0 3px' }}>
-                  <path d="M12 16V4m0 0L8 8m4-4l4 4" />
-                  <path d="M4 14v5a2 2 0 002 2h12a2 2 0 002-2v-5" />
-                </svg>
-                at the bottom of Safari
-              </li>
-              <li>Scroll down and tap <strong>Add to Home Screen</strong></li>
-              <li>Tap <strong>Add</strong>, then open BudgetWise from your home screen</li>
-            </ol>
-          )}
-        </>
-      )}
+      {mainButton}
+      {stepList}
     </div>
   );
 }
