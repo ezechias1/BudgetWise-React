@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { api, countryName, flag, MODE_LABEL, type Stats } from '../lib/api';
+import { api, countryName, flag, modeLabel, type Stats } from '../lib/api';
+import { num, useT } from '../lib/i18n';
 import type { GrowthJar } from '../jar/GrowthJar';
 
 const LAST_KEY = 'insight-last-total';
@@ -18,6 +19,7 @@ function useMedia(q: string) {
 }
 
 export function Growth() {
+  const { t } = useT();
   const host = useRef<HTMLDivElement>(null);
   const jarRef = useRef<GrowthJar | null>(null);
   const [stats, setStats] = useState<Stats | null>(null);
@@ -60,7 +62,7 @@ export function Growth() {
           lite,
           onCount: setCount,
           onTap: toggleSplit,
-          onCelebrate: g => { setToast(`You reached ${g.toLocaleString('en-ZA')} users!`); window.setTimeout(() => setToast(''), 5000); },
+          onCelebrate: g => { setToast(t('growth.reached', { n: num(g) })); window.setTimeout(() => setToast(''), 5000); },
         });
       } catch { setNoGl(true); setCount(first.total); return; }
       jarRef.current = jar;
@@ -115,58 +117,58 @@ export function Growth() {
 
   return (
     <div className="growth">
-      <section className="stage" aria-label="Growth jar">
+      <section className="stage" aria-label={t('growth.jarStage')}>
         <div
           ref={host}
           className="jar-host"
           role="img"
-          aria-label={stats ? `Growth jar: ${total} users. Next goal ${goal}.` : 'Growth jar loading'}
+          aria-label={stats ? t('growth.jar', { n: num(total), goal: num(goal) }) : t('growth.jarLoading')}
         />
         {noGl && <FlatJar total={total} />}
         <div className="stage-top">
           <div className="big-count" aria-live="polite">
-            <span className="num">{count.toLocaleString('en-ZA')}</span>
-            <span className="unit">users</span>
+            <span className="num">{num(count)}</span>
+            <span className="unit">{t('growth.users')}</span>
           </div>
-          <p className="muted to-go">{stats ? `${(goal - total).toLocaleString('en-ZA')} to go to ${goal.toLocaleString('en-ZA')}` : 'Loading…'}</p>
+          <p className="muted to-go">{stats ? t('growth.toGo', { n: num(goal - total), goal: num(goal) }) : t('common.loading')}</p>
         </div>
         <div className="stage-controls">
-          <button className="chip" aria-pressed={split} onClick={toggleSplit}>{split ? 'Hide the split' : 'Show the split'}</button>
-          {!noGl && <button className="chip" onClick={togglePause}>{paused ? 'Play' : 'Pause'}</button>}
-          {!noGl && <button className="chip ghost" onClick={preview}>Preview celebration</button>}
-          {!split && !noGl && <p className="hint">{reduced && paused ? 'Motion is off because of your device settings. Press Play to start it.' : 'Drag to spin. Tap the jar to see the split.'}</p>}
+          <button className="chip" aria-pressed={split} onClick={toggleSplit}>{split ? t('growth.hideSplit') : t('growth.showSplit')}</button>
+          {!noGl && <button className="chip" onClick={togglePause}>{paused ? t('growth.play') : t('growth.pause')}</button>}
+          {!noGl && <button className="chip ghost" onClick={preview}>{t('growth.preview')}</button>}
+          {!split && !noGl && <p className="hint">{reduced && paused ? t('growth.motionOff') : t('growth.drag')}</p>}
         </div>
         {toast && <div className="toast" role="status">{toast}</div>}
       </section>
 
       <aside className="panel">
         <div className="tiles">
-          <Tile label="This week" value={stats?.new_this_week} />
-          <Tile label="Today" value={stats?.new_today} />
-          <Tile label="Pro" value={stats?.pro} />
+          <Tile label={t('growth.thisWeek')} value={stats?.new_this_week} />
+          <Tile label={t('growth.today')} value={stats?.new_today} />
+          <Tile label={t('growth.pro')} value={stats?.pro} />
         </div>
 
         {split && stats ? (
           <div className="split">
-            <h2>By mode</h2>
+            <h2>{t('growth.byMode')}</h2>
             <ul className="bars">
               {modes.map(({ k, n }) => (
                 <li key={k}>
                   <span className={`dot ${k}`} aria-hidden="true" />
-                  <span className="name">{MODE_LABEL[k]}</span>
+                  <span className="name">{modeLabel(k)}</span>
                   <span className="bar"><span className={`fill ${k}`} style={{ width: `${total ? (n / total) * 100 : 0}%` }} /></span>
                   <span className="n">{n}</span>
                 </li>
               ))}
             </ul>
 
-            <h2>Free and Pro</h2>
+            <h2>{t('growth.freePro')}</h2>
             <div className="freepro">
-              <span className="fp free" style={{ flexGrow: Math.max(stats.free, 0.0001) }}>Free {stats.free}</span>
-              <span className="fp pro" style={{ flexGrow: Math.max(stats.pro, 0.0001) }}>Pro {stats.pro}</span>
+              <span className="fp free" style={{ flexGrow: Math.max(stats.free, 0.0001) }}>{t('growth.free')} {stats.free}</span>
+              <span className="fp pro" style={{ flexGrow: Math.max(stats.pro, 0.0001) }}>{t('growth.pro')} {stats.pro}</span>
             </div>
 
-            <h2>Countries</h2>
+            <h2>{t('growth.countries')}</h2>
             <ul className="bars countries">
               {stats.by_country.map(c => (
                 <li key={c.code}>
@@ -177,25 +179,25 @@ export function Growth() {
                 </li>
               ))}
             </ul>
-            <p className="fine">Mode is each account's current mode. Unknown means the account was made before we asked for country.</p>
+            <p className="fine">{t('growth.fineMode')}</p>
           </div>
         ) : (
           <div className="split-hint">
-            <p>Tap the jar, or press <b>Show the split</b>, to see users by mode, free and Pro, and country.</p>
+            <p>{t('growth.splitHint')}</p>
           </div>
         )}
 
         {stats && (
           <div className="days">
-            <h2>Sign-ups, last 30 days</h2>
-            <div className="spark" role="img" aria-label={`Sign-ups over the last 30 days. Most in one day: ${maxDay}.`}>
+            <h2>{t('growth.signups30')}</h2>
+            <div className="spark" role="img" aria-label={t('growth.spark', { n: maxDay })}>
               {stats.last_30_days.map(d => (
                 <span key={d.day} title={`${d.day}: ${d.count}`} style={{ height: `${(d.count / maxDay) * 100}%` }} className={d.count ? '' : 'zero'} />
               ))}
             </div>
           </div>
         )}
-        <p className="fine">Counts only. No names or bank details are shown. Kids and staff accounts are not counted.</p>
+        <p className="fine">{t('growth.fine')}</p>
       </aside>
     </div>
   );
@@ -205,7 +207,7 @@ function Tile({ label, value }: { label: string; value?: number }) {
   return (
     <div className="tile">
       <span className="tile-label">{label}</span>
-      <span className="tile-value">{value === undefined ? '–' : value.toLocaleString('en-ZA')}</span>
+      <span className="tile-value">{value === undefined ? '–' : num(value)}</span>
     </div>
   );
 }
