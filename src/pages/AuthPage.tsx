@@ -618,6 +618,9 @@ export default function AuthPage() {
                       BudgetWise is open in South Africa first while we test it with a small group.
                     </p>
                   )}
+                  <p className="auth-pilot-note">
+                    We use your country to set your currency, and to count how many people use BudgetWise in each country. We only ever look at totals, never at you on your own.
+                  </p>
                 </div>
 
                 <div className="field">

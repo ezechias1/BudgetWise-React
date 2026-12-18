@@ -12,6 +12,8 @@ export interface AdviceCard {
 /** Category buckets for the 50/30/20 rule. */
 const NEEDS_CATS = ['Housing', 'Food', 'Transport', 'Utilities', 'Health'];
 const WANTS_CATS = ['Entertainment', 'Shopping', 'Subscriptions', 'Personal'];
+/** Giving and group saving: never counted as savings, never told to cut. */
+const GIVING_CATS = ['Tithe', 'Stokvel'];
 
 /**
  * Ports `renderAdvice()` from js/app.js (line 2877). Given the current
@@ -24,6 +26,8 @@ export function buildAdvice(
   income: number,
   savingsGoal: number,
   currency: string,
+  /** Money logged this month in the Savings category (what the Savings page shows). */
+  savedThisMonth?: number,
 ): AdviceCard[] {
   const totalSpent = monthExpenses.reduce((s, e) => s + e.amount, 0);
   const remaining = income - totalSpent;
@@ -58,7 +62,7 @@ export function buildAdvice(
       title: 'Watch Your Spending',
       text: `You've used ${Math.round(spendPct)}% of your income. Be mindful of non-essential purchases.`,
     });
-  } else {
+  } else if (monthExpenses.length > 0) {
     advice.push({
       type: 'success',
       icon: 'check',
@@ -67,8 +71,11 @@ export function buildAdvice(
     });
   }
 
-  // 2. Savings-goal status
-  const saved = Math.max(0, remaining);
+  // 2. Savings-goal status. "Saved" is money actually logged as savings,
+  // the same number the Savings page shows, never money merely left over.
+  const saved =
+    savedThisMonth ??
+    monthExpenses.filter((e) => e.category === 'Savings').reduce((s, e) => s + e.amount, 0);
   if (savingsGoal > 0 && saved >= savingsGoal) {
     advice.push({
       type: 'success',
@@ -81,7 +88,12 @@ export function buildAdvice(
       type: 'info',
       icon: 'target',
       title: 'Savings Progress',
-      text: `You need ${formatCurrency(savingsGoal - saved, currency)} more to hit your monthly goal.`,
+      text:
+        saved > 0
+          ? `You've saved ${formatCurrency(saved, currency)} so far. ${formatCurrency(savingsGoal - saved, currency)} more reaches your monthly goal of ${formatCurrency(savingsGoal, currency)}.`
+          : remaining >= savingsGoal
+            ? `You have ${formatCurrency(remaining, currency)} left this month. Moving ${formatCurrency(savingsGoal, currency)} into savings would reach your monthly goal.`
+            : `You need ${formatCurrency(savingsGoal - saved, currency)} more to hit your monthly goal.`,
     });
   }
 
@@ -141,23 +153,41 @@ export function buildAdvice(
         type: 'info',
         icon: 'piggy',
         title: `Saving for ${goal.name}`,
-        text: `${formatCurrency(goal.target_amount - goal.saved_amount, currency)} to go. At ${formatCurrency(goal.monthly_contribution, currency)}/month, about ${monthsLeft} month${monthsLeft === 1 ? '' : 's'} left.`,
+        text:
+          monthsLeft > 120
+            ? `${formatCurrency(goal.target_amount - goal.saved_amount, currency)} to go. At ${formatCurrency(goal.monthly_contribution, currency)}/month this would take more than 10 years, so a bigger monthly amount would get you there sooner.`
+            : monthsLeft > 24
+              ? `${formatCurrency(goal.target_amount - goal.saved_amount, currency)} to go. At ${formatCurrency(goal.monthly_contribution, currency)}/month, about ${Math.round(monthsLeft / 12)} years left.`
+              : `${formatCurrency(goal.target_amount - goal.saved_amount, currency)} to go. At ${formatCurrency(goal.monthly_contribution, currency)}/month, about ${monthsLeft} month${monthsLeft === 1 ? '' : 's'} left.`,
       });
     }
   }
 
-  // 5. 50/30/20 rule
-  if (income > 0) {
+  // 5. 50/30/20 rule. Savings is what was actually put away (Savings
+  // category). Giving (tithe, stokvel) is shown on its own, never counted
+  // as savings or as something to cut. Skipped until something is logged.
+  if (income > 0 && monthExpenses.length > 0) {
     const needs = NEEDS_CATS.reduce((s, c) => s + (catTotals[c] ?? 0), 0);
     const wants = WANTS_CATS.reduce((s, c) => s + (catTotals[c] ?? 0), 0);
+    const giving = GIVING_CATS.reduce((s, c) => s + (catTotals[c] ?? 0), 0);
     const nPct = (needs / income) * 100;
     const wPct = (wants / income) * 100;
-    const onTrack = nPct <= 50 && wPct <= 30;
+    const sPct = (saved / income) * 100;
+    const gPct = (giving / income) * 100;
+    const overLimit = nPct > 50 || wPct > 30;
+    const status = overLimit
+      ? 'Needs or wants are above their share. Look there first.'
+      : sPct >= 20
+        ? "You're on track!"
+        : 'Needs and wants are within their share. Saving more would reach the 20%.';
     advice.push({
       type: 'info',
       icon: 'chart',
       title: '50/30/20 Rule',
-      text: `Needs: ${Math.round(nPct)}% (50%) | Wants: ${Math.round(wPct)}% (30%) | Savings: ${Math.round(100 - nPct - wPct)}% (20%). ${onTrack ? "You're on track!" : 'Adjust spending to hit these targets.'}`,
+      text:
+        `Needs: ${Math.round(nPct)}% (50%) | Wants: ${Math.round(wPct)}% (30%) | Savings: ${Math.round(sPct)}% (20%)` +
+        (giving > 0 ? ` | Giving: ${Math.round(gPct)}%` : '') +
+        `. ${status}`,
     });
   }
 
@@ -243,15 +273,18 @@ export function buildAIInsights(
   );
   const topCat = sortedCats[0];
   const topPct = totalSpent > 0 ? Math.round((catTotals[topCat] / totalSpent) * 100) : 0;
+  const topIsChosen = GIVING_CATS.includes(topCat) || topCat === 'Savings';
   insights.push({
-    type: topPct > 40 ? 'negative' : 'neutral',
+    type: topPct > 40 && !topIsChosen ? 'negative' : 'neutral',
     icon: 'chart',
     title: `Top Category: ${topCat}`,
     text:
       `${topCat} takes up ${topPct}% of your spending (${formatCurrency(catTotals[topCat], currency)}). ` +
-      (topPct > 40
-        ? 'This is quite concentrated — consider diversifying or reducing.'
-        : 'This looks like a reasonable proportion.'),
+      (topIsChosen
+        ? 'This is money you chose to set aside.'
+        : topPct > 40
+          ? 'Most of your spending is in this one category. Check it is what you planned.'
+          : 'This looks like a reasonable proportion.'),
   });
 
   // 2. Spending velocity / projection
@@ -315,7 +348,15 @@ export function buildAIInsights(
   if (prevMonthExpenses.length > 0) {
     const lastTotal = prevMonthExpenses.reduce((s, e) => s + e.amount, 0);
     const changePct = lastTotal > 0 ? Math.round(((totalSpent - lastTotal) / lastTotal) * 100) : 0;
-    insights.push({
+    // Too little last month to compare by percent (same rule as the banner).
+    if (lastTotal > 0 && (prevMonthExpenses.length < 3 || Math.abs(changePct) > 200)) {
+      insights.push({
+        type: 'neutral',
+        icon: changePct > 0 ? 'trend-up' : 'trend-down',
+        title: 'Month-over-Month',
+        text: `You've spent ${formatCurrency(totalSpent, currency)} this month, and ${formatCurrency(lastTotal, currency)} last month.`,
+      });
+    } else insights.push({
       type: changePct > 20 ? 'negative' : changePct < -10 ? 'positive' : 'neutral',
       icon: changePct > 0 ? 'trend-up' : 'trend-down',
       title: 'Month-over-Month',
