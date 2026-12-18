@@ -4,6 +4,7 @@ import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { DashboardLayout } from '@/components/DashboardLayout';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { PageTracker } from '@/lib/pageTracker';
 import { LoadingOverlay } from '@/components/LoadingOverlay';
 import { AuthRoleGate } from '@/components/AuthRoleGate';
 import { AuthProvider } from '@/contexts/AuthContext';
@@ -151,6 +152,7 @@ export default function App() {
       <ModeProvider>
         <AuthProvider>
           <Analytics />
+          <PageTracker />
           <SpeedInsights />
           <Suspense fallback={<LoadingOverlay />}>
           <Routes>

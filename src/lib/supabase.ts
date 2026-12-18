@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { trackingFetch } from '@/lib/errorReporter';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -13,4 +14,6 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     autoRefreshToken: true,
     detectSessionInUrl: true,
   },
+  // Logs server errors to the Maintenance tab in Insight.
+  global: { fetch: trackingFetch },
 });
