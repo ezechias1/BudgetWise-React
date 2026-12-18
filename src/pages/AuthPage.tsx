@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useMode } from '@/contexts/ModeContext';
 import { useParticleBackground } from '@/hooks/useParticleBackground';
 import { PasswordInput } from '@/components/PasswordInput';
+import { InstallAppCard } from '@/components/InstallAppCard';
 import type { Mode } from '@/types';
 import { readInviteFromUrl, stashInvite } from '@/lib/family-invite';
 import { BUSINESS_SOON_NOTE, JUNIOR_ENABLED, PILOT_COUNTRY, isModeAvailable } from '@/lib/features';
@@ -708,6 +709,11 @@ export default function AuthPage() {
                 <a href="/privacy.html">Privacy Policy</a>.
               </p>
             )}
+
+            {/* Install offer on the sign-in page. Opening the app address in
+                a browser lands here when signed out, which is exactly the
+                person who has not installed it yet. Hidden once installed. */}
+            <InstallAppCard variant="auth" />
           </div>
         </div>
       </div>

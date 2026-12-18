@@ -9,6 +9,9 @@ import { useInstallPrompt, type InstallState } from '@/hooks/useInstallPrompt';
  *             for it, so it stays until the app is installed.
  *   banner  — a slim bar at the top of the phone home page. "Not now" hides
  *             it for two weeks.
+ *   auth    — the same bar on the sign-in page, on every screen size. Someone
+ *             opening the new address for the first time is signed out there,
+ *             so this is the first (often only) page they see.
  *
  * Renders NOTHING once the app is installed, and nothing in browsers that
  * cannot install at all (Firefox on a computer), because pointing at a button
@@ -18,7 +21,7 @@ import { useInstallPrompt, type InstallState } from '@/hooks/useInstallPrompt';
  * the button installs. Everywhere else (iPhone, iPad, Mac Safari, or Chrome
  * after the offer was used up) it opens the short steps for that browser.
  */
-type Variant = 'sidebar' | 'sheet' | 'banner';
+type Variant = 'sidebar' | 'sheet' | 'banner' | 'auth';
 
 const BANNER_KEY = 'bw-install-banner-hidden-until';
 const BANNER_SNOOZE_DAYS = 14;
@@ -120,7 +123,7 @@ function steps(s: InstallState): ReactNode[] {
 export function InstallAppCard({ variant = 'sidebar' }: { variant?: Variant }) {
   const { state, install } = useInstallPrompt();
   const [hidden, setHidden] = useState(() =>
-    variant === 'banner'
+    variant === 'banner' || variant === 'auth'
       ? bannerSnoozed()
       : variant === 'sidebar'
         ? readFlag('session', SESSION_KEY) === '1'
@@ -144,7 +147,7 @@ export function InstallAppCard({ variant = 'sidebar' }: { variant?: Variant }) {
 
   const hide = () => {
     setHidden(true);
-    if (variant === 'banner') {
+    if (variant === 'banner' || variant === 'auth') {
       writeFlag('local', BANNER_KEY, String(Date.now() + BANNER_SNOOZE_DAYS * 86400000));
     } else {
       writeFlag('session', SESSION_KEY, '1');
@@ -175,9 +178,9 @@ export function InstallAppCard({ variant = 'sidebar' }: { variant?: Variant }) {
     </ol>
   );
 
-  if (variant === 'banner') {
+  if (variant === 'banner' || variant === 'auth') {
     return (
-      <div className="install-banner" role="region" aria-label="Install BudgetWise">
+      <div className={`install-banner${variant === 'auth' ? ' install-banner-auth' : ''}`} role="region" aria-label="Install BudgetWise">
         <div className="install-banner-row">
           <span className="install-banner-icon" aria-hidden="true">
             <img src="/icons/icon-192.png" alt="" width="36" height="36" />
