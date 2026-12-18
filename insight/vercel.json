@@ -1,5 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "budgetwise-insight.vercel.app" }],
+      "destination": "https://insight.budgetwiseglobal.com/:path*",
+      "permanent": true
+    }
+  ],
   "rewrites": [{ "source": "/((?!assets/|robots.txt|favicon.svg).*)", "destination": "/index.html" }],
   "headers": [
     {
