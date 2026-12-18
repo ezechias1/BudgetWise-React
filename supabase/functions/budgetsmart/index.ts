@@ -22,6 +22,7 @@ const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY") || "";
 const DAILY_QUESTION_LIMIT = 50;
 
 const ALLOWED_ORIGINS = new Set([
+  "https://app.budgetwiseglobal.com",
   "https://budget-wise-react.vercel.app",
   "http://localhost:5173",
   "http://localhost:4173",
