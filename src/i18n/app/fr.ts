@@ -1301,4 +1301,13 @@ export const fr: Record<string, string> = {
   "Clients": "Clients",
   "Canada": "Canada",
   "Update Budget": "Modifier le budget",
+  "Income this month": "Revenu mensuel",
+  "Revenue this month": "Revenus mensuels",
+  "Net profit": "Profit net",
+  "Budget surplus": "Surplus budgétaire",
+  "Saved this month": "Épargné ce mois-ci",
+  "My accounts": "Mes comptes",
+  "Recent expenses": "Dépenses récentes",
+  "Pro": "Pro",
+  "Soon": "Bientôt",
 };

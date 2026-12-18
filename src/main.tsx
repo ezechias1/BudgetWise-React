@@ -15,6 +15,7 @@ import './styles-auth.css';
 import './styles-dashboard.css';
 import './styles-pilot.css';
 import '@/styles-junior.css';
+import '@/styles-foundation.css';
 
 installErrorReporter();
 
