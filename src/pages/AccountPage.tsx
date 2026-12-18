@@ -1,5 +1,5 @@
 import { t } from '@/i18n/app';
-import { appLocale } from '@/lib/market';
+import { appLocale, isSouthAfrica } from '@/lib/market';
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
@@ -1286,9 +1286,9 @@ export default function AccountPage() {
 
         {/* Update budget inline form */}
         <div className="chart-card full-width">
-          <h3>{t("Update Budget & Currency")}</h3>
+          <h3>{isSouthAfrica() ? t("Update Budget & Currency") : t("Update Budget")}</h3>
           <form onSubmit={handleSave} className="inline-form">
-            <div className="field">
+            {isSouthAfrica() && <div className="field">
               <label>{t("Currency")}</label>
               <select
                 className="input"
@@ -1301,7 +1301,7 @@ export default function AccountPage() {
                   </option>
                 ))}
               </select>
-            </div>
+            </div>}
             <div className="field">
               <label>{t("Monthly Income")}</label>
               <input
@@ -1475,7 +1475,8 @@ export default function AccountPage() {
           </div>
         </div>
 
-        {/* SMS Expense Tracking — Coming Soon */}
+        {/* SMS Expense Tracking — South Africa only (SA numbers and USSD) */}
+        {isSouthAfrica() && (
         <div className="chart-card full-width sms-coming-soon">
           <h3>
             {t("SMS Expense Tracking")}{' '}<span className="beta-tag">{t("Coming Soon")}</span>
@@ -1524,6 +1525,7 @@ export default function AccountPage() {
             {t("Notify Me When Available")}
           </button>
         </div>
+        )}
 
         {/* Automations */}
         <div className="chart-card full-width">

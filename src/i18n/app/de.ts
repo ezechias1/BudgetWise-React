@@ -1296,4 +1296,6 @@ export const de: Record<string, string> = {
   "Link": "Link",
   "Optional": "Optional",
   "Bank (Beta)": "Bank (Beta)",
+  "Canada": "Kanada",
+  "Update Budget": "Budget anpassen",
 };

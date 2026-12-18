@@ -1299,4 +1299,6 @@ export const fr: Record<string, string> = {
   "transaction": "transaction",
   "· Total": "· Total",
   "Clients": "Clients",
+  "Canada": "Canada",
+  "Update Budget": "Modifier le budget",
 };
