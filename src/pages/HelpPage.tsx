@@ -3,6 +3,7 @@ import { HelpIcon } from '@/components/HelpIcon';
 import { useNavigate } from 'react-router-dom';
 import { BUSINESS_MODE_ENABLED, JUNIOR_ENABLED, SHOW_FEATURE_TOUR } from '@/lib/features';
 import { TOUR_REPLAY_KEY } from '@/components/OnboardingTour';
+import { FeedbackBox } from '@/components/FeedbackBox';
 
 /**
  * Ports #page-help from dashboard.html lines 2108-2273.
@@ -404,6 +405,7 @@ export default function HelpPage() {
           </>
         )}
       </div>
+      <FeedbackBox />
     </section>
   );
 }
