@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { reportException } from '@/lib/errorReporter';
 
 interface Props {
   children: ReactNode;
@@ -22,6 +23,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('[ErrorBoundary]', error, info.componentStack);
+    reportException(error, `Screen crashed${info.componentStack ? '\n' + info.componentStack.slice(0, 800) : ''}`);
   }
 
   handleRetry = () => {
@@ -77,6 +79,10 @@ export class ErrorBoundary extends Component<Props, State> {
           >
             Try Again
           </button>
+          <p style={{ fontSize: '0.8rem', marginTop: 16, maxWidth: 400 }}>
+            We&apos;ve been told about this. You can add details on the{' '}
+            <a href="/help#report" style={{ color: '#10b981' }}>Report a problem</a> form.
+          </p>
         </div>
       );
     }
