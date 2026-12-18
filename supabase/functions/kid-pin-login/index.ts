@@ -25,6 +25,7 @@ const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") || "";
 const PEPPER = Deno.env.get("KID_PIN_PEPPER") || "";
 
 const ALLOWED_ORIGINS = new Set([
+  "https://app.budgetwiseglobal.com",
   "https://budget-wise-react.vercel.app",
   "http://localhost:5173",
   "http://localhost:4173",

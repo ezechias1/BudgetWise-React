@@ -16,6 +16,7 @@ import { CURRENCIES } from '@/lib/currencies';
 import { ENABLE_PRO_SYSTEM, isAdmin, isProUser } from '@/lib/access';
 import { useLinkedAccounts } from '@/hooks/useLinkedAccounts';
 import { IncomeRoutingModal } from '@/components/IncomeRoutingModal';
+import { CountrySettings } from '@/components/CountrySettings';
 import { disablePush, enablePush, getPushStatus, type PushStatus } from '@/lib/push-subscription';
 import { useBillReminderDays, type ReminderDays } from '@/hooks/useBillReminderDays';
 
@@ -757,14 +758,35 @@ export default function AccountPage() {
     // AUDIT Imp #7 (full version): nuclear option — delete every user-owned
     // row across every table. Gated by two confirms + typed token.
     if (!user) return;
+    // Families this person started are handed to the next adult in them, not
+    // deleted (20261218000000_family_owner_handover.sql). Say who, up front.
+    // If the lookup fails we just leave the line out: the purge itself still
+    // hands the family over either way.
+    let familyLines = '';
+    try {
+      const { data: handover } = await supabase.rpc('family_handover_preview');
+      for (const f of (handover ?? []) as {
+        family_name: string | null;
+        next_owner_name: string | null;
+      }[]) {
+        const fam = f.family_name?.trim() || t('Your family');
+        familyLines += f.next_owner_name
+          ? '\n\n' + t("{fam} will pass to {name}. The family's shared bills and shared spending stay with them.", { fam, name: f.next_owner_name })
+          : '\n\n' + t('{fam} has no other adult in it, so it will be deleted too.', { fam });
+      }
+    } catch {
+      // ignore: see above
+    }
     if (
       !confirm(
-        t("Purge EVERYTHING: expenses, savings, trips, family, chores, stokvel, bank links, kid logins and progress, invoices, clients, settings — and this sign-in itself. You will not be able to log back in. This cannot be undone. Continue?"),
+        t("Purge EVERYTHING: expenses, savings, trips, family, chores, stokvel, bank links, kid logins and progress, invoices, clients, settings — and this sign-in itself. You will not be able to log back in. This cannot be undone.") +
+          familyLines +
+          '\n\n' + t('Continue?'),
       )
     )
       return;
     const typed = window.prompt(
-      'Type PURGE (all caps) to confirm total account deletion:',
+      t('Type PURGE (all caps) to confirm total account deletion:'),
     );
     if (typed !== 'PURGE') return;
     // The account is about to stop existing, so signOut() is talking to the
@@ -1095,7 +1117,7 @@ export default function AccountPage() {
                   </p>
                 )}
                 <p>
-                  {t("Everything is unlocked — Business & Family modes, bank sync, alerts, and priority support.")}
+                  {t("Everything is unlocked: Family mode, bank statement import, bill alerts and priority support.")}
                 </p>
               </div>
             </div>
@@ -1335,6 +1357,8 @@ export default function AccountPage() {
             </div>
           </div>
         </div>
+
+        <CountrySettings />
 
         {/* Appearance */}
         <div className="chart-card full-width">

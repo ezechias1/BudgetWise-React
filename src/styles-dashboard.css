@@ -10011,3 +10011,60 @@ body.light .region-grid::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, 
         box-shadow: var(--lm-shadow) !important;
     }
 }
+
+/* Install card inside the phone's More sheet: full width, no close button. */
+.install-card-sheet { margin: 12px 0 4px; }
+.install-card-sheet .install-card-head { padding-right: 0; }
+
+/* ==========================================================================
+   Install banner — top of the phone home page only (hidden on wider screens,
+   where the side menu has its own install card). See InstallAppCard.
+   ========================================================================== */
+.install-banner { display: none; }
+@media (max-width: 768px) {
+    .install-banner {
+        display: block;
+        margin: 0 0 16px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+        background: color-mix(in srgb, var(--accent) 10%, transparent);
+    }
+}
+.install-banner-row { display: flex; align-items: center; gap: 12px; }
+.install-banner-icon img { display: block; border-radius: 9px; }
+.install-banner-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.install-banner-text strong { font-size: 0.88rem; color: rgba(255, 255, 255, 0.92); }
+.install-banner-text span { font-size: 0.76rem; line-height: 1.4; color: rgba(255, 255, 255, 0.62); }
+.install-banner-actions { display: flex; gap: 8px; margin-top: 10px; }
+.install-banner-actions .install-card-btn { flex: 1; padding: 9px 10px; font-size: 0.82rem; }
+.install-banner-later {
+    background: none;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+    padding: 9px 14px;
+    color: rgba(255, 255, 255, 0.65);
+    font-family: inherit;
+    font-size: 0.82rem;
+    cursor: pointer;
+}
+.install-banner .install-card-steps { font-size: 0.78rem; }
+body.light .install-banner-text strong,
+body.light .install-banner .install-card-steps strong { color: #0f172a; }
+body.light .install-banner-text span,
+body.light .install-banner .install-card-steps { color: rgba(0, 0, 0, 0.62); }
+body.light .install-banner-later { color: #475569; border-color: #cbd5e1; }
+body.light .install-card-steps strong { color: #0f172a; }
+body.light .install-card-close { color: rgba(0, 0, 0, 0.4); }
+
+/* Install bar on the sign-in page: every screen size, inside the sign-in card. */
+.install-banner.install-banner-auth {
+    display: block;
+    margin: 20px 0 0;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--accent, #10b981) 32%, transparent);
+    background: color-mix(in srgb, var(--accent, #10b981) 10%, transparent);
+    text-align: left;
+}
+.install-banner-auth .install-card-btn { background: var(--accent, #10b981); }

@@ -2,6 +2,7 @@
   "name": "BudgetWise - Smart Budget Tracker",
   "short_name": "BudgetWise",
   "description": "Track expenses, stokvels, load shedding costs & savings — built for South Africa",
+  "id": "/dashboard",
   "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",

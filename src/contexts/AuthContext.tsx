@@ -7,6 +7,8 @@ import {
 } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
+import { DEMO_MODE } from '@/lib/demo';
+import { getMarket, syncAccountMarket } from '@/lib/market';
 
 interface AuthContextValue {
   user: User | null;
@@ -58,6 +60,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Keep the app's country (language, money, consent) in step with the
+  // signed-in person's sign-up country.
+  const userId = session?.user?.id ?? null;
+  useEffect(() => {
+    const u = session?.user;
+    if (!u || DEMO_MODE) return;
+    if ((u.email ?? '').startsWith('kid-') && (u.email ?? '').endsWith('@budgetwise.app')) return;
+    const saved = (u.user_metadata?.country as string | undefined)?.trim();
+    if (!saved) {
+      // A brand-new account with no country (Google sign-in doesn't ask):
+      // keep the country this device was showing and save it on the account.
+      const fresh = Date.now() - new Date(u.created_at).getTime() < 15 * 60 * 1000;
+      if (fresh) {
+        void supabase.auth.updateUser({ data: { country: getMarket() } });
+        return;
+      }
+    }
+    syncAccountMarket(saved);
+    // Only when the signed-in person changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId]);
+
   const signIn: AuthContextValue['signIn'] = async (email, password) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     return { error: error?.message ?? null };
@@ -86,7 +110,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // deploys don't bake a dead ephemeral URL into the reset link.
     const origin = window.location.hostname === 'localhost'
       ? window.location.origin
-      : 'https://budget-wise-react.vercel.app';
+      : 'https://app.budgetwiseglobal.com';
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${origin}/`,
     });

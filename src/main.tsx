@@ -3,8 +3,9 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import { getLang, isSouthAfrica } from '@/lib/market';
+import { installErrorReporter } from '@/lib/errorReporter';
 
-// Country test copy: tell the browser (and screen readers) the language.
+// Tell the browser (and screen readers) the language.
 if (!isSouthAfrica()) document.documentElement.lang = getLang();
 
 // Vanilla CSS — copied byte-for-byte from the original BudgetWise project.
@@ -14,6 +15,8 @@ import './styles-auth.css';
 import './styles-dashboard.css';
 import './styles-pilot.css';
 import '@/styles-junior.css';
+
+installErrorReporter();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

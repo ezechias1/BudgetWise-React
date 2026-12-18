@@ -4,7 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useMode } from '@/contexts/ModeContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useUserSettings } from '@/hooks/useUserSettings';
-import { isAdmin, isProUser } from '@/lib/access';
+import { isProUser } from '@/lib/access';
 import {
   BUSINESS_SOON_NOTE,
   JUNIOR_ENABLED,
@@ -294,16 +294,6 @@ export const NAV: NavEntry[] = [
     ),
   },
   {
-    to: '/dashboard/admin',
-    fallback: 'Admin',
-    label: {},
-    icon: (
-      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2">
-        <path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-      </svg>
-    ),
-  },
-  {
     to: '/dashboard/account',
     fallback: 'Account',
     label: { personal: 'Account', business: 'Settings', family: 'Account' },
@@ -334,9 +324,7 @@ export function isVisible(entry: NavEntry, mode: Mode): boolean {
 /** The menu entries this person sees in the current account, in menu order. */
 export function useMenuEntries(): NavEntry[] {
   const { mode } = useMode();
-  const { user } = useAuth();
-  const userIsAdmin = isAdmin(user);
-  return NAV.filter((n) => n.to !== '/dashboard/admin' || userIsAdmin).filter((n) => isVisible(n, mode));
+  return NAV.filter((n) => isVisible(n, mode));
 }
 
 /** Who is signed in, as the menu shows them: photo or initials, name, plan, log out. */
@@ -408,7 +396,6 @@ export function Sidebar({ mobileOpen = false }: SidebarProps) {
   const { avatarUrl, isProFromSettings } = useUserSettings();
   const navigate = useNavigate();
 
-  const userIsAdmin = isAdmin(user);
   const userIsPro = isProUser(isProFromSettings, user);
   // Google OAuth users have an avatar in user_metadata; stored avatars in
   // user_settings override it.
@@ -565,7 +552,6 @@ export function Sidebar({ mobileOpen = false }: SidebarProps) {
 
       <ul className="sidebar-nav">
         {NAV
-          .filter((n) => n.to !== '/dashboard/admin' || userIsAdmin)
           .filter((n) => isVisible(n, mode)).map((n) => (
           <li key={n.to}>
             <NavLink

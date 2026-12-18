@@ -18,8 +18,8 @@ export default function AdvicePage() {
   const { expenses } = useExpenses();
 
   const cards = useMemo(
-    () => buildAdvice(stats.monthExpenses, goals, stats.income, stats.savingsGoal, stats.currency),
-    [stats.monthExpenses, goals, stats.income, stats.savingsGoal, stats.currency],
+    () => buildAdvice(stats.monthExpenses, goals, stats.income, stats.savingsGoal, stats.currency, stats.saved),
+    [stats.monthExpenses, goals, stats.income, stats.savingsGoal, stats.currency, stats.saved],
   );
 
   const comfort = useMemo(

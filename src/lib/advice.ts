@@ -13,6 +13,8 @@ export interface AdviceCard {
 /** Category buckets for the 50/30/20 rule. */
 const NEEDS_CATS = ['Housing', 'Food', 'Transport', 'Utilities', 'Health'];
 const WANTS_CATS = ['Entertainment', 'Shopping', 'Subscriptions', 'Personal'];
+/** Giving and group saving: never counted as savings, never told to cut. */
+const GIVING_CATS = ['Tithe', 'Stokvel'];
 
 /**
  * Ports `renderAdvice()` from js/app.js (line 2877). Given the current
@@ -25,6 +27,8 @@ export function buildAdvice(
   income: number,
   savingsGoal: number,
   currency: string,
+  /** Money logged this month in the Savings category (what the Savings page shows). */
+  savedThisMonth?: number,
 ): AdviceCard[] {
   const totalSpent = monthExpenses.reduce((s, e) => s + e.amount, 0);
   const remaining = income - totalSpent;
@@ -59,7 +63,7 @@ export function buildAdvice(
       title: t("Watch Your Spending"),
       text: t("You've used {v1}% of your income. Be mindful of non-essential purchases.", { v1: Math.round(spendPct) }),
     });
-  } else {
+  } else if (monthExpenses.length > 0) {
     advice.push({
       type: 'success',
       icon: 'check',
@@ -68,8 +72,11 @@ export function buildAdvice(
     });
   }
 
-  // 2. Savings-goal status
-  const saved = Math.max(0, remaining);
+  // 2. Savings-goal status. "Saved" is money actually logged as savings,
+  // the same number the Savings page shows, never money merely left over.
+  const saved =
+    savedThisMonth ??
+    monthExpenses.filter((e) => e.category === 'Savings').reduce((s, e) => s + e.amount, 0);
   if (savingsGoal > 0 && saved >= savingsGoal) {
     advice.push({
       type: 'success',
@@ -82,7 +89,12 @@ export function buildAdvice(
       type: 'info',
       icon: 'target',
       title: t("Savings Progress"),
-      text: t("You need {v1} more to hit your monthly goal.", { v1: formatCurrency(savingsGoal - saved, currency) }),
+      text:
+        saved > 0
+          ? t("You've saved {v1} so far. {v2} more reaches your monthly goal of {v3}.", { v1: formatCurrency(saved, currency), v2: formatCurrency(savingsGoal - saved, currency), v3: formatCurrency(savingsGoal, currency) })
+          : remaining >= savingsGoal
+            ? t("You have {v1} left this month. Moving {v2} into savings would reach your monthly goal.", { v1: formatCurrency(remaining, currency), v2: formatCurrency(savingsGoal, currency) })
+            : t("You need {v1} more to hit your monthly goal.", { v1: formatCurrency(savingsGoal - saved, currency) }),
     });
   }
 
@@ -131,7 +143,7 @@ export function buildAdvice(
       advice.push({
         type: 'success',
         icon: 'star',
-        title: `${goal.name} - Complete!`,
+        title: t('{name} - Complete!', { name: goal.name }),
         text: t("You've saved enough for {name}. Congratulations!", { name: goal.name }),
       });
     } else if (goal.monthly_contribution > 0) {
@@ -142,23 +154,41 @@ export function buildAdvice(
         type: 'info',
         icon: 'piggy',
         title: t("Saving for {name}", { name: goal.name }),
-        text: t("{v1} to go. At {v2}/month, about {monthsLeft} {v4} left.", { v1: formatCurrency(goal.target_amount - goal.saved_amount, currency), v2: formatCurrency(goal.monthly_contribution, currency), monthsLeft, v4: monthsLeft === 1 ? t('month') : t('months') }),
+        text:
+          monthsLeft > 120
+            ? t("{v1} to go. At {v2}/month this would take more than 10 years, so a bigger monthly amount would get you there sooner.", { v1: formatCurrency(goal.target_amount - goal.saved_amount, currency), v2: formatCurrency(goal.monthly_contribution, currency) })
+            : monthsLeft > 24
+              ? t("{v1} to go. At {v2}/month, about {years} years left.", { v1: formatCurrency(goal.target_amount - goal.saved_amount, currency), v2: formatCurrency(goal.monthly_contribution, currency), years: Math.round(monthsLeft / 12) })
+              : t("{v1} to go. At {v2}/month, about {monthsLeft} {v4} left.", { v1: formatCurrency(goal.target_amount - goal.saved_amount, currency), v2: formatCurrency(goal.monthly_contribution, currency), monthsLeft, v4: monthsLeft === 1 ? t('month') : t('months') }),
       });
     }
   }
 
-  // 5. 50/30/20 rule
-  if (income > 0) {
+  // 5. 50/30/20 rule. Savings is what was actually put away (Savings
+  // category). Giving (tithe, stokvel) is shown on its own, never counted
+  // as savings or as something to cut. Skipped until something is logged.
+  if (income > 0 && monthExpenses.length > 0) {
     const needs = NEEDS_CATS.reduce((s, c) => s + (catTotals[c] ?? 0), 0);
     const wants = WANTS_CATS.reduce((s, c) => s + (catTotals[c] ?? 0), 0);
+    const giving = GIVING_CATS.reduce((s, c) => s + (catTotals[c] ?? 0), 0);
     const nPct = (needs / income) * 100;
     const wPct = (wants / income) * 100;
-    const onTrack = nPct <= 50 && wPct <= 30;
+    const sPct = (saved / income) * 100;
+    const gPct = (giving / income) * 100;
+    const overLimit = nPct > 50 || wPct > 30;
+    const status = overLimit
+      ? t('Needs or wants are above their share. Look there first.')
+      : sPct >= 20
+        ? t("You're on track!")
+        : t('Needs and wants are within their share. Saving more would reach the 20%.');
     advice.push({
       type: 'info',
       icon: 'chart',
       title: t("50/30/20 Rule"),
-      text: t("Needs: {v1}% (50%) | Wants: {v2}% (30%) | Savings: {v3}% (20%). {v4}", { v1: Math.round(nPct), v2: Math.round(wPct), v3: Math.round(100 - nPct - wPct), v4: onTrack ? t("You're on track!") : t('Adjust spending to hit these targets.') }),
+      text:
+        t("Needs: {v1}% (50%) | Wants: {v2}% (30%) | Savings: {v3}% (20%)", { v1: Math.round(nPct), v2: Math.round(wPct), v3: Math.round(sPct) }) +
+        (giving > 0 ? t(" | Giving: {v1}%", { v1: Math.round(gPct) }) : '') +
+        '. ' + status,
     });
   }
 
@@ -244,15 +274,18 @@ export function buildAIInsights(
   );
   const topCat = sortedCats[0];
   const topPct = totalSpent > 0 ? Math.round((catTotals[topCat] / totalSpent) * 100) : 0;
+  const topIsChosen = GIVING_CATS.includes(topCat) || topCat === 'Savings';
   insights.push({
-    type: topPct > 40 ? 'negative' : 'neutral',
+    type: topPct > 40 && !topIsChosen ? 'negative' : 'neutral',
     icon: 'chart',
     title: t("Top Category: {topCat}", { topCat: t(topCat) }),
     text:
       t("{topCat} takes up {topPct}% of your spending ({v3}). ", { topCat: t(topCat), topPct, v3: formatCurrency(catTotals[topCat], currency) }) +
-      (topPct > 40
-        ? t("This is quite concentrated — consider diversifying or reducing.")
-        : t("This looks like a reasonable proportion.")),
+      (topIsChosen
+        ? t('This is money you chose to set aside.')
+        : topPct > 40
+          ? t('Most of your spending is in this one category. Check it is what you planned.')
+          : t('This looks like a reasonable proportion.')),
   });
 
   // 2. Spending velocity / projection
@@ -316,7 +349,15 @@ export function buildAIInsights(
   if (prevMonthExpenses.length > 0) {
     const lastTotal = prevMonthExpenses.reduce((s, e) => s + e.amount, 0);
     const changePct = lastTotal > 0 ? Math.round(((totalSpent - lastTotal) / lastTotal) * 100) : 0;
-    insights.push({
+    // Too little last month to compare by percent (same rule as the banner).
+    if (lastTotal > 0 && (prevMonthExpenses.length < 3 || Math.abs(changePct) > 200)) {
+      insights.push({
+        type: 'neutral',
+        icon: changePct > 0 ? 'trend-up' : 'trend-down',
+        title: t('Month-over-Month'),
+        text: t("You've spent {v1} this month, and {v2} last month.", { v1: formatCurrency(totalSpent, currency), v2: formatCurrency(lastTotal, currency) }),
+      });
+    } else insights.push({
       type: changePct > 20 ? 'negative' : changePct < -10 ? 'positive' : 'neutral',
       icon: changePct > 0 ? 'trend-up' : 'trend-down',
       title: t("Month-over-Month"),
@@ -339,8 +380,8 @@ export function buildAIInsights(
     insights.push({
       type: 'neutral',
       icon: 'repeat',
-      title: `Frequent: ${freqCat}`,
-      text: t("You've made {v1} {freqCat} transactions this month. Small purchases add up — they total {v3}.", { v1: catCounts[freqCat], freqCat, v3: formatCurrency(catTotals[freqCat], currency) }),
+      title: t('Frequent: {cat}', { cat: t(freqCat) }),
+      text: t("You've made {v1} {freqCat} transactions this month. Small purchases add up — they total {v3}.", { v1: catCounts[freqCat], freqCat: t(freqCat), v3: formatCurrency(catTotals[freqCat], currency) }),
     });
   }
 

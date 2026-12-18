@@ -4,57 +4,21 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useMode } from '@/contexts/ModeContext';
 import { useParticleBackground } from '@/hooks/useParticleBackground';
 import { PasswordInput } from '@/components/PasswordInput';
+import { InstallAppCard } from '@/components/InstallAppCard';
 import type { Mode } from '@/types';
 import { readInviteFromUrl, stashInvite } from '@/lib/family-invite';
-import { BUSINESS_SOON_NOTE, JUNIOR_ENABLED, PILOT_COUNTRY as SA_PILOT_COUNTRY, isModeAvailable } from '@/lib/features';
-import { getMarket, isSouthAfrica } from '@/lib/market';
+import { BUSINESS_SOON_NOTE, JUNIOR_ENABLED, isModeAvailable } from '@/lib/features';
+import { LANG_NAMES, MARKETS, MARKET_ORDER, chooseCountry, chooseLanguage, getLang, getMarket, type AppLang, type MarketCode } from '@/lib/market';
 import { t } from '@/i18n/app';
-
-// Country test copy: sign-up shows the test country instead of South Africa.
-const PILOT_COUNTRY: string | null = isSouthAfrica() ? SA_PILOT_COUNTRY : getMarket();
 
 type Tab = 'login' | 'signup' | 'forgot' | 'reset';
 
-// Auto-detect country from timezone — ported from `auth.js` lines 89-103.
-const TZ_TO_COUNTRY: Record<string, string> = {
-  'Africa/Johannesburg': 'ZA',
-  'Africa/Lagos': 'NG',
-  'Africa/Nairobi': 'KE',
-  'Africa/Accra': 'GH',
-  'Africa/Gaborone': 'BW',
-  'Africa/Maputo': 'MZ',
-  'Africa/Cairo': 'EG',
-  'America/New_York': 'US',
-  'America/Chicago': 'US',
-  'America/Denver': 'US',
-  'America/Los_Angeles': 'US',
-  'America/Toronto': 'CA',
-  'Europe/London': 'GB',
-  'Australia/Sydney': 'AU',
-  'Europe/Berlin': 'DE',
-  'Europe/Paris': 'FR',
-  'Asia/Kolkata': 'IN',
-  'America/Sao_Paulo': 'BR',
-};
-
-const COUNTRIES: Array<{ code: string; name: string }> = [
-  { code: 'ZA', name: 'South Africa' },
-  { code: 'NG', name: 'Nigeria' },
-  { code: 'KE', name: 'Kenya' },
-  { code: 'GH', name: 'Ghana' },
-  { code: 'BW', name: 'Botswana' },
-  { code: 'MZ', name: 'Mozambique' },
-  { code: 'EG', name: 'Egypt' },
-  { code: 'US', name: 'United States' },
-  { code: 'GB', name: 'United Kingdom' },
-  { code: 'CA', name: 'Canada' },
-  { code: 'AU', name: 'Australia' },
-  { code: 'DE', name: 'Germany' },
-  { code: 'FR', name: 'France' },
-  { code: 'IN', name: 'India' },
-  { code: 'BR', name: 'Brazil' },
-  { code: 'OTHER', name: 'Other' },
-];
+// The countries BudgetWise is open in. The sign-in page starts on a guess
+// (this phone's time zone, or the country last used here).
+const COUNTRIES: Array<{ code: MarketCode; name: string }> = MARKET_ORDER.map((code) => ({
+  code,
+  name: MARKETS[code].name,
+}));
 
 const TYPE_DESC: Record<Mode, string> = {
   personal: t('Track your personal spending, savings, and goals.'),
@@ -181,7 +145,7 @@ export default function AuthPage() {
   const [signupName, setSignupName] = useState('');
   const [signupCompany, setSignupCompany] = useState('');
   const [signupFamilyName, setSignupFamilyName] = useState('');
-  const [signupCountry, setSignupCountry] = useState<string>(PILOT_COUNTRY ?? '');
+  const [signupCountry, setSignupCountry] = useState<string>(getMarket());
   const [signupEmail, setSignupEmail] = useState('');
   const [signupPassword, setSignupPassword] = useState('');
   const [signupError, setSignupError] = useState('');
@@ -197,18 +161,6 @@ export default function AuthPage() {
   const [resetError, setResetError] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
-
-  // Auto-populate country from timezone on mount (matches vanilla behavior)
-  useEffect(() => {
-    try {
-      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      const detected = TZ_TO_COUNTRY[tz];
-      // During the South Africa pilot the country is fixed, so skip this.
-      if (detected && !PILOT_COUNTRY) setSignupCountry(detected);
-    } catch {
-      /* ignore */
-    }
-  }, []);
 
   const typeDesc = TYPE_DESC[signupType];
 
@@ -379,6 +331,7 @@ export default function AuthPage() {
                 </span>
               </div>
             )}
+            <CountryPicker />
             {tab !== 'reset' && (
               <div className="auth-tabs">
                 <button
@@ -601,20 +554,18 @@ export default function AuthPage() {
                     value={signupCountry}
                     onChange={(e) => setSignupCountry(e.target.value)}
                   >
-                    {!PILOT_COUNTRY && <option value="">{t("Select your country")}</option>}
-                    {COUNTRIES.filter((c) => !PILOT_COUNTRY || c.code === PILOT_COUNTRY).map((c) => (
+                    {COUNTRIES.map((c) => (
                       <option key={c.code} value={c.code}>
                         {t(c.name)}
                       </option>
                     ))}
                   </select>
-                  {PILOT_COUNTRY && (
-                    <p className="auth-pilot-note">
-                      {isSouthAfrica()
-                        ? t("BudgetWise is open in South Africa first while we test it with a small group.")
-                        : t('This is a test version for your country. It isn’t open to the public yet.')}
-                    </p>
-                  )}
+                  <p className="auth-pilot-note">
+                    {t("BudgetWise is new, and we’re testing it with a small group of people in each country.")}
+                  </p>
+                  <p className="auth-pilot-note">
+                    {t("We use your country to set your currency and language, and to count how many people use BudgetWise in each country. We only ever look at totals, never at you on your own.")}
+                  </p>
                 </div>
 
                 <div className="field">
@@ -710,6 +661,11 @@ export default function AuthPage() {
                 <a href="/privacy.html">{t("Privacy Policy")}</a>{/* end of the terms sentence: German needs " zu." */ t(".")}
               </p>
             )}
+
+            {/* Install offer on the sign-in page. Opening the app address in
+                a browser lands here when signed out, which is exactly the
+                person who has not installed it yet. Hidden once installed. */}
+            <InstallAppCard variant="auth" />
           </div>
         </div>
       </div>
@@ -735,5 +691,50 @@ export default function AuthPage() {
         )}
       </footer>
     </>
+  );
+}
+
+/**
+ * Country and language at the top of the sign-in page, so someone in the USA,
+ * Canada or Germany sees their own version before they sign up. Changing it
+ * reloads the page in that country's language and money.
+ */
+function CountryPicker() {
+  const market = getMarket();
+  const lang = getLang();
+  const langs = MARKETS[market].langs;
+  return (
+    <div className="auth-country-picker">
+      <label className="auth-country-field">
+        <span>{t('Country')}</span>
+        <select
+          className="auth-select"
+          value={market}
+          onChange={(e) => chooseCountry(e.target.value as MarketCode)}
+        >
+          {MARKET_ORDER.map((code) => (
+            <option key={code} value={code}>
+              {MARKETS[code].flag} {t(MARKETS[code].name)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {langs.length > 1 && (
+        <label className="auth-country-field">
+          <span>{t('Language')}</span>
+          <select
+            className="auth-select"
+            value={lang}
+            onChange={(e) => chooseLanguage(e.target.value as AppLang)}
+          >
+            {langs.map((l) => (
+              <option key={l} value={l}>
+                {LANG_NAMES[l]}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+    </div>
   );
 }

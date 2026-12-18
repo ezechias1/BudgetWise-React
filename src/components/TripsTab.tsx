@@ -225,9 +225,9 @@ function BusinessCardsSection() {
     <div className="chart-card full-width trips-panel" style={{ marginBottom: 20 }}>
       <div className="trips-panel-header">
         <div>
-          <h3>{tx("Business Cards")}</h3>
+          <h3>{tx("Work cards")}</h3>
           <p className="page-subtitle" style={{ margin: '4px 0 0' }}>
-            {tx("Company credit cards for trip expenses. Spend outside a trip's dates never appears in the app.")}
+            {tx("A card your employer gave you for work trips. Spending outside a trip's dates never shows in the app.")}
           </p>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>

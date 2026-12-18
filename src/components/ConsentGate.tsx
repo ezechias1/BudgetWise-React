@@ -2,7 +2,7 @@ import { Fragment, useState, type ReactNode } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePilotSettings } from '@/hooks/usePilotSettings';
 import { POPIA_CONSENT_VERSION } from '@/lib/features';
-import { getMarket, hasTestConsent, isSouthAfrica, saveTestConsent, type MarketCode } from '@/lib/market';
+import { consentVersionFor, getMarket, hasTestConsent, isTestOverride, saveTestConsent, type MarketCode } from '@/lib/market';
 import { t } from '@/i18n/app';
 
 interface ConsentText {
@@ -109,7 +109,7 @@ function consentText(market: MarketCode): ConsentText {
 }
 
 /**
- * POPIA consent for the pilot. Shown once (and again if the wording's version
+ * Privacy consent (POPIA in South Africa, and each new country's law). Shown once (and again if the wording's version
  * changes) before the dashboard. The person ticks the box themselves; the
  * app only records which version they agreed to and when.
  */
@@ -118,21 +118,25 @@ export function ConsentGate({ children }: { children: ReactNode }) {
   const { ready, settings, update } = usePilotSettings();
   const [agreed, setAgreed] = useState(false);
   const [saving, setSaving] = useState(false);
-  // Country test copy: consent for another country is kept on this device
-  // only, so the real South African consent on the account never changes.
-  const [testAgreed, setTestAgreed] = useState(() => !isSouthAfrica() && hasTestConsent());
+  // Each country has its own consent wording, saved on the account. While
+  // the test copy's switch shows another country, consent is kept on this
+  // device only, so the account's real consent never changes.
+  const market = getMarket();
+  const testView = isTestOverride() && market !== 'ZA';
+  const version = consentVersionFor(market, POPIA_CONSENT_VERSION);
+  const [testAgreed, setTestAgreed] = useState(() => testView && hasTestConsent());
 
-  if (!isSouthAfrica()) {
+  if (testView) {
     if (testAgreed) return <>{children}</>;
   } else {
     if (!ready) return <div className="page active" aria-busy="true" />;
-    if (settings.consentVersion === POPIA_CONSENT_VERSION) return <>{children}</>;
+    if (settings.consentVersion === version) return <>{children}</>;
   }
 
-  const text = consentText(getMarket());
+  const text = consentText(market);
 
   const accept = async () => {
-    if (!isSouthAfrica()) {
+    if (testView) {
       saveTestConsent();
       setTestAgreed(true);
       return;
@@ -140,7 +144,7 @@ export function ConsentGate({ children }: { children: ReactNode }) {
     setSaving(true);
     // Saved on this device even if the database write fails, so the person
     // isn't stuck; the next successful save records it in the database.
-    await update({ consentVersion: POPIA_CONSENT_VERSION, consentAt: new Date().toISOString() });
+    await update({ consentVersion: version, consentAt: new Date().toISOString() });
     setSaving(false);
   };
 

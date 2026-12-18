@@ -4,6 +4,8 @@ import {
   MARKETS,
   MARKET_ORDER,
   MARKET_SWITCH_ENABLED,
+  clearTestMarket,
+  isTestOverride,
   getLang,
   getMarketInfo,
   setLang,
@@ -65,6 +67,13 @@ export function MarketSwitch() {
                 ))}
               </div>
             </>
+          )}
+          {isTestOverride() && !DEMO_MODE && (
+            <div className="market-switch-grid">
+              <button type="button" className="market-switch-btn" onClick={clearTestMarket}>
+                Back to my account's country
+              </button>
+            </div>
           )}
           <p className="market-switch-title">Demo mode</p>
           <div className="market-switch-grid">

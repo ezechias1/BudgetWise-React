@@ -18,7 +18,7 @@ import { BUSINESS_MODE_ENABLED } from '@/lib/features';
  * This is the address the app already sends its mail from. Change it here
  * once BudgetWise has its own domain — it's the only place it appears.
  */
-export const SUPPORT_EMAIL = 'ezechiasmulamba@gmail.com';
+export const SUPPORT_EMAIL = 'hello@budgetwiseglobal.com';
 
 /** Shown when the question doesn't match anything in the bank. */
 export const NO_ANSWER = `I don't have an answer for that one.

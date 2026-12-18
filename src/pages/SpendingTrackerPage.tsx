@@ -6,6 +6,8 @@ import { ok, reportWriteFailure } from '@/lib/db';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMode } from '@/contexts/ModeContext';
 import { useFamilyIncome } from '@/hooks/useFamilyIncome';
+import { useUserSettings } from '@/hooks/useUserSettings';
+import { formatCurrency } from '@/lib/format';
 import { pickMemberColor, invalidateFamilyGroupCache } from '@/hooks/useFamilyMembers';
 import { ROLE_CHOICES, roleLabel } from '@/lib/family-home';
 import { shareInvite } from '@/lib/family-invite';
@@ -158,6 +160,7 @@ function copyFor(isBusiness: boolean) {
 
 export default function SpendingTrackerPage() {
   const { user } = useAuth();
+  const { currency } = useUserSettings();
   const { mode, setMode } = useMode();
   const t = copyFor(mode === 'business');
   const [loading, setLoading] = useState(true);
@@ -838,10 +841,7 @@ export default function SpendingTrackerPage() {
                       color: '#10b981',
                     }}
                   >
-                    {familyIncome.toLocaleString(undefined, {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}
+                    {formatCurrency(familyIncome, currency)}
                     <span
                       style={{
                         fontSize: '0.75rem',
@@ -875,10 +875,7 @@ export default function SpendingTrackerPage() {
                             }}
                           >
                             {m.visible
-                              ? m.income.toLocaleString(undefined, {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2,
-                                })
+                              ? formatCurrency(m.income, currency)
                               : tx("Hidden")}
                           </span>
                         </div>

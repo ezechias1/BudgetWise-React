@@ -11,6 +11,7 @@ import { useAutoJoinFamily } from '@/hooks/useAutoJoinFamily';
 import { readStashedInvite } from '@/lib/family-invite';
 import { useJoinConfirmations } from '@/hooks/useJoinConfirmations';
 import { TripReviewBanner } from './TripReviewBanner';
+import { InstallAppCard } from './InstallAppCard';
 import { BudgetSmartWidget } from './BudgetSmartWidget';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -359,12 +360,19 @@ export function DashboardLayout() {
             what marks it read — there's no separate "seen" state to drift. */}
         {joinConfirmations.map((c) => (
           <div key={c.key} role="status" className="invite-result is-joined">
-            <span>
-              {tx("You’ve joined")}{' '}<strong>{c.name}</strong>
-              {c.kind === 'stokvel'
-                ? tx(" — you can see contributions and payouts now.")
-                : tx(" — you can see the shared budget and bills now.")}
-            </span>
+            {c.kind === 'handover' ? (
+              <span>
+                {c.from}{tx(" closed their account, so you now run")}{' '}
+                <strong>{c.name}</strong>{tx(". Shared bills and spending stayed, and you can approve new members.")}
+              </span>
+            ) : (
+              <span>
+                {tx("You’ve joined")}{' '}<strong>{c.name}</strong>
+                {c.kind === 'stokvel'
+                  ? tx(" — you can see contributions and payouts now.")
+                  : tx(" — you can see the shared budget and bills now.")}
+              </span>
+            )}
             <button
               type="button"
               onClick={() => acknowledge(c.key)}
@@ -395,6 +403,14 @@ export function DashboardLayout() {
             </div>
             <button onClick={() => setSundayBanner(null)} aria-label={tx("Dismiss")}>×</button>
           </div>
+        )}
+        {/* Phones only (CSS): the side menu's install card is hidden there,
+            and the one under More is easy to miss. Home page only. Shown
+            above the reminders question, not instead of it being hidden by
+            it: on Android Chrome that question nearly always shows, and it
+            used to hide this banner completely. */}
+        {user && !kidLoading && !isChild && location.pathname === '/dashboard' && (
+          <InstallAppCard variant="banner" />
         )}
         {showPermissionBanner && (
           <div className="permission-banner">

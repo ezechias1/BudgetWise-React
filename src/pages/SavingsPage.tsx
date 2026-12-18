@@ -194,7 +194,7 @@ export default function SavingsPage() {
           </div>
         </div>
 
-        <div className="stats-grid">
+        <div className="stats-grid stats-grid-3">
           <div className="stat-card">
             <div className="stat-icon stat-green">
               <svg
