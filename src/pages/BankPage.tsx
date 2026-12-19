@@ -1,7 +1,8 @@
-import { getMarketInfo, isSouthAfrica, formatDay } from '@/lib/market';
+import { getMarketInfo, isSouthAfrica, formatDay, MARKET_SWITCH_ENABLED, getMarket, getLang } from '@/lib/market';
 import { t } from '@/i18n/app';
 import {
   useCallback,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -63,7 +64,22 @@ import { LinkBankAccountFlow } from '@/components/LinkBankAccountFlow';
 // gate covers the Bank page only — the Trips tab renders its own
 // LinkBankAccountFlow for business cards.
 // ==========================================================================
-const BANK_CONNECT_ENABLED = false;
+const BANK_CONNECT_LIVE = false;
+
+// Test copy only: the USA and Canada link through Plaid and Germany through
+// Salt Edge, against each provider's free fake banks. South Africa keeps the
+// switch above. Read inside the page, because the country can change.
+function bankConnectEnabled(): boolean {
+  if (isSouthAfrica()) return BANK_CONNECT_LIVE;
+  return MARKET_SWITCH_ENABLED;
+}
+
+// Which provider fetches an account's transactions.
+function providerFor(acc: LinkedAccount): 'plaid' | 'saltedge' | 'stitch' {
+  if ((acc.account_id || '').startsWith('se:')) return 'saltedge';
+  if (getMarket() === 'US' || getMarket() === 'CA') return 'plaid';
+  return 'stitch';
+}
 
 const PROVIDER_STRIP = [
   'Stitch',
@@ -102,9 +118,57 @@ export default function BankPage() {
   // client-invokable "sync now" action since that function is protected by
   // a server-only shared secret, not a user JWT. Manual/legacy accounts
   // still get the balance-entry "Update" flow below.
-  const handleSync = async () => {
-    alert(t("Stitch accounts sync automatically every 15–30 minutes."));
+  const [syncing, setSyncing] = useState(false);
+  const BANK_CONNECT_ENABLED = bankConnectEnabled();
+
+  const runSync = useCallback(
+    async (provider: 'plaid' | 'saltedge') => {
+      setSyncing(true);
+      try {
+        const fn = provider === 'plaid' ? 'bank-plaid' : 'bank-saltedge';
+        const { data, error } = await supabase.functions.invoke(fn, {
+          body: { action: 'sync', mode },
+        });
+        if (error || data?.error) {
+          alert(t('Could not sync: ') + (data?.error || error?.message || t('Please try again.')));
+          return;
+        }
+        await loadLinkedAccounts();
+        const added = Number(data?.expenses_added || 0);
+        alert(
+          (added > 0
+            ? t('{n} new payments are waiting for you to check in Expenses.', { n: String(added) })
+            : t('No new payments since the last sync.')) +
+            (data?.note ? '\n\n' + t(data.note) : '')
+        );
+      } finally {
+        setSyncing(false);
+      }
+    },
+    [mode, loadLinkedAccounts]
+  );
+
+  const handleSync = async (acc: LinkedAccount) => {
+    const provider = providerFor(acc);
+    if (provider === 'stitch') {
+      alert(t("Stitch accounts sync automatically every 15–30 minutes."));
+      return;
+    }
+    await runSync(provider);
   };
+
+  // Back from Salt Edge's bank page: fetch the new accounts and payments.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (!params.get('saltedge')) return;
+    const failed = params.get('error_class');
+    window.history.replaceState({}, '', window.location.pathname);
+    if (failed) {
+      alert(t('The bank link did not finish. Please try again.'));
+      return;
+    }
+    runSync('saltedge');
+  }, [runSync]);
 
   const handleUpdateBalance = async (acc: LinkedAccount) => {
     if (!user) return;
@@ -298,6 +362,8 @@ export default function BankPage() {
             mode={mode}
             isBusinessCard={false}
             onLinked={loadLinkedAccounts}
+            country={getMarket()}
+            language={getLang()}
             showConnect={BANK_CONNECT_ENABLED}
           />
         </div>
@@ -399,7 +465,8 @@ export default function BankPage() {
                     <button
                       className="btn-sync"
                       data-id={acc.id}
-                      onClick={() => handleSync()}
+                      onClick={() => handleSync(acc)}
+                      disabled={syncing}
                     >
                       {t("Sync")}
                     </button>

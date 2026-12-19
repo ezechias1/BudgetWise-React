@@ -74,7 +74,7 @@ export const MARKETS: Record<MarketCode, MarketInfo> = {
     currency: 'EUR',
     langs: ['de', 'en'],
     privacyLaw: 'GDPR (DSGVO)',
-    bankProvider: 'TrueLayer',
+    bankProvider: 'Salt Edge',
   },
 };
 

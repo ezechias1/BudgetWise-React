@@ -4,6 +4,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { useDialogA11y } from '@/hooks/useDialogA11y';
 import type { Mode } from '@/types';
+import { MARKET_SWITCH_ENABLED, type MarketCode, type AppLang } from '@/lib/market';
 
 // Extracted from BankPage.tsx so the same "link a bank account" flow can be
 // reused from the Trips tab for business cards, without regular Bank-page
@@ -26,6 +27,35 @@ interface RegionOption {
 // South-Africa-focused and Plaid/Salt Edge never had working server-side
 // pieces (their edge functions don't exist). The rest stay as decorative
 // "coming soon" placeholders.
+// Test copy only: Plaid (USA, Canada) and Salt Edge (Germany), against each
+// provider's free fake banks. They read "Coming Soon" on the live app.
+const TEST_REGIONS: RegionOption[] = [
+  {
+    provider: 'plaid-us',
+    ready: MARKET_SWITCH_ENABLED,
+    flag: '🇺🇸',
+    title: t("United States"),
+    providerLabel: 'Powered by Plaid',
+    banks: 'Chase, Bank of America, Wells Fargo, Citi, Capital One',
+  },
+  {
+    provider: 'plaid-ca',
+    ready: MARKET_SWITCH_ENABLED,
+    flag: '🇨🇦',
+    title: t("Canada"),
+    providerLabel: 'Powered by Plaid',
+    banks: 'RBC, TD, Scotiabank, BMO, CIBC',
+  },
+  {
+    provider: 'saltedge',
+    ready: MARKET_SWITCH_ENABLED,
+    flag: '🇩🇪',
+    title: t("Germany"),
+    providerLabel: 'Powered by Salt Edge',
+    banks: 'Sparkasse, Deutsche Bank, Commerzbank, ING, DKB',
+  },
+];
+
 const REGIONS: RegionOption[] = [
   {
     provider: 'stitch',
@@ -139,9 +169,48 @@ interface Props {
    */
   showConnect?: boolean;
   onLinked: () => void;
+  /** The person's country, so their own region shows first. */
+  country?: MarketCode;
+  language?: AppLang;
 }
 
-export function LinkBankAccountFlow({ mode, isBusinessCard, onLinked, showConnect = true }: Props) {
+// Plaid Link's script, loaded only when someone opens it.
+type PlaidHandler = { open: () => void; destroy: () => void };
+type PlaidApi = {
+  create: (cfg: {
+    token: string;
+    onSuccess: (publicToken: string, metadata: { institution?: { name?: string } | null }) => void;
+    onExit?: (err: unknown) => void;
+  }) => PlaidHandler;
+};
+let plaidScript: Promise<PlaidApi> | null = null;
+function loadPlaid(): Promise<PlaidApi> {
+  const w = window as unknown as { Plaid?: PlaidApi };
+  if (w.Plaid) return Promise.resolve(w.Plaid);
+  if (!plaidScript) {
+    plaidScript = new Promise((resolve, reject) => {
+      const el = document.createElement('script');
+      el.src = 'https://cdn.plaid.com/link/v2/stable/link-initialize.js';
+      el.async = true;
+      el.onload = () => (w.Plaid ? resolve(w.Plaid) : reject(new Error('Plaid did not load')));
+      el.onerror = () => {
+        plaidScript = null;
+        reject(new Error('Plaid did not load'));
+      };
+      document.head.appendChild(el);
+    });
+  }
+  return plaidScript;
+}
+
+export function LinkBankAccountFlow({
+  mode,
+  isBusinessCard,
+  onLinked,
+  showConnect = true,
+  country = 'ZA',
+  language = 'en',
+}: Props) {
   const { user } = useAuth();
   const [connecting, setConnecting] = useState(false);
   const [showRegionModal, setShowRegionModal] = useState(false);
@@ -190,6 +259,85 @@ export function LinkBankAccountFlow({ mode, isBusinessCard, onLinked, showConnec
     onLinked();
   }, [onLinked]);
 
+  // Plaid (USA, Canada): get a Link token from our edge function, open
+  // Plaid's window, then hand the result back to the edge function, which
+  // saves the accounts and pulls the payments.
+  const openPlaidLink = useCallback(
+    async (plaidCountry: 'US' | 'CA') => {
+      if (!user) return;
+      setConnecting(true);
+      try {
+        const { data, error } = await supabase.functions.invoke('bank-plaid', {
+          body: { action: 'link_token', country: plaidCountry, language },
+        });
+        if (error || !data?.link_token) {
+          alert(t("Could not open the bank link: ") + (data?.error || error?.message || t("Please try again.")));
+          setConnecting(false);
+          return;
+        }
+        const Plaid = await loadPlaid();
+        const handler = Plaid.create({
+          token: data.link_token,
+          onSuccess: async (publicToken, metadata) => {
+            const res = await supabase.functions.invoke('bank-plaid', {
+              body: {
+                action: 'exchange',
+                public_token: publicToken,
+                institution_name: metadata?.institution?.name || '',
+                mode,
+              },
+            });
+            setConnecting(false);
+            handler.destroy();
+            if (res.error || res.data?.error) {
+              alert(t("Could not save the bank link: ") + (res.data?.error || res.error?.message || ''));
+              return;
+            }
+            onLinked();
+            const added = Number(res.data?.expenses_added || 0);
+            alert(
+              t("Bank linked.") +
+                ' ' +
+                (added > 0
+                  ? t('{n} new payments are waiting for you to check in Expenses.', { n: String(added) })
+                  : t('Payments can take a minute to arrive. Press Sync on the account to fetch them.'))
+            );
+          },
+          onExit: () => {
+            setConnecting(false);
+            handler.destroy();
+          },
+        });
+        handler.open();
+      } catch (err) {
+        setConnecting(false);
+        alert(t("Connection error: ") + (err as Error).message);
+      }
+    },
+    [user, mode, language, onLinked]
+  );
+
+  // Salt Edge (Germany): open Salt Edge's own page. It sends the person back
+  // to the Bank page, which then fetches the accounts and payments.
+  const openSaltEdge = useCallback(async () => {
+    if (!user) return;
+    setConnecting(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('bank-saltedge', {
+        body: { action: 'connect', mode, language },
+      });
+      if (error || !data?.connect_url) {
+        alert(t("Could not open the bank link: ") + (data?.error || error?.message || t("Please try again.")));
+        return;
+      }
+      window.location.href = data.connect_url;
+    } catch (err) {
+      alert(t("Connection error: ") + (err as Error).message);
+    } finally {
+      setConnecting(false);
+    }
+  }, [user, mode, language]);
+
   const handleRegionClick = (r: RegionOption) => {
     if (!r.ready) {
       alert(
@@ -201,7 +349,21 @@ export function LinkBankAccountFlow({ mode, isBusinessCard, onLinked, showConnec
     }
     setShowRegionModal(false);
     if (r.provider === 'stitch') openStitchLink();
+    else if (r.provider === 'plaid-us') openPlaidLink('US');
+    else if (r.provider === 'plaid-ca') openPlaidLink('CA');
+    else if (r.provider === 'saltedge') openSaltEdge();
   };
+
+  // The person's own region first. Outside South Africa, Stitch reads
+  // "Coming Soon" there, since it only serves South African banks.
+  const allRegions = useMemo(() => {
+    const own: Record<string, string> = { US: 'plaid-us', CA: 'plaid-ca', DE: 'saltedge', ZA: 'stitch' };
+    const list = [...TEST_REGIONS, ...REGIONS].map((r) =>
+      r.provider === 'stitch' && country !== 'ZA' ? { ...r, ready: false } : r
+    );
+    const first = list.filter((r) => r.provider === own[country]);
+    return [...first, ...list.filter((r) => r.provider !== own[country])];
+  }, [country]);
 
   const handleSASubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -237,14 +399,14 @@ export function LinkBankAccountFlow({ mode, isBusinessCard, onLinked, showConnec
 
   const filteredRegions = useMemo(() => {
     const q = regionSearch.trim().toLowerCase();
-    if (!q) return REGIONS;
-    return REGIONS.filter(
+    if (!q) return allRegions;
+    return allRegions.filter(
       (r) =>
         r.title.toLowerCase().includes(q) ||
         r.banks.toLowerCase().includes(q) ||
         r.providerLabel.toLowerCase().includes(q)
     );
-  }, [regionSearch]);
+  }, [regionSearch, allRegions]);
 
   const filteredSABanks = useMemo(() => {
     const q = saSearch.trim().toLowerCase();
