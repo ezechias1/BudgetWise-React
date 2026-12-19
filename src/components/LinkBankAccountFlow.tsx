@@ -47,6 +47,14 @@ const TEST_REGIONS: RegionOption[] = [
     banks: 'RBC, TD, Scotiabank, BMO, CIBC',
   },
   {
+    provider: 'plaid-sandbox',
+    ready: MARKET_SWITCH_ENABLED,
+    flag: '🧪',
+    title: t("Plaid test bank"),
+    providerLabel: 'Test copy only, no login',
+    banks: 'First Platypus Bank (made-up data)',
+  },
+  {
     provider: 'saltedge',
     ready: MARKET_SWITCH_ENABLED,
     flag: '🇩🇪',
@@ -317,6 +325,29 @@ export function LinkBankAccountFlow({
     [user, mode, language, onLinked]
   );
 
+  // Test copy only: link Plaid's made-up bank without Plaid's window.
+  const linkPlaidSandbox = useCallback(async () => {
+    if (!user) return;
+    setConnecting(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('bank-plaid', {
+        body: { action: 'sandbox_item', mode },
+      });
+      if (error || data?.error) {
+        alert(t("Could not link the test bank: ") + (data?.error || error?.message || ''));
+        return;
+      }
+      onLinked();
+      alert(
+        t("Test bank linked.") + ' ' +
+          t('{n} new payments are waiting for you to check in Expenses.', { n: String(data?.expenses_added || 0) }) +
+          (data?.note ? ' ' + t(data.note) : '')
+      );
+    } finally {
+      setConnecting(false);
+    }
+  }, [user, mode, onLinked]);
+
   // Salt Edge (Germany): open Salt Edge's own page. It sends the person back
   // to the Bank page, which then fetches the accounts and payments.
   const openSaltEdge = useCallback(async () => {
@@ -352,13 +383,14 @@ export function LinkBankAccountFlow({
     else if (r.provider === 'plaid-us') openPlaidLink('US');
     else if (r.provider === 'plaid-ca') openPlaidLink('CA');
     else if (r.provider === 'saltedge') openSaltEdge();
+    else if (r.provider === 'plaid-sandbox') linkPlaidSandbox();
   };
 
   // The person's own region first. Outside South Africa, Stitch reads
   // "Coming Soon" there, since it only serves South African banks.
   const allRegions = useMemo(() => {
     const own: Record<string, string> = { US: 'plaid-us', CA: 'plaid-ca', DE: 'saltedge', ZA: 'stitch' };
-    const list = [...TEST_REGIONS, ...REGIONS].map((r) =>
+    const list = [...TEST_REGIONS.filter((r) => MARKET_SWITCH_ENABLED || r.provider !== 'plaid-sandbox'), ...REGIONS].map((r) =>
       r.provider === 'stitch' && country !== 'ZA' ? { ...r, ready: false } : r
     );
     const first = list.filter((r) => r.provider === own[country]);

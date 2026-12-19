@@ -133,11 +133,23 @@ Deno.serve(async (req) => {
       return json(origin, 200, { link_token: data.link_token, env: PLAID_ENV });
     }
 
-    if (action === "exchange") {
-      const publicToken = String(body.public_token || "");
-      if (!publicToken) return json(origin, 400, { error: "Missing public_token" });
+    if (action === "exchange" || action === "sandbox_item") {
       const mode = ["personal", "family", "business"].includes(body.mode) ? body.mode : "personal";
-      const institution = String(body.institution_name || "").slice(0, 120) || null;
+      let publicToken = String(body.public_token || "");
+      let institution = String(body.institution_name || "").slice(0, 120) || null;
+      if (action === "sandbox_item") {
+        // Test copy only: link Plaid's fake "First Platypus Bank" without the
+        // Plaid window, to test everything after the bank login. Never in
+        // production.
+        if (PLAID_ENV === "production") return json(origin, 403, { error: "Only in test mode." });
+        const pt = await plaid("/sandbox/public_token/create", {
+          institution_id: "ins_109508",
+          initial_products: ["transactions"],
+        });
+        publicToken = pt.public_token;
+        institution = "First Platypus Bank (test)";
+      }
+      if (!publicToken) return json(origin, 400, { error: "Missing public_token" });
 
       const ex = await plaid("/item/public_token/exchange", { public_token: publicToken });
       const accessToken: string = ex.access_token;
