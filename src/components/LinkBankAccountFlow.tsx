@@ -1,3 +1,4 @@
+import { syncSummary } from '@/lib/bank-sync-summary';
 import { t } from '@/i18n/app';
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { supabase } from '@/lib/supabase';
@@ -302,12 +303,12 @@ export function LinkBankAccountFlow({
               return;
             }
             onLinked();
-            const added = Number(res.data?.expenses_added || 0);
+            const any = Number(res.data?.expenses_added || 0) + Number(res.data?.income_added || 0) + Number(res.data?.pending_added || 0);
             alert(
               t("Bank linked.") +
                 ' ' +
-                (added > 0
-                  ? t('{n} new payments are waiting for you to check in Expenses.', { n: String(added) })
+                (any > 0
+                  ? syncSummary(res.data)
                   : t('Payments can take a minute to arrive. Press Sync on the account to fetch them.'))
             );
           },
@@ -338,11 +339,7 @@ export function LinkBankAccountFlow({
         return;
       }
       onLinked();
-      alert(
-        t("Test bank linked.") + ' ' +
-          t('{n} new payments are waiting for you to check in Expenses.', { n: String(data?.expenses_added || 0) }) +
-          (data?.note ? ' ' + t(data.note) : '')
-      );
+      alert(t("Test bank linked.") + '\n\n' + syncSummary(data));
     } finally {
       setConnecting(false);
     }

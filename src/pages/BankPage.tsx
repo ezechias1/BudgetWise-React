@@ -1,3 +1,5 @@
+import type React from 'react';
+import { syncSummary } from '@/lib/bank-sync-summary';
 import { getMarketInfo, isSouthAfrica, formatDay, MARKET_SWITCH_ENABLED, getMarket, getLang } from '@/lib/market';
 import { t } from '@/i18n/app';
 import {
@@ -75,6 +77,44 @@ function bankConnectEnabled(): boolean {
 }
 
 // Which provider fetches an account's transactions.
+// Each linked bank's card in that bank's own colour, so people can tell
+// accounts apart at a glance. Uses the colour the bank link gives us; for a
+// bank without one, a steady colour picked from its name. Typed-in accounts
+// keep the normal look.
+function bankCardStyle(acc: LinkedAccount, isManual: boolean): React.CSSProperties {
+  if (isManual) return {};
+  const base = /^#[0-9a-fA-F]{6}$/.test(acc.brand_color || '') ? acc.brand_color! : colourFromName(acc.institution_name || '');
+  return { background: `linear-gradient(135deg, ${base}, ${shade(base, -0.45)})` };
+}
+
+function colourFromName(name: string): string {
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return hslToHex(h % 360, 55, 38);
+}
+
+function hslToHex(h: number, s: number, l: number): string {
+  const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
+  const f = (n: number) => {
+    const k = (n + h / 30) % 12;
+    const c = l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+    return Math.round(c * 255).toString(16).padStart(2, '0');
+  };
+  return `#${f(0)}${f(8)}${f(4)}`;
+}
+
+function shade(hex: string, amount: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  const ch = (v: number) => Math.max(0, Math.min(255, Math.round(v * (1 + amount))));
+  const r = ch((n >> 16) & 255), g = ch((n >> 8) & 255), b = ch(n & 255);
+  return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')}`;
+}
+
+function bankInitials(name?: string | null): string {
+  const words = (name || 'Bank').replace(/\(.*?\)/g, '').trim().split(/\s+/).filter(Boolean);
+  return (words.slice(0, 2).map((w) => w[0]).join('') || 'B').toUpperCase();
+}
+
 function providerFor(acc: LinkedAccount): 'plaid' | 'saltedge' | 'stitch' {
   if ((acc.account_id || '').startsWith('se:')) return 'saltedge';
   if (getMarket() === 'US' || getMarket() === 'CA') return 'plaid';
@@ -119,6 +159,7 @@ export default function BankPage() {
   // a server-only shared secret, not a user JWT. Manual/legacy accounts
   // still get the balance-entry "Update" flow below.
   const [syncing, setSyncing] = useState(false);
+  const [firing, setFiring] = useState(false);
   const BANK_CONNECT_ENABLED = bankConnectEnabled();
 
   const runSync = useCallback(
@@ -138,13 +179,7 @@ export default function BankPage() {
           alert(t('The bank link did not finish. Please try again.'));
           return;
         }
-        const added = Number(data?.expenses_added || 0);
-        alert(
-          (added > 0
-            ? t('{n} new payments are waiting for you to check in Expenses.', { n: String(added) })
-            : t('No new payments since the last sync.')) +
-            (data?.note ? '\n\n' + t(data.note) : '')
-        );
+        alert(syncSummary(data));
       } finally {
         setSyncing(false);
       }
@@ -371,6 +406,31 @@ export default function BankPage() {
             language={getLang()}
             showConnect={BANK_CONNECT_ENABLED}
           />
+          {MARKET_SWITCH_ENABLED && linkedAccounts.some((a) => providerFor(a) === 'plaid') && (
+            // Test copy only: make Plaid's fake bank send its "new payments"
+            // message, to test instant updates and the phone alert.
+            <button
+              className="btn btn-secondary"
+              disabled={firing}
+              onClick={async () => {
+                setFiring(true);
+                try {
+                  const { data, error } = await supabase.functions.invoke('bank-plaid', {
+                    body: { action: 'sandbox_fire' },
+                  });
+                  alert(
+                    error || data?.error
+                      ? t('Could not send the test update: ') + (data?.error || error?.message)
+                      : t('Test update sent. New payments should appear in a few seconds.')
+                  );
+                } finally {
+                  setFiring(false);
+                }
+              }}
+            >
+              {firing ? t('Sending...') : t('Test: bank update')}
+            </button>
+          )}
         </div>
       </div>
 
@@ -425,9 +485,22 @@ export default function BankPage() {
           const isPrimary = acc.is_primary === true;
 
           return (
-            <div className={'bank-card ' + cardType} key={acc.id} style={isPrimary ? { border: '2px solid #10b981' } : undefined}>
+            <div
+              className={'bank-card ' + cardType}
+              key={acc.id}
+              style={{ ...bankCardStyle(acc, isManual), ...(isPrimary ? { border: '2px solid #10b981' } : {}) }}
+            >
               <div className="bank-card-top">
                 <span className="bank-card-institution">
+                  {!isManual && (
+                    acc.logo && /^data:image\//.test(acc.logo) ? (
+                      <img className="bank-card-logo" src={acc.logo} alt="" />
+                    ) : (
+                      <span className="bank-card-logo bank-card-initials" aria-hidden="true">
+                        {bankInitials(acc.institution_name)}
+                      </span>
+                    )
+                  )}
                   {acc.institution_name || t("Bank")}
                   {isPrimary && (
                     <span

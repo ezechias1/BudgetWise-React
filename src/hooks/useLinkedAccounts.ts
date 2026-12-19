@@ -26,6 +26,10 @@ export interface LinkedAccount {
    *  column is `is_business` (not `is_business_card` — don't rename back). */
   is_business?: boolean | null;
   provider?: 'manual' | 'stitch' | null;
+  /** The bank's own main colour (#rrggbb), from Plaid. */
+  brand_color?: string | null;
+  /** The bank's logo as a small data: picture, from Plaid or Salt Edge. */
+  logo?: string | null;
 }
 
 /** Shared account with same bank across multiple modes. */

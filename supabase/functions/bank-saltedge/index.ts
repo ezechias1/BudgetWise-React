@@ -5,8 +5,11 @@
 //              Salt Edge page address. The person picks their bank there and
 //              Salt Edge sends them back to the Bank page.
 //   sync    -> read this person's connections, save each account in
-//              linked_accounts, and pull money-out transactions as pending
-//              expenses (the person confirms each one).
+//              linked_accounts, and bring in payments and money in by the
+//              shared rules in ../_shared/bank-import.ts.
+//
+// Salt Edge checks each bank by itself about once a day
+// (automatic_refresh) and then calls bank-webhook.
 //
 // Safety:
 //   - While the Salt Edge account is in Pending status, only Salt Edge's fake
@@ -19,6 +22,7 @@
 // Secrets (set by the owner in Supabase): SALTEDGE_APP_ID, SALTEDGE_SECRET.
 
 import { createClient } from "@supabase/supabase-js";
+import { fromSaltEdge, importBankTransactions, type LinkedAcc } from "../_shared/bank-import.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
@@ -95,22 +99,26 @@ async function customerFor(userId: string): Promise<string> {
   return String(hit.customer_id || hit.id);
 }
 
-// Salt Edge categories -> BudgetWise personal categories.
-function categoryFor(cat: string, mode: string): string {
-  if (mode === "business") return "Miscellaneous";
-  if (mode !== "personal") return "Other";
-  const c = (cat || "").toLowerCase();
-  if (/(food|grocer|restaurant|cafe|coffee|alcohol)/.test(c)) return "Food";
-  if (/(transport|car|fuel|gas|parking|taxi|travel|flight|public)/.test(c)) return "Transport";
-  if (/(rent|mortgage|home|housing)/.test(c)) return "Housing";
-  if (/(bill|utilit|phone|internet|electric|water)/.test(c)) return "Utilities";
-  if (/(entertain|leisure|hobby|sport|game)/.test(c)) return "Entertainment";
-  if (/(shop|clothing|electronics|gift)/.test(c)) return "Shopping";
-  if (/(health|medical|pharma|doctor)/.test(c)) return "Health";
-  if (/(education|school|book)/.test(c)) return "Education";
-  if (/(subscription|software|stream)/.test(c)) return "Subscriptions";
-  if (/(beauty|personal_care|wellness)/.test(c)) return "Personal";
-  return "Other";
+// The bank's own logo, so its card looks like that bank.
+async function providerLogo(code: string): Promise<string | null> {
+  if (!code) return null;
+  try {
+    const p = (await se("GET", `/providers/${encodeURIComponent(code)}`)).data;
+    const url = String(p?.logo_url || "");
+    if (!/^https:\/\/[^\s"']+$/.test(url)) return null;
+    // Saved as a small picture inside the row, so the app doesn't load
+    // pictures from other sites.
+    const res = await fetch(url);
+    const type = (res.headers.get("content-type") || "").split(";")[0].trim();
+    if (!res.ok || !/^image\/(png|jpeg|svg\+xml|webp|gif)$/.test(type)) return null;
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    if (bytes.length > 45_000) return null;
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
+    return `data:${type};base64,${btoa(bin)}`;
+  } catch {
+    return null;
+  }
 }
 
 Deno.serve(async (req) => {
@@ -133,6 +141,8 @@ Deno.serve(async (req) => {
 
     if (action === "connect") {
       const customerId = await customerFor(user.id);
+      // Private lookup so Salt Edge's "refreshed" message can find this person.
+      await admin.from("bank_links_private").upsert({ provider: "saltedge", ref: customerId, user_id: user.id });
       const returnTo = `${origin}/dashboard/bank?saltedge=1&mode=${mode}`;
       const locale = body.language === "de" ? "de" : "en";
       const data = await se("POST", "/connections/connect", {
@@ -146,6 +156,9 @@ Deno.serve(async (req) => {
           },
           widget: { allowed_countries: ["DE", "XF"] },
           return_connection_id: true,
+          // Salt Edge checks the bank by itself about once a day and then
+          // tells our bank-webhook function.
+          automatic_refresh: true,
         },
       });
       const url = data.data?.connect_url;
@@ -172,16 +185,18 @@ async function syncUser(admin: any, userId: string, mode: string, justLinked: st
   const connections = await seList(`/connections?customer_id=${encodeURIComponent(customerId)}`);
 
   const { data: existing, error: readErr } = await admin
-    .from("linked_accounts").select("id, account_id, account_mode").eq("user_id", userId);
+    .from("linked_accounts").select("id, account_id, account_mode, created_at").eq("user_id", userId);
   if (readErr) throw new Error("Could not read linked accounts: " + readErr.message);
-  const mine = new Map((existing || []).map((r: any) => [r.account_id, r]));
+  const mine = new Map<string, LinkedAcc>((existing || []).map((r: any) => [r.account_id, r]));
 
   let accountsAdded = 0;
-  let expensesAdded = 0;
+  let expensesAdded = 0, incomeAdded = 0, pendingAdded = 0;
 
   for (const conn of connections) {
     const connId = String(conn.id);
     const accounts = await seList(`/accounts?connection_id=${encodeURIComponent(connId)}`);
+    let logo: string | null | undefined;
+    const bankTxs: any[] = [];
     for (const a of accounts) {
       // Everyday money only: skip loans, mortgages, investments and crypto.
       const nature = String(a.nature || "");
@@ -197,6 +212,7 @@ async function syncUser(admin: any, userId: string, mode: string, justLinked: st
         last_synced: new Date().toISOString(),
       };
       if (!row) {
+        if (logo === undefined) logo = await providerLogo(String(conn.provider_code || ""));
         const { data: ins, error } = await admin.from("linked_accounts").insert({
           user_id: userId,
           plaid_access_token: "saltedge:" + connId,
@@ -208,8 +224,9 @@ async function syncUser(admin: any, userId: string, mode: string, justLinked: st
           mask: a.extra?.iban ? String(a.extra.iban).slice(-4) : null,
           account_mode: mode,
           is_business: false,
+          logo,
           ...fields,
-        }).select("id, account_id, account_mode").single();
+        }).select("id, account_id, account_mode, created_at").single();
         if (error) throw new Error("Could not save the account: " + error.message);
         row = ins;
         mine.set(key, row);
@@ -221,22 +238,15 @@ async function syncUser(admin: any, userId: string, mode: string, justLinked: st
       const txs = await seList(
         `/transactions?connection_id=${encodeURIComponent(connId)}&account_id=${encodeURIComponent(String(a.id))}`,
       );
-      const rows = txs
-        .filter((t) => typeof t.amount === "number" && t.amount < 0 && t.status !== "pending")
-        .map((t) => ({
-          user_id: userId,
-          category: categoryFor(t.category, row.account_mode || mode),
-          description: String(t.extra?.payee || t.description || "Bank payment").slice(0, 200),
-          amount: Math.round(Math.abs(t.amount) * 100) / 100,
-          date: t.made_on,
-          account_mode: row.account_mode || mode,
-          source: "saltedge",
-          review_status: "pending",
-          external_id: "saltedge:" + t.id,
-          linked_account_id: row.id,
-        }));
-      expensesAdded += await insertNew(admin, userId, rows);
+      for (const t of txs) {
+        if (typeof t.amount !== "number" || t.status === "pending") continue;
+        bankTxs.push(fromSaltEdge(t, a, row.account_mode || mode));
+      }
     }
+    const res = await importBankTransactions(admin, userId, "saltedge", bankTxs, mine);
+    expensesAdded += res.expenses.length;
+    incomeAdded += res.income.length;
+    pendingAdded += res.pending;
   }
   // Coming back from Salt Edge's page: say plainly if that bank link failed,
   // instead of a calm "no new payments".
@@ -249,24 +259,8 @@ async function syncUser(admin: any, userId: string, mode: string, justLinked: st
     connections: connections.length,
     accounts_added: accountsAdded,
     expenses_added: expensesAdded,
+    income_added: incomeAdded,
+    pending_added: pendingAdded,
     link_failed: failed,
   };
-}
-
-async function insertNew(admin: any, userId: string, rows: any[]): Promise<number> {
-  let added = 0;
-  for (let i = 0; i < rows.length; i += 200) {
-    const chunk = rows.slice(i, i + 200);
-    const ids = chunk.map((r) => r.external_id);
-    const { data: have, error: readErr } = await admin
-      .from("expenses").select("external_id").eq("user_id", userId).in("external_id", ids);
-    if (readErr) throw new Error("Could not check transactions: " + readErr.message);
-    const seen = new Set((have || []).map((h: any) => h.external_id));
-    const fresh = chunk.filter((r) => !seen.has(r.external_id));
-    if (!fresh.length) continue;
-    const { error } = await admin.from("expenses").insert(fresh);
-    if (error && error.code !== "23505") throw new Error("Could not save transactions: " + error.message);
-    if (!error) added += fresh.length;
-  }
-  return added;
 }

@@ -9,7 +9,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useBills } from '@/hooks/useBills';
 import { usePilotSettings } from '@/hooks/usePilotSettings';
 import { useBillReminderDays } from '@/hooks/useBillReminderDays';
-import { computeSafeToSpend, monthOf, upcomingBills } from '@/lib/safe-to-spend';
+import { computeSafeToSpend, isoDate, monthOf, payCycle, upcomingBills } from '@/lib/safe-to-spend';
+import { useBankIncome } from '@/hooks/useBankIncome';
 import { buildMoneyAlerts, notifyOncePerDay } from '@/lib/money-alerts';
 import { formatCurrency, todayIso } from '@/lib/format';
 import type { Bill, Expense, NewExpense } from '@/types';
@@ -77,17 +78,20 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
     if (err) setPayError(t("Couldn't mark {name} paid: {v2}", { name: bill.name, v2: plainError(err) }));
   };
 
+  // Extra money in from a linked bank this cycle (never salary) raises it.
+  const cycleNow = payCycle(new Date(), settings.paydayDay);
+  const bankIncome = useBankIncome(isoDate(cycleNow.start), isoDate(cycleNow.nextPayday));
   const s = useMemo(
     () =>
       computeSafeToSpend({
         today: new Date(),
         paydayDay: settings.paydayDay,
-        income,
+        income: income + bankIncome,
         savingsGoal,
         expenses,
         bills,
       }),
-    [settings.paydayDay, income, savingsGoal, expenses, bills],
+    [settings.paydayDay, income, bankIncome, savingsGoal, expenses, bills],
   );
   const alerts = useMemo(() => buildMoneyAlerts(s, currency, reminderDays), [s, currency, reminderDays]);
   const nextBills = useMemo(
@@ -174,8 +178,14 @@ export function SafeToSpendCard({ expenses, income, savingsGoal, currency, onAdd
         <dl className="sts-sum">
           <div>
             <dt>{t("Income")}</dt>
-            <dd>{formatCurrency(s.income, currency)}</dd>
+            <dd>{formatCurrency(s.income - bankIncome, currency)}</dd>
           </div>
+          {bankIncome > 0 && (
+            <div>
+              <dt>{t("Extra money in from your bank")}</dt>
+              <dd>+{formatCurrency(bankIncome, currency)}</dd>
+            </div>
+          )}
           <div>
             <dt>{t("Spent so far")}</dt>
             <dd>{minus(s.spent)}{formatCurrency(s.spent, currency)}</dd>

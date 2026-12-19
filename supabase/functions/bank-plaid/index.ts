@@ -1,11 +1,12 @@
 // Plaid bank linking for the USA and Canada. TEST COPY ONLY for now.
 //
-// One function, three actions (POST body { action }):
-//   link_token  -> a Plaid Link token for the signed-in person
-//   exchange    -> swap Link's public_token for an access token, save the
-//                  accounts in linked_accounts, then pull transactions
-//   sync        -> pull the last 90 days of transactions for every Plaid
-//                  account this person has, and refresh balances
+// One function, a few actions (POST body { action }):
+//   link_token   -> a Plaid Link token for the signed-in person
+//   exchange     -> swap Link's public_token for an access token, save the
+//                   accounts in linked_accounts, then pull transactions
+//   sync         -> pull the last 90 days for every Plaid account this person
+//                   has, and refresh balances
+//   sandbox_item / sandbox_fire -> test copy only, never in production
 //
 // Safety:
 //   - Runs against Plaid's free Sandbox (fake banks) unless PLAID_ENV says
@@ -13,13 +14,13 @@
 //   - Only the test copy (Vercel preview addresses) and local dev may call it
 //     from a browser. The live app addresses are not on the list.
 //   - The caller must be signed in; every row written is the caller's own.
-//   - Money in (salary, refunds) is skipped. Money out lands as "pending"
-//     expenses, so the person confirms each one in the review inbox.
+//   - What gets added follows ../_shared/bank-import.ts.
 //
 // Secrets (set by the owner in Supabase, never in code):
 //   PLAID_CLIENT_ID, PLAID_SECRET, optional PLAID_ENV (default "sandbox").
 
 import { createClient } from "@supabase/supabase-js";
+import { fromPlaid, importBankTransactions, type LinkedAcc } from "../_shared/bank-import.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
@@ -30,6 +31,9 @@ const PLAID_ENV = (Deno.env.get("PLAID_ENV") || "sandbox").toLowerCase();
 const PLAID_BASE = PLAID_ENV === "production"
   ? "https://production.plaid.com"
   : "https://sandbox.plaid.com";
+
+// Where Plaid sends "new payments" messages (instant updates).
+const WEBHOOK_URL = `${SUPABASE_URL}/functions/v1/bank-webhook?p=plaid`;
 
 // Test copy only: Vercel preview addresses of the app, and local dev.
 const PREVIEW_ORIGIN = /^https:\/\/budget-wise-react-[a-z0-9-]+\.vercel\.app$/;
@@ -66,30 +70,6 @@ async function plaid(path: string, body: Record<string, unknown>) {
     throw err;
   }
   return data;
-}
-
-// Plaid's spending groups -> BudgetWise personal categories.
-const CATEGORY_MAP: Record<string, string> = {
-  FOOD_AND_DRINK: "Food",
-  TRANSPORTATION: "Transport",
-  TRAVEL: "Transport",
-  RENT_AND_UTILITIES: "Utilities",
-  ENTERTAINMENT: "Entertainment",
-  GENERAL_MERCHANDISE: "Shopping",
-  HOME_IMPROVEMENT: "Shopping",
-  MEDICAL: "Health",
-  PERSONAL_CARE: "Personal",
-};
-
-function categoryFor(tx: any, mode: string): string {
-  if (mode === "business") return "Miscellaneous";
-  const primary = tx?.personal_finance_category?.primary || "";
-  const detailed = tx?.personal_finance_category?.detailed || "";
-  if (mode === "personal") {
-    if (detailed === "RENT_AND_UTILITIES_RENT") return "Housing";
-    if (CATEGORY_MAP[primary]) return CATEGORY_MAP[primary];
-  }
-  return "Other";
 }
 
 function isPlaidToken(token: string | null): boolean {
@@ -129,6 +109,7 @@ Deno.serve(async (req) => {
         transactions: { days_requested: 90 },
         country_codes: [country],
         language,
+        webhook: WEBHOOK_URL,
       });
       return json(origin, 200, { link_token: data.link_token, env: PLAID_ENV });
     }
@@ -145,6 +126,7 @@ Deno.serve(async (req) => {
         const pt = await plaid("/sandbox/public_token/create", {
           institution_id: "ins_109508",
           initial_products: ["transactions"],
+          options: { webhook: WEBHOOK_URL },
         });
         publicToken = pt.public_token;
         institution = "First Platypus Bank (test)";
@@ -153,7 +135,16 @@ Deno.serve(async (req) => {
 
       const ex = await plaid("/item/public_token/exchange", { public_token: publicToken });
       const accessToken: string = ex.access_token;
+      // Private lookup so Plaid's "new payments" message can find this person.
+      const { error: linkErr } = await admin.from("bank_links_private").upsert({
+        provider: "plaid",
+        ref: String(ex.item_id),
+        user_id: user.id,
+        access_token: accessToken,
+      });
+      if (linkErr) throw new Error("Could not save the bank link: " + linkErr.message);
       const acc = await plaid("/accounts/get", { access_token: accessToken });
+      const brand = await bankBrand(acc.item?.institution_id || (action === "sandbox_item" ? "ins_109508" : null));
 
       // Everyday money only: current, savings and credit cards. Loans,
       // mortgages and investments would make the balance look wrong.
@@ -172,18 +163,36 @@ Deno.serve(async (req) => {
         last_synced: new Date().toISOString(),
         account_mode: mode,
         is_business: false,
+        brand_color: brand.color,
+        logo: brand.logo,
       }));
       if (rows.length) {
         const { error } = await admin.from("linked_accounts").insert(rows);
         if (error) throw new Error("Could not save the accounts: " + error.message);
       }
       const added = await syncUser(admin, user.id);
-      return json(origin, 200, { accounts: rows.length, expenses_added: added.added, note: added.note });
+      return json(origin, 200, { accounts: rows.length, ...added });
+    }
+
+    if (action === "sandbox_fire") {
+      // Test copy only: ask Plaid's fake bank to send its "new payments"
+      // message for this person's latest test bank, to test instant updates.
+      if (PLAID_ENV === "production") return json(origin, 403, { error: "Only in test mode." });
+      const { data: link } = await admin.from("bank_links_private")
+        .select("access_token").eq("provider", "plaid").eq("user_id", user.id)
+        .order("created_at", { ascending: false }).limit(1).maybeSingle();
+      if (!link?.access_token) return json(origin, 400, { error: "Link the Plaid test bank first." });
+      await plaid("/sandbox/item/fire_webhook", {
+        access_token: link.access_token,
+        webhook_type: "TRANSACTIONS",
+        webhook_code: "DEFAULT_UPDATE",
+      });
+      return json(origin, 200, { fired: true });
     }
 
     if (action === "sync") {
       const added = await syncUser(admin, user.id);
-      return json(origin, 200, { expenses_added: added.added, note: added.note });
+      return json(origin, 200, added);
     }
 
     return json(origin, 400, { error: "Unknown action" });
@@ -194,12 +203,32 @@ Deno.serve(async (req) => {
   }
 });
 
-// Pull the last 90 days for every Plaid item this person has. Money out only,
-// saved as pending so the person confirms it. external_id stops duplicates.
-async function syncUser(admin: any, userId: string): Promise<{ added: number; note: string | null }> {
+// The bank's own logo and main colour, so its card looks like that bank.
+async function bankBrand(institutionId: string | null): Promise<{ color: string | null; logo: string | null }> {
+  if (!institutionId) return { color: null, logo: null };
+  try {
+    const r = await plaid("/institutions/get_by_id", {
+      institution_id: institutionId,
+      country_codes: ["US", "CA"],
+      options: { include_optional_metadata: true },
+    });
+    const color = /^#[0-9a-fA-F]{6}$/.test(r.institution?.primary_color || "") ? r.institution.primary_color : null;
+    const logo = typeof r.institution?.logo === "string" && r.institution.logo.length < 60_000
+      ? "data:image/png;base64," + r.institution.logo
+      : null;
+    return { color, logo };
+  } catch {
+    return { color: null, logo: null };
+  }
+}
+
+// Pull the last 90 days for every Plaid item this person has and apply the
+// shared rules (../_shared/bank-import.ts): payments since the link day count
+// at once, older ones wait in the review inbox, extra money in becomes income.
+async function syncUser(admin: any, userId: string) {
   const { data: accounts, error } = await admin
     .from("linked_accounts")
-    .select("id, account_id, account_mode, plaid_access_token")
+    .select("id, account_id, account_mode, plaid_access_token, created_at")
     .eq("user_id", userId);
   if (error) throw new Error("Could not read linked accounts: " + error.message);
 
@@ -211,13 +240,13 @@ async function syncUser(admin: any, userId: string): Promise<{ added: number; no
     byToken.set(a.plaid_access_token, list);
   }
 
-  let added = 0;
+  let added = 0, income = 0, pending = 0;
   let note: string | null = null;
   const end = new Date();
   const start = new Date(end.getTime() - 90 * DAY);
 
   for (const [token, accs] of byToken) {
-    const byAccountId = new Map(accs.map((a: any) => [a.account_id, a]));
+    const byAccountId = new Map<string, LinkedAcc>(accs.map((a: any) => [a.account_id, a]));
     let transactions: any[] = [];
     try {
       let offset = 0;
@@ -229,7 +258,6 @@ async function syncUser(admin: any, userId: string): Promise<{ added: number; no
           options: { count: 500, offset },
         });
         transactions = transactions.concat(data.transactions || []);
-        // Refresh balances while we are here.
         for (const a of data.accounts || []) {
           const row = byAccountId.get(a.account_id);
           if (!row) continue;
@@ -250,48 +278,13 @@ async function syncUser(admin: any, userId: string): Promise<{ added: number; no
       }
       throw e;
     }
-
-    const rows = transactions
-      .filter((t) => typeof t.amount === "number" && t.amount > 0 && !t.pending)
-      .filter((t) => byAccountId.has(t.account_id))
-      .map((t) => {
-        const acc = byAccountId.get(t.account_id);
-        return {
-          user_id: userId,
-          category: categoryFor(t, acc.account_mode || "personal"),
-          description: String(t.merchant_name || t.name || "Bank payment").slice(0, 200),
-          amount: Math.round(t.amount * 100) / 100,
-          date: t.date,
-          account_mode: acc.account_mode || "personal",
-          source: "plaid",
-          review_status: "pending",
-          external_id: "plaid:" + t.transaction_id,
-          linked_account_id: acc.id,
-        };
-      });
-
-    added += await insertNew(admin, userId, rows);
+    const bankTxs = transactions
+      .filter((t) => !t.pending && byAccountId.has(t.account_id))
+      .map((t) => fromPlaid(t, byAccountId.get(t.account_id)!.account_mode || "personal"));
+    const res = await importBankTransactions(admin, userId, "plaid", bankTxs, byAccountId);
+    added += res.expenses.length;
+    income += res.income.length;
+    pending += res.pending;
   }
-  return { added, note };
-}
-
-// Insert only rows whose external_id this person doesn't have yet. (The
-// unique index on (user_id, external_id) is partial, which upsert can't
-// target, so we check first; the index still blocks any race.)
-async function insertNew(admin: any, userId: string, rows: any[]): Promise<number> {
-  let added = 0;
-  for (let i = 0; i < rows.length; i += 200) {
-    const chunk = rows.slice(i, i + 200);
-    const ids = chunk.map((r) => r.external_id);
-    const { data: have, error: readErr } = await admin
-      .from("expenses").select("external_id").eq("user_id", userId).in("external_id", ids);
-    if (readErr) throw new Error("Could not check transactions: " + readErr.message);
-    const seen = new Set((have || []).map((h: any) => h.external_id));
-    const fresh = chunk.filter((r) => !seen.has(r.external_id));
-    if (!fresh.length) continue;
-    const { error } = await admin.from("expenses").insert(fresh);
-    if (error && error.code !== "23505") throw new Error("Could not save transactions: " + error.message);
-    if (!error) added += fresh.length;
-  }
-  return added;
+  return { expenses_added: added, income_added: income, pending_added: pending, note };
 }
