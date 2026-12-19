@@ -413,8 +413,9 @@ export default function BankPage() {
 
           const mask = acc.mask || '****';
           const dots = `\u2022\u2022\u2022\u2022  \u2022\u2022\u2022\u2022  \u2022\u2022\u2022\u2022  ${mask}`;
-          const isStitch = acc.provider === 'stitch';
-          const isManual = !isStitch;
+          // Typed-in accounts get "Update"; linked bank accounts get "Sync".
+          const isManual =
+            acc.plaid_access_token === 'manual' || (acc.account_id || '').startsWith('manual-');
 
           const isPrimary = acc.is_primary === true;
 
