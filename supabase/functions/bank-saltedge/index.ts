@@ -154,7 +154,8 @@ Deno.serve(async (req) => {
     }
 
     if (action === "sync") {
-      const result = await syncUser(admin, user.id, mode);
+      const justLinked = /^[0-9]{1,30}$/.test(String(body.connection_id || "")) ? String(body.connection_id) : null;
+      const result = await syncUser(admin, user.id, mode, justLinked);
       return json(origin, 200, result);
     }
 
@@ -166,7 +167,7 @@ Deno.serve(async (req) => {
   }
 });
 
-async function syncUser(admin: any, userId: string, mode: string) {
+async function syncUser(admin: any, userId: string, mode: string, justLinked: string | null = null) {
   const customerId = await customerFor(userId);
   const connections = await seList(`/connections?customer_id=${encodeURIComponent(customerId)}`);
 
@@ -182,6 +183,11 @@ async function syncUser(admin: any, userId: string, mode: string) {
     const connId = String(conn.id);
     const accounts = await seList(`/accounts?connection_id=${encodeURIComponent(connId)}`);
     for (const a of accounts) {
+      // Everyday money only: skip loans, mortgages, investments and crypto.
+      const nature = String(a.nature || "");
+      const cur = String(a.currency_code || "");
+      if (["loan", "mortgage", "investment", "insurance", "bonus"].includes(nature)) continue;
+      if (cur && (cur.length !== 3 || ["BTC", "ETH", "XRP", "LTC", "BCH"].includes(cur))) continue;
       const key = "se:" + a.id;
       let row = mine.get(key) as any;
       const fields = {
@@ -232,7 +238,19 @@ async function syncUser(admin: any, userId: string, mode: string) {
       expensesAdded += await insertNew(admin, userId, rows);
     }
   }
-  return { connections: connections.length, accounts_added: accountsAdded, expenses_added: expensesAdded };
+  // Coming back from Salt Edge's page: say plainly if that bank link failed,
+  // instead of a calm "no new payments".
+  let failed = false;
+  if (justLinked) {
+    const c = connections.find((x: any) => String(x.id) === justLinked);
+    failed = !c || c.status !== "active" || !!c.last_attempt?.fail_at;
+  }
+  return {
+    connections: connections.length,
+    accounts_added: accountsAdded,
+    expenses_added: expensesAdded,
+    link_failed: failed,
+  };
 }
 
 async function insertNew(admin: any, userId: string, rows: any[]): Promise<number> {

@@ -155,7 +155,9 @@ Deno.serve(async (req) => {
       const accessToken: string = ex.access_token;
       const acc = await plaid("/accounts/get", { access_token: accessToken });
 
-      const rows = (acc.accounts || []).map((a: any) => ({
+      // Everyday money only: current, savings and credit cards. Loans,
+      // mortgages and investments would make the balance look wrong.
+      const rows = (acc.accounts || []).filter((a: any) => a.type === "depository" || a.type === "credit").map((a: any) => ({
         user_id: user.id,
         plaid_access_token: accessToken,
         account_id: a.account_id,

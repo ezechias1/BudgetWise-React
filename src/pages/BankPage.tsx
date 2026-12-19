@@ -122,18 +122,22 @@ export default function BankPage() {
   const BANK_CONNECT_ENABLED = bankConnectEnabled();
 
   const runSync = useCallback(
-    async (provider: 'plaid' | 'saltedge') => {
+    async (provider: 'plaid' | 'saltedge', connectionId?: string) => {
       setSyncing(true);
       try {
         const fn = provider === 'plaid' ? 'bank-plaid' : 'bank-saltedge';
         const { data, error } = await supabase.functions.invoke(fn, {
-          body: { action: 'sync', mode },
+          body: { action: 'sync', mode, connection_id: connectionId },
         });
         if (error || data?.error) {
           alert(t('Could not sync: ') + (data?.error || error?.message || t('Please try again.')));
           return;
         }
         await loadLinkedAccounts();
+        if (data?.link_failed) {
+          alert(t('The bank link did not finish. Please try again.'));
+          return;
+        }
         const added = Number(data?.expenses_added || 0);
         alert(
           (added > 0
@@ -162,12 +166,13 @@ export default function BankPage() {
     const params = new URLSearchParams(window.location.search);
     if (!params.get('saltedge')) return;
     const failed = params.get('error_class');
+    const connectionId = params.get('connection_id') || undefined;
     window.history.replaceState({}, '', window.location.pathname);
     if (failed) {
       alert(t('The bank link did not finish. Please try again.'));
       return;
     }
-    runSync('saltedge');
+    runSync('saltedge', connectionId);
   }, [runSync]);
 
   const handleUpdateBalance = async (acc: LinkedAccount) => {
