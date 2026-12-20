@@ -230,6 +230,13 @@ export function saltEdgeCategory(cat: string, mode: string): string {
   return "Other";
 }
 
+// Paying off a credit card (or the card receiving that payment) moves money
+// between the person's own accounts; the card purchases are what count.
+// Banks label these in many ways, so also go by the wording.
+// Narrow on purpose: "CARD PAYMENT CHECKERS" is a real purchase and must count.
+const CARD_REPAYMENT = /credit\s*card.*payment|payment\s*-?\s*thank|kreditkartenabrechnung|kreditkarte.*(ausgleich|zahlung)/i;
+export const looksLikeCardRepayment = (name: string) => CARD_REPAYMENT.test(name || "");
+
 // Plaid transaction -> BankTx (Plaid: positive amount = money out).
 export function fromPlaid(t: any, mode: string): BankTx {
   let primary = String(t?.personal_finance_category?.primary || "");
@@ -245,8 +252,8 @@ export function fromPlaid(t: any, mode: string): BankTx {
     category: plaidCategory(primary, detailed, mode),
     wages: detailed === "INCOME_WAGES",
     ownTransfer: detailed === "TRANSFER_IN_ACCOUNT_TRANSFER" || detailed === "TRANSFER_OUT_ACCOUNT_TRANSFER" ||
-      detailed === "LOAN_PAYMENTS_CREDIT_CARD_PAYMENT" || detailed === "TRANSFER_OUT_SAVINGS" ||
-      detailed === "TRANSFER_IN_SAVINGS",
+      detailed.startsWith("LOAN_PAYMENTS_CREDIT_CARD") || detailed === "TRANSFER_OUT_SAVINGS" ||
+      detailed === "TRANSFER_IN_SAVINGS" || looksLikeCardRepayment(`${t.merchant_name || ""} ${t.name || ""}`),
     notSpending: primary === "INCOME" || primary === "TRANSFER_IN",
   };
 }
@@ -288,7 +295,7 @@ export function fromSaltEdge(t: any, account: any, mode: string): BankTx {
     currency: t.currency_code || account.currency_code || "EUR",
     category: saltEdgeCategory(cat, mode),
     wages: /(salary|wage|payroll)/i.test(cat),
-    ownTransfer: false,
+    ownTransfer: looksLikeCardRepayment(`${t.extra?.payee || ""} ${t.description || ""}`),
     notSpending: false,
   };
 }
