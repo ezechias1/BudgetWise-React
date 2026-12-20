@@ -232,8 +232,9 @@ export function saltEdgeCategory(cat: string, mode: string): string {
 
 // Plaid transaction -> BankTx (Plaid: positive amount = money out).
 export function fromPlaid(t: any, mode: string): BankTx {
-  const primary = String(t?.personal_finance_category?.primary || "");
-  const detailed = String(t?.personal_finance_category?.detailed || "");
+  let primary = String(t?.personal_finance_category?.primary || "");
+  let detailed = String(t?.personal_finance_category?.detailed || "");
+  if (!primary) [primary, detailed] = fromLegacyPlaidCategory(t?.category);
   return {
     key: "plaid:" + t.transaction_id,
     accountKey: t.account_id,
@@ -248,6 +249,31 @@ export function fromPlaid(t: any, mode: string): BankTx {
       detailed === "TRANSFER_IN_SAVINGS",
     notSpending: primary === "INCOME" || primary === "TRANSFER_IN",
   };
+}
+
+// Older Plaid data only has a category list like ["Travel", "Taxi"].
+// Map it to the newer primary/detailed names used above.
+function fromLegacyPlaidCategory(list: unknown): [string, string] {
+  const c = Array.isArray(list) ? list.map((x) => String(x).toLowerCase()) : [];
+  const has = (w: string) => c.some((x) => x.includes(w));
+  if (has("credit card") && has("payment")) return ["LOAN_PAYMENTS", "LOAN_PAYMENTS_CREDIT_CARD_PAYMENT"];
+  if (c[0] === "transfer") {
+    if (has("payroll")) return ["INCOME", "INCOME_WAGES"];
+    if (has("deposit") || has("credit")) return ["TRANSFER_IN", "TRANSFER_IN_DEPOSIT"];
+    if (has("internal account") || has("savings")) return ["TRANSFER_OUT", "TRANSFER_OUT_ACCOUNT_TRANSFER"];
+    return ["TRANSFER_OUT", "TRANSFER_OUT_OTHER"];
+  }
+  if (has("payroll")) return ["INCOME", "INCOME_WAGES"];
+  if (has("supermarket") || has("groceries")) return ["FOOD_AND_DRINK", "FOOD_AND_DRINK_GROCERIES"];
+  if (has("food and drink") || has("restaurant") || has("coffee")) return ["FOOD_AND_DRINK", "FOOD_AND_DRINK_RESTAURANT"];
+  if (c[0] === "travel" || has("taxi") || has("airlines") || has("gas station")) return ["TRANSPORTATION", "TRANSPORTATION_OTHER"];
+  if (has("utilities") || has("rent")) return ["RENT_AND_UTILITIES", has("rent") ? "RENT_AND_UTILITIES_RENT" : "RENT_AND_UTILITIES_OTHER"];
+  if (has("healthcare") || has("pharmac")) return ["MEDICAL", "MEDICAL_OTHER"];
+  if (has("recreation") || has("entertainment") || has("gyms")) return ["ENTERTAINMENT", "ENTERTAINMENT_OTHER"];
+  if (has("clothing")) return ["GENERAL_MERCHANDISE", "GENERAL_MERCHANDISE_CLOTHING_AND_ACCESSORIES"];
+  if (c[0] === "shops") return ["GENERAL_MERCHANDISE", "GENERAL_MERCHANDISE_OTHER"];
+  if (has("bank fees")) return ["BANK_FEES", "BANK_FEES_OTHER"];
+  return ["", ""];
 }
 
 // Salt Edge transaction -> BankTx (Salt Edge: negative amount = money out).

@@ -170,7 +170,7 @@ async function handlePlaid(req: Request, raw: string): Promise<Response> {
         access_token: link.access_token,
         start_date: ymd(start),
         end_date: ymd(end),
-        options: { count: 500, offset },
+        options: { count: 500, offset, include_personal_finance_category: true },
       });
       txs = txs.concat(data.transactions || []);
       for (const a of data.accounts || []) {

@@ -255,7 +255,7 @@ async function syncUser(admin: any, userId: string) {
           access_token: token,
           start_date: ymd(start),
           end_date: ymd(end),
-          options: { count: 500, offset },
+          options: { count: 500, offset, include_personal_finance_category: true },
         });
         transactions = transactions.concat(data.transactions || []);
         for (const a of data.accounts || []) {
