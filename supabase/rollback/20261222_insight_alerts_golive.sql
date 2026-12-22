@@ -27,3 +27,7 @@ select cron.schedule('insight-alerts', '5-55/10 * * * *', 'select public.invoke_
 -- Full removal: drop function public.invoke_insight_alerts(); drop function public.ops_alerts_cleanup();
 --   drop table public.ops_alerts; alter table public.ops_state drop column alerts_since;
 --   and delete the insight-alerts edge function.
+
+-- ===== Team CC (migration 20261222200000_insight_alerts_team) =====
+-- ON:  update public.ops_state set alerts_team = true where id = 1;
+-- OFF: update public.ops_state set alerts_team = false where id = 1;

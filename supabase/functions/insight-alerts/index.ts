@@ -1,7 +1,8 @@
 // Insight email alerts: tells the founder by email when something in Insight
 // needs a look, so nobody has to keep the site open.
 //
-// Sends to hello@budgetwiseglobal.com only (fixed here on purpose):
+// Sends to hello@budgetwiseglobal.com (fixed here on purpose), with everyone
+// who can sign in to Insight in CC once ops_state.alerts_team is on:
 //   * a new Maintenance problem (one email per problem; repeats of the same
 //     error are already grouped into one problem by ops_save_problem), and
 //     one more if a fixed problem comes back
@@ -11,7 +12,9 @@
 //
 // Run by the 'insight-alerts' cron job every 10 minutes once switched on
 // (ops_state.alerts_since not null). POST {"mode":"test"} sends one sample of
-// each email marked [TEST], whether or not alerts are on.
+// each email marked [TEST], whether or not alerts are on ({"only":"users"} etc.
+// for one). Insight staff are CC'd when ops_state.alerts_team is on, and always
+// in tests.
 //
 // Flood guard: at most DAILY_CAP problem + feedback emails per South Africa
 // day. The rest are recorded as 'capped' and listed in the next daily
@@ -35,6 +38,16 @@ const TZ = 'Africa/Johannesburg';
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 const CRON_SECRET = Deno.env.get('CRON_INVOKE_SECRET') ?? '';
 const RESEND_KEY = Deno.env.get('RESEND_ALERTS_KEY') ?? '';
+
+// Copied in on every alert when ops_state.alerts_team is on (always in tests):
+// everyone who can sign in to Insight. Set at the start of each request.
+let CC: string[] = [];
+
+async function teamCc(): Promise<string[]> {
+  const { data, error } = await sb.rpc('ops_alert_recipients');
+  if (error) throw error;
+  return ((data ?? []) as string[]).filter((e) => e && e.toLowerCase() !== TO);
+}
 
 interface Problem {
   id: number;
@@ -336,7 +349,14 @@ async function deliver(mail: Mail, capped = false): Promise<'sent' | 'skipped' |
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${RESEND_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: FROM, to: [TO], subject: mail.subject, html: mail.html, text: mail.text }),
+    body: JSON.stringify({
+      from: FROM,
+      to: [TO],
+      ...(CC.length ? { cc: CC } : {}),
+      subject: mail.subject,
+      html: mail.html,
+      text: mail.text,
+    }),
   });
   if (res.ok) {
     await sb.from('ops_alerts').update({ status: 'sent', sent_at: new Date().toISOString() }).eq('ref', mail.ref);
@@ -352,7 +372,8 @@ async function deliver(mail: Mail, capped = false): Promise<'sent' | 'skipped' |
 
 // ------------------------------------------------------------------ runs
 
-async function runTest() {
+async function runTest(only?: string) {
+  CC = await teamCc();
   const stamp = new Date().toISOString();
   const { data: latest } = await sb.from('ops_problems').select('*').order('last_seen', { ascending: false }).limit(1);
   const sampleProblem: Problem =
@@ -373,14 +394,18 @@ async function runTest() {
     await summaryMail(saParts().date, `test:summary:${stamp}`, true),
   ];
   const out: string[] = [];
-  for (const m of mails) out.push(`${m.subject}: ${await deliver(m)}`);
-  return { mode: 'test', results: out };
+  for (const m of mails) {
+    if (only && !m.ref.startsWith(`test:${only}:`)) continue;
+    out.push(`${m.subject}: ${await deliver(m)}`);
+  }
+  return { mode: 'test', to: TO, cc: CC, results: out };
 }
 
 async function runAlerts() {
-  const { data: st, error } = await sb.from('ops_state').select('alerts_since').eq('id', 1).single();
+  const { data: st, error } = await sb.from('ops_state').select('alerts_since, alerts_team').eq('id', 1).single();
   if (error) throw error;
   if (!st?.alerts_since) return { off: true };
+  CC = st.alerts_team ? await teamCc() : [];
   const since: string = st.alerts_since;
 
   const today = saParts();
@@ -446,14 +471,16 @@ Deno.serve(async (req) => {
   }
   if (!RESEND_KEY) return new Response('RESEND_ALERTS_KEY is not set', { status: 500 });
   let mode = 'run';
+  let only: string | undefined;
   try {
     const body = await req.json();
     if (body?.mode === 'test') mode = 'test';
+    if (typeof body?.only === 'string') only = body.only;
   } catch {
     // empty body = normal run
   }
   try {
-    return Response.json(mode === 'test' ? await runTest() : await runAlerts());
+    return Response.json(mode === 'test' ? await runTest(only) : await runAlerts());
   } catch (e) {
     const msg = e instanceof StopRun ? e.message : `run failed: ${String((e as Error)?.message ?? e)}`;
     console.error('[insight-alerts]', msg);
