@@ -22,7 +22,7 @@ import { useMode } from '@/contexts/ModeContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { reportWriteFailure } from '@/lib/db';
-import { CATEGORY_COLORS, type CategoryOption } from '@/lib/categories';
+import { CATEGORY_COLORS, categoryLabel, type CategoryOption } from '@/lib/categories';
 import { AVAILABLE_MODES } from '@/lib/features';
 import { useCategories } from '@/hooks/useCategories';
 import { formatCurrency, getCurrencySymbol, monthKey } from '@/lib/format';
@@ -856,7 +856,7 @@ export default function ExpensesPage() {
                             className="category-badge"
                             style={{ background: `${color}20`, color }}
                           >
-                            {t(e.category)}
+                            {categoryLabel(e.category, mode)}
                           </span>
                         </td>
                         <td>

@@ -7,8 +7,8 @@ import { useOverviewStats } from '@/hooks/useOverviewStats';
 import { useUserSettings } from '@/hooks/useUserSettings';
 import { useMode } from '@/contexts/ModeContext';
 import { useAuth } from '@/contexts/AuthContext';
-import { formatCurrency } from '@/lib/format';
-import { CATEGORY_COLORS } from '@/lib/categories';
+import { formatCurrency, formatTotals } from '@/lib/format';
+import { CATEGORY_COLORS, categoryLabel } from '@/lib/categories';
 import { AVAILABLE_MODES, SHOW_FEATURE_TOUR } from '@/lib/features';
 import { ExpenseModal } from '@/components/ExpenseModal';
 import { GlobalSearch } from '@/components/GlobalSearch';
@@ -78,7 +78,7 @@ export default function OverviewPage() {
   const { companyName, familyName, currency: userCurrency } = useUserSettings();
   const {
     accounts: linkedAccounts,
-    totalBalance: bankTotalBalance,
+    totalsByCurrency: bankTotals,
     crossModeAccounts,
   } = useLinkedAccounts();
   const userFirstName = firstName(
@@ -450,7 +450,7 @@ export default function OverviewPage() {
                   opacity: 0.5,
                 }}
               >
-                {t("Total:")}{' '}{formatCurrency(bankTotalBalance, userCurrency)}
+                {t("Total:")}{' '}{formatTotals(bankTotals, userCurrency)}
               </span>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -536,7 +536,7 @@ export default function OverviewPage() {
                       </div>
                     </div>
                     <div style={{ fontWeight: 700, fontSize: '0.88rem', flexShrink: 0 }}>
-                      {formatCurrency(acc.balance_current ?? 0, userCurrency)}
+                      {formatCurrency(acc.balance_current ?? 0, acc.currency_code || userCurrency)}
                     </div>
                   </div>
                 );
@@ -803,7 +803,7 @@ export default function OverviewPage() {
                             className="category-badge"
                             style={{ background: `${color}20`, color }}
                           >
-                            {t(e.category)}
+                            {categoryLabel(e.category, mode)}
                           </span>
                         </td>
                         <td>{e.description}</td>

@@ -163,12 +163,47 @@ async function insertNew(admin: any, table: string, userId: string, rows: any[])
 
 // ---- categories ----
 
-const LABELS: Record<string, string> = {
+export type AlertLang = "en" | "fr" | "de";
+export const alertLang = (v: unknown): AlertLang => (v === "fr" || v === "de" ? v : "en");
+
+// Full names of saved categories, per mode, in English, French and German
+// (the same words the app shows).
+const PERSONAL_NAMES: Record<string, string> = {
   Food: "Food & Groceries", Health: "Health & Medical", Personal: "Personal Care",
-  Utilities: "Utilities", Housing: "Housing / Rent", Medical: "Medical & Health",
-  Entertainment: "Entertainment", Outings: "Outings & Activities",
+  Housing: "Housing / Rent", Utilities: "Utilities",
 };
-export const categoryLabel = (c: string) => LABELS[c] || c;
+const FAMILY_NAMES: Record<string, string> = {
+  Medical: "Medical & Health", Entertainment: "Family Entertainment", Outings: "Outings & Activities",
+};
+const NAME_FR_DE: Record<string, [string, string]> = {
+  "Food & Groceries": ["Alimentation et épicerie", "Essen & Lebensmittel"],
+  "Health & Medical": ["Santé et soins", "Gesundheit & Medizin"],
+  "Personal Care": ["Soins personnels", "Körperpflege"],
+  "Housing / Rent": ["Logement / loyer", "Wohnen / Miete"],
+  "Utilities": ["Services publics", "Nebenkosten"],
+  "Medical & Health": ["Soins médicaux et santé", "Medizin & Gesundheit"],
+  "Entertainment": ["Divertissement", "Freizeit"],
+  "Family Entertainment": ["Divertissement familial", "Familien-Freizeit"],
+  "Outings & Activities": ["Sorties et activités", "Ausflüge & Aktivitäten"],
+  "Transport": ["Transport", "Verkehr"],
+  "Shopping": ["Magasinage", "Einkaufen"],
+  "Other": ["Autre", "Sonstiges"],
+  "Groceries": ["Épicerie", "Lebensmittel"],
+  "Household Bills": ["Factures du foyer", "Haushaltsrechnungen"],
+  "Clothing": ["Vêtements", "Kleidung"],
+  "Pets": ["Animaux", "Haustiere"],
+  "Gifts": ["Cadeaux", "Geschenke"],
+  "Travel & Mileage": ["Déplacements et kilométrage", "Reisen & Fahrtkosten"],
+  "Bank & Processing Fees": ["Frais bancaires et de traitement", "Bank- & Zahlungsgebühren"],
+  "Miscellaneous": ["Divers", "Sonstiges"],
+  "Education": ["Éducation", "Bildung"],
+  "Subscriptions": ["Abonnements", "Abos"],
+};
+export function categoryLabel(value: string, mode = "personal", lang: AlertLang = "en"): string {
+  const en = (mode === "family" ? FAMILY_NAMES[value] : mode === "personal" ? PERSONAL_NAMES[value] : undefined) || value;
+  if (lang === "en") return en;
+  return NAME_FR_DE[en]?.[lang === "fr" ? 0 : 1] || en;
+}
 
 export function plaidCategory(primary: string, detailed: string, mode: string): string {
   if (mode === "business") {
@@ -302,34 +337,66 @@ export function fromSaltEdge(t: any, account: any, mode: string): BankTx {
 
 // ---- phone alert ----
 
-const SYMBOL: Record<string, string> = { USD: "$", CAD: "CA$", EUR: "€", ZAR: "R", GBP: "£" };
-const money = (r: any) => {
-  const c = String(r._currency || "");
-  return (SYMBOL[c] ?? c + " ") + Number(r.amount).toFixed(2);
+const LOCALE: Record<AlertLang, string> = { en: "en-US", fr: "fr-CA", de: "de-DE" };
+const money = (r: any, lang: AlertLang) => {
+  const c = String(r._currency || "USD").toUpperCase();
+  try {
+    return new Intl.NumberFormat(LOCALE[lang], { style: "currency", currency: c }).format(Number(r.amount));
+  } catch {
+    return `${c} ${Number(r.amount).toFixed(2)}`;
+  }
 };
 
-export function alertText(res: Imported): { title: string; body: string } | null {
+const ALERT = {
+  en: {
+    oneTitle: "New payment added", one: "{amount} at {name} added as {category}. Tap to change it.",
+    inTitle: "Money came in", in: "{amount} from {name}. Safe to spend went up.",
+    manyTitle: "Your bank updated", many: "{parts} added. Tap to check them.",
+    pay1: "1 payment", payN: "{n} payments", in1: "1 money in", inN: "{n} money in", and: " and ",
+  },
+  fr: {
+    oneTitle: "Nouveau paiement ajouté", one: "{amount} chez {name} ajouté dans {category}. Touchez pour le modifier.",
+    inTitle: "Argent reçu", in: "{amount} de {name}. Votre montant disponible à dépenser a augmenté.",
+    manyTitle: "Votre banque a été mise à jour", many: "{parts} ajoutés. Touchez pour les vérifier.",
+    pay1: "1 paiement", payN: "{n} paiements", in1: "1 entrée d’argent", inN: "{n} entrées d’argent", and: " et ",
+  },
+  de: {
+    oneTitle: "Neue Zahlung hinzugefügt", one: "{amount} bei {name} als {category} hinzugefügt. Tippe, um es zu ändern.",
+    inTitle: "Geld eingegangen", in: "{amount} von {name}. Dein frei verfügbarer Betrag ist gestiegen.",
+    manyTitle: "Neues von deiner Bank", many: "{parts} hinzugefügt. Tippe, um sie zu prüfen.",
+    pay1: "1 Zahlung", payN: "{n} Zahlungen", in1: "1 Geldeingang", inN: "{n} Geldeingänge", and: " und ",
+  },
+};
+const fill = (s: string, v: Record<string, string | number>) =>
+  s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ""));
+
+export function alertText(res: Imported, lang: AlertLang = "en"): { title: string; body: string } | null {
+  const w = ALERT[lang];
   const n = res.expenses.length + res.income.length;
   if (!n) return null;
   if (n === 1 && res.expenses.length === 1) {
     const e = res.expenses[0];
     return {
-      title: "New payment added",
-      body: `${money(e)} at ${e.description} added as ${categoryLabel(e.category)}. Tap to change it.`,
+      title: w.oneTitle,
+      body: fill(w.one, { amount: money(e, lang), name: e.description, category: categoryLabel(e.category, e.account_mode, lang) }),
     };
   }
   if (n === 1) {
     const i = res.income[0];
-    return { title: "Money came in", body: `${money(i)} from ${i.description}. Safe to spend went up.` };
+    return { title: w.inTitle, body: fill(w.in, { amount: money(i, lang), name: i.description }) };
   }
   const parts: string[] = [];
-  if (res.expenses.length) parts.push(`${res.expenses.length} payment${res.expenses.length > 1 ? "s" : ""}`);
-  if (res.income.length) parts.push(`${res.income.length} money in`);
-  return { title: "Your bank updated", body: `${parts.join(" and ")} added. Tap to check them.` };
+  const p = res.expenses.length;
+  if (p) parts.push(p === 1 ? w.pay1 : fill(w.payN, { n: p }));
+  const m = res.income.length;
+  if (m) parts.push(m === 1 ? w.in1 : fill(w.inN, { n: m }));
+  return { title: w.manyTitle, body: fill(w.many, { parts: parts.join(w.and) }) };
 }
 
-export async function sendAlert(admin: any, webpush: any, userId: string, res: Imported): Promise<number> {
-  const text = alertText(res);
+export async function sendAlert(
+  admin: any, webpush: any, userId: string, res: Imported, lang: AlertLang = "en",
+): Promise<number> {
+  const text = alertText(res, lang);
   if (!text) return 0;
   const payload = JSON.stringify({ ...text, url: "/dashboard/expenses" });
   const { data: subs } = await admin.from("push_subscriptions")

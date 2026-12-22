@@ -18,7 +18,7 @@
 
 import { createClient } from "@supabase/supabase-js";
 import webpush from "web-push";
-import { fromPlaid, fromSaltEdge, importBankTransactions, sendAlert, type LinkedAcc } from "../_shared/bank-import.ts";
+import { alertLang, fromPlaid, fromSaltEdge, importBankTransactions, sendAlert, type LinkedAcc } from "../_shared/bank-import.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
@@ -151,12 +151,12 @@ async function handlePlaid(req: Request, raw: string): Promise<Response> {
   }
   const itemId = String(body.item_id || "");
   const { data: link } = await admin.from("bank_links_private")
-    .select("user_id, access_token").eq("provider", "plaid").eq("ref", itemId).maybeSingle();
+    .select("user_id, access_token, lang").eq("provider", "plaid").eq("ref", itemId).maybeSingle();
   if (!link?.access_token) return ok({ ignored: "unknown item" });
 
   const { data: accounts } = await admin.from("linked_accounts")
     .select("id, account_id, account_mode, created_at")
-    .eq("user_id", link.user_id).eq("plaid_access_token", link.access_token);
+    .eq("user_id", link.user_id).eq("plaid_access_token", "plaid:" + itemId);
   const byAccountId = new Map<string, LinkedAcc>((accounts || []).map((a: any) => [a.account_id, a]));
   if (!byAccountId.size) return ok({ ignored: "no accounts" });
 
@@ -194,7 +194,7 @@ async function handlePlaid(req: Request, raw: string): Promise<Response> {
     .filter((t) => !t.pending && byAccountId.has(t.account_id))
     .map((t) => fromPlaid(t, byAccountId.get(t.account_id)!.account_mode || "personal"));
   const res = await importBankTransactions(admin, link.user_id, "plaid", bankTxs, byAccountId);
-  const devices = VAPID_OK ? await sendAlert(admin, webpush, link.user_id, res) : 0;
+  const devices = VAPID_OK ? await sendAlert(admin, webpush, link.user_id, res, alertLang(link.lang)) : 0;
   console.log("[bank-webhook] plaid", { expenses: res.expenses.length, income: res.income.length, pending: res.pending, devices });
   return ok({ expenses: res.expenses.length, income: res.income.length });
 }
@@ -235,7 +235,7 @@ async function handleSaltEdge(raw: string): Promise<Response> {
   const conn = (await se(`/connections/${connId}`)).data;
   const customerId = String(conn?.customer_id || "");
   const { data: link } = await admin.from("bank_links_private")
-    .select("user_id").eq("provider", "saltedge").eq("ref", customerId).maybeSingle();
+    .select("user_id, lang").eq("provider", "saltedge").eq("ref", customerId).maybeSingle();
   if (!link) return ok({ ignored: "unknown customer" });
 
   // Only accounts the person already has in the app. New accounts are added
@@ -265,7 +265,7 @@ async function handleSaltEdge(raw: string): Promise<Response> {
     }
   }
   const res = await importBankTransactions(admin, link.user_id, "saltedge", bankTxs, mine);
-  const devices = VAPID_OK ? await sendAlert(admin, webpush, link.user_id, res) : 0;
+  const devices = VAPID_OK ? await sendAlert(admin, webpush, link.user_id, res, alertLang(link.lang)) : 0;
   console.log("[bank-webhook] saltedge", { expenses: res.expenses.length, income: res.income.length, pending: res.pending, devices });
   return ok({ expenses: res.expenses.length, income: res.income.length });
 }

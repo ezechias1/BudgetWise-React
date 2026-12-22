@@ -261,12 +261,23 @@ export function useLinkedAccounts() {
     0,
   );
 
+  // One total per currency, so dollars and euros are never added together.
+  // An account with no currency of its own uses the person's currency ('').
+  const totalsByCurrency = accounts.reduce<{ currency: string; total: number }[]>((list, a) => {
+    const currency = (a.currency_code || '').toUpperCase();
+    const row = list.find((r) => r.currency === currency);
+    if (row) row.total += a.balance_current ?? 0;
+    else list.push({ currency, total: a.balance_current ?? 0 });
+    return list;
+  }, []);
+
   return {
     accounts,
     allAccounts,
     loading,
     primaryAccount,
     totalBalance,
+    totalsByCurrency,
     crossModeAccounts,
     setPrimary,
     updateBalance,

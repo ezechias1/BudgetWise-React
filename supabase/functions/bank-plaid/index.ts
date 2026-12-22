@@ -6,6 +6,8 @@
 //                   accounts in linked_accounts, then pull transactions
 //   sync         -> pull the last 90 days for every Plaid account this person
 //                   has, and refresh balances
+//   forget       -> after the person removes a bank's accounts, stop Plaid's
+//                   access for that bank and delete its private key
 //   sandbox_item / sandbox_fire -> test copy only, never in production
 //
 // Safety:
@@ -15,12 +17,15 @@
 //     from a browser. The live app addresses are not on the list.
 //   - The caller must be signed in; every row written is the caller's own.
 //   - What gets added follows ../_shared/bank-import.ts.
+//   - The bank's secret access key is kept only in bank_links_private, which
+//     only the server can read. linked_accounts holds "plaid:<item id>", a
+//     plain reference with no access in it.
 //
 // Secrets (set by the owner in Supabase, never in code):
 //   PLAID_CLIENT_ID, PLAID_SECRET, optional PLAID_ENV (default "sandbox").
 
 import { createClient } from "@supabase/supabase-js";
-import { fromPlaid, importBankTransactions, type LinkedAcc } from "../_shared/bank-import.ts";
+import { alertLang, fromPlaid, importBankTransactions, type LinkedAcc } from "../_shared/bank-import.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
@@ -72,8 +77,9 @@ async function plaid(path: string, body: Record<string, unknown>) {
   return data;
 }
 
-function isPlaidToken(token: string | null): boolean {
-  return !!token && token.startsWith("access-");
+// linked_accounts.plaid_access_token holds "plaid:<item id>" for Plaid banks.
+function plaidItemRef(value: string | null): string | null {
+  return value && value.startsWith("plaid:") ? value.slice(6) : null;
 }
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -135,12 +141,15 @@ Deno.serve(async (req) => {
 
       const ex = await plaid("/item/public_token/exchange", { public_token: publicToken });
       const accessToken: string = ex.access_token;
-      // Private lookup so Plaid's "new payments" message can find this person.
+      const itemId = String(ex.item_id);
+      // The key lives only here, where only the server can read it. Also how
+      // Plaid's "new payments" message finds this person.
       const { error: linkErr } = await admin.from("bank_links_private").upsert({
         provider: "plaid",
-        ref: String(ex.item_id),
+        ref: itemId,
         user_id: user.id,
         access_token: accessToken,
+        lang: alertLang(body.language),
       });
       if (linkErr) throw new Error("Could not save the bank link: " + linkErr.message);
       const acc = await plaid("/accounts/get", { access_token: accessToken });
@@ -150,7 +159,7 @@ Deno.serve(async (req) => {
       // mortgages and investments would make the balance look wrong.
       const rows = (acc.accounts || []).filter((a: any) => a.type === "depository" || a.type === "credit").map((a: any) => ({
         user_id: user.id,
-        plaid_access_token: accessToken,
+        plaid_access_token: "plaid:" + itemId,
         account_id: a.account_id,
         account_name: (a.official_name || a.name || "Account").slice(0, 120),
         account_type: a.type === "credit" ? "credit" : "depository",
@@ -188,6 +197,11 @@ Deno.serve(async (req) => {
         webhook_code: "DEFAULT_UPDATE",
       });
       return json(origin, 200, { fired: true });
+    }
+
+    if (action === "forget") {
+      const forgotten = await forgetRemovedBanks(admin, user.id);
+      return json(origin, 200, { forgotten });
     }
 
     if (action === "sync") {
@@ -232,12 +246,20 @@ async function syncUser(admin: any, userId: string) {
     .eq("user_id", userId);
   if (error) throw new Error("Could not read linked accounts: " + error.message);
 
-  const byToken = new Map<string, any[]>();
+  const byItem = new Map<string, any[]>();
   for (const a of accounts || []) {
-    if (!isPlaidToken(a.plaid_access_token)) continue;
-    const list = byToken.get(a.plaid_access_token) || [];
+    const ref = plaidItemRef(a.plaid_access_token);
+    if (!ref) continue;
+    const list = byItem.get(ref) || [];
     list.push(a);
-    byToken.set(a.plaid_access_token, list);
+    byItem.set(ref, list);
+  }
+  const keys = new Map<string, string>();
+  if (byItem.size) {
+    const { data: links, error: keyErr } = await admin.from("bank_links_private")
+      .select("ref, access_token").eq("provider", "plaid").eq("user_id", userId).in("ref", [...byItem.keys()]);
+    if (keyErr) throw new Error("Could not read the bank links: " + keyErr.message);
+    for (const l of links || []) if (l.access_token) keys.set(l.ref, l.access_token);
   }
 
   let added = 0, income = 0, pending = 0;
@@ -245,7 +267,9 @@ async function syncUser(admin: any, userId: string) {
   const end = new Date();
   const start = new Date(end.getTime() - 90 * DAY);
 
-  for (const [token, accs] of byToken) {
+  for (const [ref, accs] of byItem) {
+    const token = keys.get(ref);
+    if (!token) continue;
     const byAccountId = new Map<string, LinkedAcc>(accs.map((a: any) => [a.account_id, a]));
     let transactions: any[] = [];
     try {
@@ -287,4 +311,29 @@ async function syncUser(admin: any, userId: string) {
     pending += res.pending;
   }
   return { expenses_added: added, income_added: income, pending_added: pending, note };
+}
+
+// After the person removes a bank's accounts in the app: tell Plaid to stop
+// access for that bank (so it isn't read or charged for any more) and delete
+// its private key. Only banks of this person with no accounts left.
+async function forgetRemovedBanks(admin: any, userId: string): Promise<number> {
+  const { data: links } = await admin.from("bank_links_private")
+    .select("ref, access_token").eq("provider", "plaid").eq("user_id", userId);
+  if (!links?.length) return 0;
+  const { data: accounts } = await admin.from("linked_accounts")
+    .select("plaid_access_token").eq("user_id", userId).like("plaid_access_token", "plaid:%");
+  const inUse = new Set((accounts || []).map((a: any) => plaidItemRef(a.plaid_access_token)));
+  let n = 0;
+  for (const l of links) {
+    if (inUse.has(l.ref)) continue;
+    try {
+      if (l.access_token) await plaid("/item/remove", { access_token: l.access_token });
+    } catch (e) {
+      // Already removed at Plaid is fine; anything else: keep the key and try next time.
+      if ((e as { code?: string }).code !== "ITEM_NOT_FOUND") continue;
+    }
+    await admin.from("bank_links_private").delete().eq("provider", "plaid").eq("ref", l.ref).eq("user_id", userId);
+    n++;
+  }
+  return n;
 }

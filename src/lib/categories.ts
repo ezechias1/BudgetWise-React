@@ -105,6 +105,14 @@ function rawCategoriesForMode(mode: Mode, isSA: boolean): CategoryOption[] {
   return [...base.slice(0, otherIdx), ...extras, ...base.slice(otherIdx)];
 }
 
+/** The full name of a saved category in this mode, in the person's language,
+ *  e.g. "Outings" -> "Outings & Activities" in Family mode. Unknown values
+ *  (older or custom ones) are shown as saved. */
+export function categoryLabel(value: string, mode: Mode): string {
+  const hit = rawCategoriesForMode(mode, isSouthAfrica()).find((c) => c.value === value);
+  return t(hit ? hit.label : value);
+}
+
 // Back-compat exports used by the older code paths. These are the personal
 // category value strings only — the rest of the code uses `getCategoriesForMode`.
 export const CATEGORIES = PERSONAL_CATEGORIES.map((c) => c.value);

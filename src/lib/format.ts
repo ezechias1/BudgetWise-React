@@ -59,3 +59,15 @@ export function todayIso(): string {
 export function monthKey(d: Date = new Date()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
+
+/** Totals in more than one currency, e.g. "$1,200.00 · €300.00".
+ *  A total with no currency ('') uses the person's own currency. */
+export function formatTotals(totals: { currency: string; total: number }[], fallback: string): string {
+  if (!totals.length) return formatCurrency(0, fallback);
+  const merged = new Map<string, number>();
+  for (const { currency, total } of totals) {
+    const c = currency || fallback;
+    merged.set(c, (merged.get(c) || 0) + total);
+  }
+  return [...merged].map(([c, n]) => formatCurrency(n, c)).join(' · ');
+}

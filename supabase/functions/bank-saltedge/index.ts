@@ -22,7 +22,7 @@
 // Secrets (set by the owner in Supabase): SALTEDGE_APP_ID, SALTEDGE_SECRET.
 
 import { createClient } from "@supabase/supabase-js";
-import { fromSaltEdge, importBankTransactions, type LinkedAcc } from "../_shared/bank-import.ts";
+import { alertLang, fromSaltEdge, importBankTransactions, type LinkedAcc } from "../_shared/bank-import.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
@@ -142,7 +142,9 @@ Deno.serve(async (req) => {
     if (action === "connect") {
       const customerId = await customerFor(user.id);
       // Private lookup so Salt Edge's "refreshed" message can find this person.
-      await admin.from("bank_links_private").upsert({ provider: "saltedge", ref: customerId, user_id: user.id });
+      await admin.from("bank_links_private").upsert({
+        provider: "saltedge", ref: customerId, user_id: user.id, lang: alertLang(body.language),
+      });
       const returnTo = `${origin}/dashboard/bank?saltedge=1&mode=${mode}`;
       const locale = body.language === "de" ? "de" : "en";
       const data = await se("POST", "/connections/connect", {

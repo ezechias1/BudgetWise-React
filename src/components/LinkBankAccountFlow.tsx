@@ -294,6 +294,7 @@ export function LinkBankAccountFlow({
                 public_token: publicToken,
                 institution_name: metadata?.institution?.name || '',
                 mode,
+                language,
               },
             });
             setConnecting(false);
@@ -332,7 +333,7 @@ export function LinkBankAccountFlow({
     setConnecting(true);
     try {
       const { data, error } = await supabase.functions.invoke('bank-plaid', {
-        body: { action: 'sandbox_item', mode },
+        body: { action: 'sandbox_item', mode, language },
       });
       if (error || data?.error) {
         alert(t("Could not link the test bank: ") + (data?.error || error?.message || ''));

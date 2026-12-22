@@ -16,7 +16,7 @@ import { ok, reportWriteFailure } from '@/lib/db';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMode } from '@/contexts/ModeContext';
 import { useUserSettings } from '@/hooks/useUserSettings';
-import { formatCurrency } from '@/lib/format';
+import { formatCurrency, formatTotals } from '@/lib/format';
 import {
   parseBankStatementCsv,
   type ParsedTransaction,
@@ -117,6 +117,7 @@ function bankInitials(name?: string | null): string {
 
 function providerFor(acc: LinkedAccount): 'plaid' | 'saltedge' | 'stitch' {
   if ((acc.account_id || '').startsWith('se:')) return 'saltedge';
+  if ((acc.plaid_access_token || '').startsWith('plaid:')) return 'plaid';
   if (getMarket() === 'US' || getMarket() === 'CA') return 'plaid';
   return 'stitch';
 }
@@ -143,7 +144,7 @@ export default function BankPage() {
     accounts: linkedAccounts,
     loading,
     primaryAccount,
-    totalBalance,
+    totalsByCurrency,
     setPrimary,
     refresh: loadLinkedAccounts,
   } = useLinkedAccounts();
@@ -256,6 +257,12 @@ export default function BankPage() {
       );
       await loadLinkedAccounts();
       return;
+    }
+    // Last account of a Plaid bank gone: stop that bank's access and delete
+    // its private key. Safe to call every time; it only acts on banks with
+    // no accounts left.
+    if (providerFor(acc) === 'plaid') {
+      void supabase.functions.invoke('bank-plaid', { body: { action: 'forget' } });
     }
     await loadLinkedAccounts();
   };
@@ -451,7 +458,7 @@ export default function BankPage() {
         <div className="bank-balance-banner" id="bankBalanceBanner">
           <div className="balance-label">{t("Total Balance")}</div>
           <div className="balance-amount" id="totalBankBalance">
-            {fmt(totalBalance)}
+            {formatTotals(totalsByCurrency, currency)}
           </div>
           <div className="balance-sub" id="bankAccountCount">
             {linkedAccounts.length}{' '}{t("account")}
@@ -528,7 +535,7 @@ export default function BankPage() {
                     {acc.account_type === 'credit' ? t("Balance Owed") : t("Available")}
                   </div>
                   <div className="bank-card-balance">
-                    {fmt(acc.balance_current || 0)}
+                    {formatCurrency(acc.balance_current || 0, acc.currency_code || currency)}
                   </div>
                 </div>
                 <div className="bank-card-actions">
@@ -592,7 +599,7 @@ export default function BankPage() {
                 <>
                   <h3>{t("Connect Your Bank Account")}</h3>
                   <p>
-                    {t("Link your bank to automatically import transactions. We support banks across 5 regions worldwide.")}
+                    {t("Link your bank so your card payments come in by themselves. Available for banks in the USA, Canada and Germany.")}
                   </p>
                 </>
               ) : (
@@ -661,8 +668,8 @@ export default function BankPage() {
               <div className="bank-step">
                 <div className="bank-step-num">3</div>
                 <div>
-                  <strong>{t('Auto-Import')}</strong>
-                  <p>{t('Transactions are categorized and added to your expenses automatically')}</p>
+                  <strong>{t('Payments Come In')}</strong>
+                  <p>{t('Payments made after you link are added to your expenses. Older ones wait for you to check them first.')}</p>
                 </div>
               </div>
             </div>
