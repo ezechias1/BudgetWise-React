@@ -5,6 +5,7 @@ import { useMode } from '@/contexts/ModeContext';
 import { useParticleBackground } from '@/hooks/useParticleBackground';
 import { PasswordInput } from '@/components/PasswordInput';
 import { InstallAppCard } from '@/components/InstallAppCard';
+import { TestLinkSignIn } from '@/components/TestLinkSignIn';
 import type { Mode } from '@/types';
 import { readInviteFromUrl, stashInvite } from '@/lib/family-invite';
 import { BUSINESS_SOON_NOTE, JUNIOR_ENABLED, isModeAvailable } from '@/lib/features';
@@ -636,6 +637,8 @@ export default function AuthPage() {
               <span>{t("Continue with Google")}</span>
             </button>
             )}
+
+            {tab === 'login' && <TestLinkSignIn />}
 
             {tab !== 'reset' && JUNIOR_ENABLED && (
               <a href="/junior/login" className="btn-kid-signin">
