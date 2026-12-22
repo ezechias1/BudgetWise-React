@@ -256,18 +256,25 @@ export function useLinkedAccounts() {
     return result;
   })();
 
-  const totalBalance = accounts.reduce(
-    (sum, a) => sum + (a.balance_current ?? 0),
-    0,
-  );
+  // What the person has: money in their accounts, less what they owe on
+  // credit cards. Banks send a card's balance as the amount owed (some as a
+  // positive number, some negative), so a card always counts as minus.
+  const netBalance = (a: LinkedAccount) => {
+    const b = a.balance_current ?? 0;
+    return a.account_type === 'credit' || a.account_subtype === 'credit card' || a.account_subtype === 'credit_card'
+      ? -Math.abs(b)
+      : b;
+  };
+
+  const totalBalance = accounts.reduce((sum, a) => sum + netBalance(a), 0);
 
   // One total per currency, so dollars and euros are never added together.
   // An account with no currency of its own uses the person's currency ('').
   const totalsByCurrency = accounts.reduce<{ currency: string; total: number }[]>((list, a) => {
     const currency = (a.currency_code || '').toUpperCase();
     const row = list.find((r) => r.currency === currency);
-    if (row) row.total += a.balance_current ?? 0;
-    else list.push({ currency, total: a.balance_current ?? 0 });
+    if (row) row.total += netBalance(a);
+    else list.push({ currency, total: netBalance(a) });
     return list;
   }, []);
 

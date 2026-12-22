@@ -129,7 +129,7 @@ export function IncomeRoutingModal({
                     )}
                   </div>
                   <div style={{ fontSize: '0.68rem', opacity: 0.4 }}>
-                    {t("Balance:")}{' '}{formatCurrency(acc.balance_current ?? 0, currency)}
+                    {t("Balance:")}{' '}{formatCurrency(acc.balance_current ?? 0, acc.currency_code || currency)}
                   </div>
                 </div>
               </label>
