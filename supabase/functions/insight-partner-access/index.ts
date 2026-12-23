@@ -374,7 +374,11 @@ async function decide(body: Record<string, unknown>) {
   if (!u) return { state: "invalid" };
 
   if (decision === "declined") {
-    // That login ends now. A new account stays without access.
+    // That login ends now. A declined new account gets no access and can't
+    // keep asking (they would need a new invite).
+    if (a.kind === "account") {
+      await admin.auth.admin.updateUserById(u.id, { app_metadata: { insight_pending: null } });
+    }
     await admin.rpc("insight_end_session", { p_session: a.session_id });
     return { state: "declined" };
   }
@@ -382,7 +386,8 @@ async function decide(body: Record<string, unknown>) {
   const meta = { ...u.app_metadata };
   if (a.kind === "account") {
     if (meta.insight_pending !== true) return { state: "invalid" }; // removed in the meantime
-    delete meta.insight_pending;
+    // Supabase merges app_metadata, so a key is removed by setting it to null.
+    meta.insight_pending = null;
     meta.insight_access = true;
     const { error } = await admin.auth.admin.updateUserById(u.id, { app_metadata: meta });
     if (error) throw error;
