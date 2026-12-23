@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { Gate, JarMark } from './auth/Gate';
+import { ApprovePage, Gate, InvitePage, JarMark } from './auth/Gate';
 import { configured } from './lib/supabase';
 import { LangProvider, LangSwitch, useT, type Key } from './lib/i18n';
 
@@ -27,9 +27,19 @@ export default function App() {
   );
 }
 
+// Links from emails: #invite=<token> (partner) and #approve=<token> (founder).
+// Read once, then taken out of the address bar so they aren't left in history.
+const emailLink = (() => {
+  const m = window.location.hash.match(/^#(invite|approve)=([A-Za-z0-9_-]{43})$/);
+  if (m) window.history.replaceState(null, '', window.location.pathname);
+  return m ? { kind: m[1] as 'invite' | 'approve', token: m[2] } : null;
+})();
+
 function Root() {
   const { t } = useT();
   if (!configured) return <main className="gate"><p className="error">{t('common.missing')}</p></main>;
+  if (emailLink?.kind === 'invite') return <InvitePage token={emailLink.token} />;
+  if (emailLink?.kind === 'approve') return <ApprovePage token={emailLink.token} />;
   return <Gate>{(email, signOut) => <Shell email={email} signOut={signOut} />}</Gate>;
 }
 
