@@ -77,6 +77,17 @@ function json(origin: string | null, status: number, body: unknown) {
   });
 }
 
+
+// The login behind a member row must be that kid's own login, never someone
+// else's account that a row was pointed at.
+async function isKidLogin(
+  admin: ReturnType<typeof createClient>, authUserId: string, memberId: string,
+): Promise<boolean> {
+  const { data, error } = await admin.auth.admin.getUserById(authUserId);
+  if (error || !data?.user) return false;
+  return (data.user.email ?? "").toLowerCase() === `kid-${memberId}@budgetwise.app`;
+}
+
 serve(async (req) => {
   const origin = req.headers.get("Origin");
   if (req.method === "OPTIONS") {
@@ -132,7 +143,7 @@ serve(async (req) => {
     // here must abort before anything is destroyed.
     const { data: kidRows, error: kidLookupErr } = await admin
       .from("family_members")
-      .select("auth_user_id")
+      .select("id, auth_user_id")
       .eq("user_id", caller.id)
       .not("auth_user_id", "is", null);
     if (kidLookupErr) {
@@ -146,9 +157,15 @@ serve(async (req) => {
     // De-duplicated: two member rows sharing one login would otherwise make
     // the second delete report "user not found" and turn a clean run into a
     // 207 that names a login which is in fact already gone.
-    const kidAuthIds = [
-      ...new Set((kidRows ?? []).map((r) => r.auth_user_id as string).filter(Boolean)),
-    ];
+    // Only real kid logins (kid-<member id>@budgetwise.app) are deleted, so a
+    // member row pointed at someone else's account can never take it down.
+    const kidAuthIds: string[] = [];
+    for (const r of kidRows ?? []) {
+      const authId = r.auth_user_id as string | null;
+      if (!authId || kidAuthIds.includes(authId)) continue;
+      if (await isKidLogin(admin, authId, r.id as string)) kidAuthIds.push(authId);
+      else console.error("[purge-account] skipped a login that is not a kid's", { user: caller.id, member: r.id });
+    }
 
     // The account itself. This is the whole purge — one statement, all or
     // nothing. Doing it BEFORE the kid logins is deliberate: if it fails we

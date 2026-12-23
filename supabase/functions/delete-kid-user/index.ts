@@ -48,6 +48,17 @@ function json(origin: string | null, status: number, body: unknown) {
   });
 }
 
+
+// The login behind a member row must be that kid's own login, never someone
+// else's account that a row was pointed at.
+async function isKidLogin(
+  admin: ReturnType<typeof createClient>, authUserId: string, memberId: string,
+): Promise<boolean> {
+  const { data, error } = await admin.auth.admin.getUserById(authUserId);
+  if (error || !data?.user) return false;
+  return (data.user.email ?? "").toLowerCase() === `kid-${memberId}@budgetwise.app`;
+}
+
 serve(async (req) => {
   const origin = req.headers.get("Origin");
   if (req.method === "OPTIONS") {
@@ -89,6 +100,10 @@ serve(async (req) => {
       return json(origin, 500, { error: "Could not verify member ownership." });
     }
     if (!member) return json(origin, 404, { error: "Member not found or not owned by caller" });
+    if (member.auth_user_id && !(await isKidLogin(admin, member.auth_user_id, member.id))) {
+      console.error("[delete-kid-user] login is not this kid's", { parent: parent.id, member: member.id });
+      return json(origin, 403, { error: "This member's login can't be removed here. Nothing was deleted." });
+    }
 
     // The order below used to be exactly backwards, and it cost the kid their
     // account. The auth user was deleted first — irreversibly — and the
