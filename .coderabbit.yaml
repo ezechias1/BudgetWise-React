@@ -1,0 +1,27 @@
+# Audit-only config. These branches are never merged.
+language: en-US
+reviews:
+  profile: assertive
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  collapse_walkthrough: true
+  auto_review:
+    enabled: true
+    drafts: true
+    base_branches:
+      - "audit/.*"
+  path_filters:
+    - "!**/*.png"
+    - "!**/*.jpg"
+    - "!**/*.ico"
+    - "!**/*.woff2"
+    - "!**/package-lock.json"
+  path_instructions:
+    - path: "**"
+      instructions: >-
+        This pull request is a full-codebase audit, not a change: every file is shown as new.
+        Review the code as it stands. Focus first on security (authentication, authorisation,
+        row level security, secrets, injection, XSS, CSRF, open redirects, data exposure,
+        privacy of user financial data), then correctness bugs and data loss risks, then
+        reliability and performance. Skip pure style and naming comments.
