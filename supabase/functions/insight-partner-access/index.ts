@@ -236,7 +236,12 @@ async function inviteAccept(body: Record<string, unknown>) {
     });
     if (upErr) throw upErr;
   } else {
+    // Same rule as the project's sign-in settings: 12+ characters with a
+    // small letter, a capital letter and a number.
     if (password.length < 12) throw new Fail(400, "short_password");
+    if (!/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password)) {
+      throw new Fail(400, "weak_password");
+    }
     const { data, error } = await admin.auth.admin.createUser({
       email: inv.email,
       password,
@@ -244,7 +249,10 @@ async function inviteAccept(body: Record<string, unknown>) {
       user_metadata: { insight_name: name },
       app_metadata: { insight_pending: true, insight_created: true, ...(inv.test ? { insight_approval_test: true } : {}) },
     });
-    if (error || !data.user) throw new Fail(400, "create_failed");
+    if (error || !data.user) {
+      if (/password/i.test(error?.message ?? "")) throw new Fail(400, "weak_password");
+      throw new Fail(400, "create_failed");
+    }
     userId = data.user.id;
   }
 

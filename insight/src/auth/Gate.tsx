@@ -349,6 +349,7 @@ export function InvitePage({ token }: { token: string }) {
     if (clean.length < 2 || clean.length > 60) { setError(t('invite.badName')); return; }
     if (!check?.has_account) {
       if (pw.length < 12) { setError(t('newpass.short')); return; }
+      if (!/[a-z]/.test(pw) || !/[A-Z]/.test(pw) || !/[0-9]/.test(pw)) { setError(t('invite.weakPassword')); return; }
       if (pw !== pw2) { setError(t('newpass.mismatch')); return; }
     }
     setBusy(true); setError('');
@@ -359,7 +360,8 @@ export function InvitePage({ token }: { token: string }) {
     } catch (err) {
       const code = (err as Error).message;
       setError(code === 'wrong_password' ? t('invite.wrongPassword') : code === 'bad_name' ? t('invite.badName')
-        : code === 'short_password' ? t('newpass.short') : code === 'invite_gone' ? t('invite.used')
+        : code === 'short_password' ? t('newpass.short') : code === 'weak_password' ? t('invite.weakPassword')
+        : code === 'invite_gone' ? t('invite.used')
         : code === 'network' ? t('err.network') : t('invite.fail'));
       setBusy(false);
     }
