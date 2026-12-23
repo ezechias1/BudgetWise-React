@@ -1,0 +1,616 @@
+/* ─── BudgetWise Junior — kid-first layout ─────────────────────────── */
+
+/* Per-bracket CSS variables. Subtler than a full re-skin: accent colour,
+   hero gradient, and type scale shift per age. Shared components stay
+   untouched so maintenance stays 1× not 4×. */
+
+/* Body-level override: body has display:flex + dark bg by default.
+   - Dark bg would show as a black gutter outside Junior's cream gradient.
+   - display:flex makes #root shrink to CONTENT width (no explicit flex:1
+     on #root), which caps the Junior grid at ~720px on a 1920 screen.
+   Swap both when Junior is active so the shell truly fills the viewport. */
+body.junior-active,
+body:has(.junior-shell) {
+  display: block !important;
+  background: linear-gradient(180deg, #fff7ed 0%, #fef3c7 100%) !important;
+}
+body.junior-active #root,
+body:has(.junior-shell) #root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+.junior-shell {
+  /* 10-12 bracket — current defaults */
+  --junior-accent: #10b981;
+  --junior-accent-soft: rgba(16, 185, 129, 0.1);
+  --junior-hero-bg: #10b981;
+  --junior-bg-from: #fff7ed;
+  --junior-bg-to: #fef3c7;
+  --junior-scale: 1;
+
+  min-height: 100vh;
+  flex: 1;
+  width: 100%;
+  background: linear-gradient(180deg, var(--junior-bg-from) 0%, var(--junior-bg-to) 100%);
+  color: #1f2937;
+  font-family: 'Inter', system-ui, sans-serif;
+  padding-bottom: calc(136px + env(safe-area-inset-bottom)); /* clears the bottom nav incl. the wrapped auth-buttons row */
+  font-size: calc(1rem * var(--junior-scale));
+}
+
+.junior-shell[data-bracket="7-9"] {
+  /* Warmer, bigger, more playful. */
+  --junior-accent: #f59e0b;
+  --junior-accent-soft: rgba(245, 158, 11, 0.12);
+  --junior-hero-bg: linear-gradient(135deg, #f59e0b, #ec4899);
+  --junior-bg-from: #fff7ed;
+  --junior-bg-to: #fce7f3;
+  --junior-scale: 1.1;
+}
+
+.junior-shell[data-bracket="13-15"] {
+  /* Cooler blues — closer to teen. */
+  --junior-accent: #3b82f6;
+  --junior-accent-soft: rgba(59, 130, 246, 0.1);
+  --junior-hero-bg: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  --junior-bg-from: #eff6ff;
+  --junior-bg-to: #e0e7ff;
+  --junior-scale: 0.96;
+}
+
+.junior-shell[data-bracket="16-17"] {
+  /* Adult-lite: near-black hero, green accent, tighter scale. */
+  --junior-accent: #10b981;
+  --junior-accent-soft: rgba(16, 185, 129, 0.12);
+  --junior-hero-bg: linear-gradient(135deg, #1e293b, #0f172a);
+  --junior-bg-from: #f8fafc;
+  --junior-bg-to: #e2e8f0;
+  --junior-scale: 0.92;
+}
+
+.junior-shell.dark {
+  background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+  color: #f9fafb;
+}
+
+.junior-main {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 24px 20px 32px;
+}
+
+.junior-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  border-top: 1px solid #fde68a;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: space-around;
+  z-index: 100;
+}
+
+/* Lists that benefit from multi-column grids at desktop get these
+   classes. Mobile keeps single column. */
+.junior-grid-tiles { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+.junior-grid-cards { display: grid; gap: 12px; grid-template-columns: 1fr; }
+.junior-hero-span { grid-column: 1 / -1; }
+
+/* ─── Kid-friendly animations ──────────────────────────────────────── */
+
+@keyframes junior-pop-in {
+  0% { opacity: 0; transform: translateY(12px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes junior-wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-6deg); }
+  75% { transform: rotate(6deg); }
+}
+
+@keyframes junior-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25); }
+  50% { transform: scale(1.04); box-shadow: 0 6px 20px rgba(239, 68, 68, 0.45); }
+}
+
+@keyframes junior-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes junior-bounce-in {
+  0% { opacity: 0; transform: scale(0.3); }
+  60% { opacity: 1; transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes junior-shine {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+/* Mission card — pop in on load, lift on hover, icon wiggle on hover */
+.junior-mission-card {
+  animation: junior-pop-in 400ms ease-out backwards;
+}
+.junior-mission-card:hover {
+  transform: translateY(-3px) !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.1) !important;
+}
+.junior-mission-card:active {
+  transform: translateY(-1px) !important;
+}
+.junior-mission-card:hover > div:first-of-type > svg {
+  animation: junior-wiggle 500ms ease-in-out;
+}
+
+/* Stagger mission cards so they cascade in rather than pop together */
+.junior-mission-card { animation-delay: 0ms; }
+li:nth-child(2) .junior-mission-card { animation-delay: 60ms; }
+li:nth-child(3) .junior-mission-card { animation-delay: 120ms; }
+li:nth-child(4) .junior-mission-card { animation-delay: 180ms; }
+li:nth-child(5) .junior-mission-card { animation-delay: 240ms; }
+li:nth-child(6) .junior-mission-card { animation-delay: 300ms; }
+
+/* Junior hero: gentle float on the 7-9 bracket where it reads most playful */
+.junior-shell[data-bracket="7-9"] .junior-hero {
+  animation: junior-float 4s ease-in-out infinite;
+}
+
+/* Money tiles: bounce in on page load */
+.junior-grid-tiles > div {
+  animation: junior-bounce-in 500ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+.junior-grid-tiles > div:nth-child(1) { animation-delay: 50ms; }
+.junior-grid-tiles > div:nth-child(2) { animation-delay: 150ms; }
+.junior-grid-tiles > div:nth-child(3) { animation-delay: 250ms; }
+
+/* Today's-mission hero CTA: gentle continuous pulse to draw the kid in */
+.junior-main a[href^="/junior/mission/"][style*="linear-gradient"] {
+  animation: junior-pulse 2.6s ease-in-out infinite;
+}
+
+/* "Start →" pill inside today's-mission hero: shiny sweep */
+.junior-main a[href^="/junior/mission/"] span[style*="border-radius: 999"] {
+  background: linear-gradient(
+    90deg,
+    rgba(255,255,255,0.25) 25%,
+    rgba(255,255,255,0.45) 50%,
+    rgba(255,255,255,0.25) 75%
+  ) !important;
+  background-size: 200% auto !important;
+  animation: junior-shine 3s linear infinite;
+}
+
+/* Bottom-nav tap feedback — scale down on press */
+.junior-bottom-nav a:active {
+  transform: scale(0.94);
+  transition: transform 100ms ease;
+}
+
+/* ─── Mission completion celebration ───────────────────────────────── */
+
+@keyframes junior-celebrate-wow {
+  0% { opacity: 0; transform: scale(0.3) rotate(-10deg); }
+  50% { opacity: 1; transform: scale(1.15) rotate(4deg); }
+  70% { transform: scale(0.95) rotate(-2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+@keyframes junior-celebrate-welldone {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes junior-celebrate-dot {
+  0% { opacity: 0; transform: translateY(0) scale(0); }
+  30% { opacity: 1; transform: translateY(-20px) scale(1.2); }
+  100% { opacity: 0; transform: translateY(-40px) scale(0.6); }
+}
+
+@keyframes junior-celebrate-check-pop {
+  0% { opacity: 0; transform: scale(0) rotate(-180deg); }
+  60% { opacity: 1; transform: scale(1.15) rotate(10deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+.junior-celebrate-burst {
+  position: relative;
+  width: 100%;
+  height: 100px;
+  margin-bottom: 8px;
+}
+
+.junior-celebrate-dot {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  animation: junior-celebrate-dot 1.8s ease-out forwards;
+}
+
+.junior-celebrate-check {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  animation: junior-celebrate-check-pop 700ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+
+.junior-celebrate-wow {
+  font-size: 2.6rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: #10b981;
+  margin: 8px 0 4px;
+  animation: junior-celebrate-wow 900ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  animation-delay: 300ms;
+  text-shadow: 0 2px 0 rgba(16, 185, 129, 0.2);
+}
+
+.junior-celebrate-welldone {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #1f2937;
+  margin: 0 0 4px;
+  animation: junior-celebrate-welldone 600ms ease-out backwards;
+  animation-delay: 600ms;
+}
+
+/* Reduce-motion opt-out */
+@media (prefers-reduced-motion: reduce) {
+  .junior-celebrate-wow,
+  .junior-celebrate-welldone,
+  .junior-celebrate-dot,
+  .junior-celebrate-check {
+    animation: none !important;
+  }
+}
+
+/* ─── Jars page ────────────────────────────────────────────────────── */
+
+.junior-jars-card {
+  animation: junior-pop-in 500ms ease-out backwards;
+}
+
+.junior-jars-row {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 4px 4px 16px;
+  margin-bottom: 8px;
+}
+
+.junior-jar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  animation: junior-bounce-in 600ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+.junior-jar:nth-child(1) { animation-delay: 80ms; }
+.junior-jar:nth-child(2) { animation-delay: 180ms; }
+.junior-jar:nth-child(3) { animation-delay: 280ms; }
+
+.junior-jar svg {
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.12));
+}
+
+.junior-jar-label {
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: #1f2937;
+  margin-top: 2px;
+}
+
+.junior-jar-pct {
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: #1f2937;
+}
+
+.junior-jar-coin {
+  animation: junior-float 2.6s ease-in-out infinite;
+  transform-origin: center;
+}
+.junior-jar:nth-child(2) .junior-jar-coin { animation-delay: 0.3s; }
+.junior-jar:nth-child(3) .junior-jar-coin { animation-delay: 0.6s; }
+
+/* Bar shimmer when the three jars add up to exactly 100 */
+.junior-jars-bar {
+  position: relative;
+}
+.junior-jars-bar.is-full::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: junior-shine 2s linear infinite;
+  pointer-events: none;
+}
+
+/* Field rows stagger in after the jars land */
+.junior-jars-field {
+  animation: junior-pop-in 380ms ease-out backwards;
+}
+
+/* Total text — wiggle when off, calm green when perfect */
+.junior-jars-total {
+  font-weight: 700;
+  margin: 14px 0 4px;
+  text-align: center;
+  font-size: 1rem;
+}
+.junior-jars-total.is-off {
+  color: #dc2626;
+  animation: junior-wiggle 420ms ease-in-out;
+}
+.junior-jars-total.is-ok {
+  color: #10b981;
+  animation: junior-bounce-in 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Save button pulses gently when the split is valid and ready to send */
+.junior-jars-save.can-save {
+  animation: junior-pulse 2.6s ease-in-out infinite;
+}
+
+.junior-jars-saved-badge {
+  display: inline-block;
+  animation: junior-bounce-in 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .junior-jars-card,
+  .junior-jar,
+  .junior-jar-coin,
+  .junior-jars-bar.is-full::after,
+  .junior-jars-field,
+  .junior-jars-total,
+  .junior-jars-save.can-save,
+  .junior-jars-saved-badge {
+    animation: none !important;
+  }
+  .junior-jar svg g {
+    transition: none !important;
+  }
+}
+
+/* Respect reduced-motion users (including parents who accessibility-
+   setting off-to-the-side) */
+@media (prefers-reduced-motion: reduce) {
+  .junior-mission-card,
+  .junior-grid-tiles > div,
+  .junior-shell[data-bracket="7-9"] .junior-hero,
+  .junior-main a[href^="/junior/mission/"][style*="linear-gradient"],
+  .junior-main a[href^="/junior/mission/"] span[style*="border-radius: 999"] {
+    animation: none !important;
+  }
+}
+
+/* ─── Desktop Junior layout ────────────────────────────────────────────
+   ≥ 900px: mobile phone-shell → real desktop app:
+   - Bottom nav flips to a fixed LEFT sidebar (240px)
+   - Main content widens (max 1200px) and starts after the sidebar
+   - Grids go multi-column so content actually uses the width
+   Below 900px: mobile layout unchanged. */
+/* Auth buttons live ONLY inside the sidebar/bottom-nav. Styled compactly
+   on mobile (horizontal row above the tabs) and as full pills in the
+   sidebar footer on desktop. Never appears in main. */
+.junior-auth-buttons {
+  display: flex;
+  gap: 6px;
+  flex-direction: row;
+  order: -1;
+  flex-basis: 100%;
+  justify-content: flex-end;
+  padding: 6px 4px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(253, 230, 138, 0.6);
+}
+.junior-auth-buttons button {
+  padding: 6px 10px;
+  font-size: 0.72rem;
+  border-radius: 8px;
+  font-family: inherit;
+  border: 1px solid #e5e7eb;
+  background: white;
+  color: #1f2937;
+  cursor: pointer;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.junior-auth-buttons .junior-signout-btn {
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+/* Mobile bottom-nav needs flex-wrap so .junior-auth-buttons can claim a
+   full row above the 4 tabs. */
+.junior-bottom-nav { flex-wrap: wrap; }
+
+@media (min-width: 900px) {
+  .junior-shell {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    padding-bottom: 0;
+  }
+
+  .junior-main {
+    grid-column: 2;
+    max-width: none;
+    margin: 0;
+    padding: 40px 64px 64px;
+    width: 100%;
+  }
+
+  /* Sidebar now lives in grid column 1 — no more position:fixed math. */
+  .junior-bottom-nav {
+    position: sticky;
+    top: 0;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    height: 100vh;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 32px 16px 24px;
+    border-top: 0;
+    border-right: 1px solid rgba(251, 191, 36, 0.3);
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(10px);
+  }
+
+  .junior-bottom-nav::before {
+    content: 'BudgetWise Junior';
+    display: block;
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--junior-accent);
+    padding: 4px 12px 20px;
+    letter-spacing: 0.01em;
+  }
+
+  .junior-bottom-nav a,
+  .junior-bottom-nav > button {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    border-radius: 12px;
+    width: 100%;
+  }
+
+  /* Desktop sidebar footer: stack vertically at the bottom, undo the
+     mobile compact horizontal row. */
+  .junior-auth-buttons {
+    flex-direction: column;
+    order: 0;
+    flex-basis: auto;
+    margin-top: auto;
+    margin-bottom: 0;
+    padding: 20px 0 0;
+    border-bottom: 0;
+    border-top: 1px solid rgba(251, 191, 36, 0.3);
+    gap: 8px;
+    justify-content: flex-start;
+  }
+  .junior-auth-buttons button {
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    border-radius: 10px;
+    justify-content: center;
+  }
+  .junior-bottom-nav { flex-wrap: nowrap; }
+
+  .junior-hero {
+    padding: 40px 36px;
+  }
+
+  .junior-hero h1 {
+    font-size: 2.2rem;
+  }
+
+  /* Home-page money tiles: 3 columns at desktop so owed / streak / goal
+     breathe instead of stacking. The "owed" tile drops its span-all. */
+  .junior-grid-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .junior-hero-span { grid-column: auto; }
+
+  /* Lists of cards (missions, chores) go 2-col at desktop. */
+  .junior-grid-cards {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+}
+
+@media (min-width: 1400px) {
+  .junior-main {
+    padding: 48px 80px 80px;
+  }
+  /* On XL screens, missions list goes 3-col instead of 2. */
+  .junior-grid-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* AUDIT Minor #3: JuniorLayout renders NavLink (<a>) not <button>.
+   Target both so the designed pill applies regardless of element. */
+.junior-bottom-nav a,
+.junior-bottom-nav button {
+  background: none;
+  border: 0;
+  font: inherit;
+  padding: 8px 12px;
+  border-radius: 12px;
+  color: #6b7280;
+  text-decoration: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.78rem;
+  gap: 2px;
+}
+
+.junior-bottom-nav a.active,
+.junior-bottom-nav button.active {
+  color: var(--junior-accent);
+  background: var(--junior-accent-soft);
+  font-weight: 600;
+}
+
+.junior-hero {
+  background: var(--junior-hero-bg);
+  color: white;
+  border-radius: 24px;
+  padding: 28px 24px;
+  box-shadow: 0 20px 40px -16px rgba(0, 0, 0, 0.25);
+}
+
+.junior-hero h1 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.junior-hero p {
+  margin: 0;
+  opacity: 0.9;
+  font-size: 1rem;
+}
+
+.junior-signout {
+  margin-top: 24px;
+  background: #fff;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  padding: 10px 16px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
