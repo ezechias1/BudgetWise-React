@@ -55,10 +55,10 @@ export async function keyRows(accKey: string, rows: BanklinkRow[]): Promise<Arra
   const counts = new Map<string, number>();
   const out: Array<{ key: string; row: BanklinkRow }> = [];
   for (const row of rows) {
-    const same = [row.day, row.cents, row.out ? "out" : "in", row.description.toLowerCase(), row.reference.toLowerCase()].join("|");
+    const same = [accKey, row.day, row.cents, row.out ? "out" : "in", row.description.toLowerCase(), row.reference.toLowerCase()].join("|");
     const n = (counts.get(same) || 0) + 1;
     counts.set(same, n);
-    out.push({ key: `banklink:${accKey.slice(3)}:${await hash(same, 20)}:${n}`, row });
+    out.push({ key: `banklink:${await hash(same, 24)}:${n}`, row });
   }
   return out;
 }
