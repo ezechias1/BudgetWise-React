@@ -78,18 +78,29 @@ export function reportException(err: unknown, where?: string) {
 // Browser noise we can't fix and shouldn't count.
 const IGNORE = [/ResizeObserver loop/i, /^Script error\.?$/i, /Load failed$/i, /NetworkError when attempting/i, /Failed to fetch$/i];
 
+// Vercel's speed-measuring script. It is not our code, it can't be fixed here,
+// and it breaks on very old browsers without affecting the app.
+const NOT_OURS = /\/_vercel\//;
+
+export function isOutsideScript(err: unknown, filename?: string): boolean {
+  if (filename) return NOT_OURS.test(filename);
+  return err instanceof Error && NOT_OURS.test((err.stack ?? '').split('\n').slice(0, 3).join('\n'));
+}
+
 export function installErrorReporter() {
   if (installed || typeof window === 'undefined') return;
   installed = true;
   window.addEventListener('error', (ev) => {
     const msg = ev.message || (ev.error as Error | undefined)?.message || '';
     if (IGNORE.some((r) => r.test(msg))) return;
+    if (isOutsideScript(ev.error, ev.filename)) return;
     reportException(ev.error ?? msg, ev.filename ? `${ev.filename}:${ev.lineno}:${ev.colno}` : undefined);
   });
   window.addEventListener('unhandledrejection', (ev) => {
     const reason = ev.reason as unknown;
     const msg = reason instanceof Error ? reason.message : String(reason ?? '');
     if (IGNORE.some((r) => r.test(msg))) return;
+    if (isOutsideScript(reason)) return;
     reportException(reason, 'Unhandled promise');
   });
 }
