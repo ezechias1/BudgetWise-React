@@ -1,6 +1,28 @@
 {
   "imports": {
     "@supabase/supabase-js": "jsr:@supabase/supabase-js@2",
-    "@banklink/sdk/v2": "npm:@banklink/sdk@0.11.0/v2"
+    "@banklink/sdk/v2": "https://raw.githubusercontent.com/banklinkza/banklink-node/a25cda2e6d1a9438788134a22a24235d65c2a33f/src/v2.ts",
+    "https://raw.githubusercontent.com/banklinkza/banklink-node/a25cda2e6d1a9438788134a22a24235d65c2a33f/src/verifyRules": "./no-verify-rules.ts",
+    "@banklink/crypto": "https://raw.githubusercontent.com/banklinkza/banklink-node/a25cda2e6d1a9438788134a22a24235d65c2a33f/crypto-source/src/index.ts",
+    "https://raw.githubusercontent.com/banklinkza/banklink-node/a25cda2e6d1a9438788134a22a24235d65c2a33f/crypto-source/src/ceremony.js": "https://raw.githubusercontent.com/banklinkza/banklink-node/a25cda2e6d1a9438788134a22a24235d65c2a33f/crypto-source/src/ceremony.ts",
+    "https://raw.githubusercontent.com/banklinkza/banklink-node/a25cda2e6d1a9438788134a22a24235d65c2a33f/crypto-source/src/encoding.js": "https://raw.githubusercontent.com/banklinkza/banklink-node/a25cda2e6d1a9438788134a22a24235d65c2a33f/crypto-source/src/encoding.ts",
+    "https://raw.githubusercontent.com/banklinkza/banklink-node/a25cda2e6d1a9438788134a22a24235d65c2a33f/crypto-source/src/envelope.js": "https://raw.githubusercontent.com/banklinkza/banklink-node/a25cda2e6d1a9438788134a22a24235d65c2a33f/crypto-source/src/envelope.ts",
+    "https://raw.githubusercontent.com/banklinkza/banklink-node/a25cda2e6d1a9438788134a22a24235d65c2a33f/crypto-source/src/errors.js": "https://raw.githubusercontent.com/banklinkza/banklink-node/a25cda2e6d1a9438788134a22a24235d65c2a33f/crypto-source/src/errors.ts",
+    "https://raw.githubusercontent.com/banklinkza/banklink-node/a25cda2e6d1a9438788134a22a24235d65c2a33f/crypto-source/src/hostList.js": "https://raw.githubusercontent.com/banklinkza/banklink-node/a25cda2e6d1a9438788134a22a24235d65c2a33f/crypto-source/src/hostList.ts",
+    "https://raw.githubusercontent.com/banklinkza/banklink-node/a25cda2e6d1a9438788134a22a24235d65c2a33f/crypto-source/src/hpke.js": "https://raw.githubusercontent.com/banklinkza/banklink-node/a25cda2e6d1a9438788134a22a24235d65c2a33f/crypto-source/src/hpke.ts",
+    "https://raw.githubusercontent.com/banklinkza/banklink-node/a25cda2e6d1a9438788134a22a24235d65c2a33f/crypto-source/src/keys.js": "https://raw.githubusercontent.com/banklinkza/banklink-node/a25cda2e6d1a9438788134a22a24235d65c2a33f/crypto-source/src/keys.ts",
+    "https://raw.githubusercontent.com/banklinkza/banklink-node/a25cda2e6d1a9438788134a22a24235d65c2a33f/crypto-source/src/release.js": "https://raw.githubusercontent.com/banklinkza/banklink-node/a25cda2e6d1a9438788134a22a24235d65c2a33f/crypto-source/src/release.ts",
+    "https://raw.githubusercontent.com/banklinkza/banklink-node/a25cda2e6d1a9438788134a22a24235d65c2a33f/crypto-source/src/rewrap.js": "https://raw.githubusercontent.com/banklinkza/banklink-node/a25cda2e6d1a9438788134a22a24235d65c2a33f/crypto-source/src/rewrap.ts",
+    "https://raw.githubusercontent.com/banklinkza/banklink-node/a25cda2e6d1a9438788134a22a24235d65c2a33f/crypto-source/src/runtime.js": "https://raw.githubusercontent.com/banklinkza/banklink-node/a25cda2e6d1a9438788134a22a24235d65c2a33f/crypto-source/src/runtime.ts",
+    "https://raw.githubusercontent.com/banklinkza/banklink-node/a25cda2e6d1a9438788134a22a24235d65c2a33f/crypto-source/src/suite.js": "https://raw.githubusercontent.com/banklinkza/banklink-node/a25cda2e6d1a9438788134a22a24235d65c2a33f/crypto-source/src/suite.ts",
+    "https://raw.githubusercontent.com/banklinkza/banklink-node/a25cda2e6d1a9438788134a22a24235d65c2a33f/crypto-source/src/ticket.js": "https://raw.githubusercontent.com/banklinkza/banklink-node/a25cda2e6d1a9438788134a22a24235d65c2a33f/crypto-source/src/ticket.ts",
+    "@noble/curves/": "npm:/@noble/curves@2.4.0/",
+    "@noble/hashes/": "npm:/@noble/hashes@2.4.0/",
+    "@noble/ciphers/": "npm:/@noble/ciphers@2.4.0/",
+    "@noble/post-quantum/": "npm:/@noble/post-quantum@0.7.1/",
+    "@hpke/core": "npm:@hpke/core@1.10.0",
+    "@hpke/dhkem-x25519": "npm:@hpke/dhkem-x25519@1.8.0",
+    "@hpke/hybridkem-x-wing": "npm:@hpke/hybridkem-x-wing@0.7.1",
+    "canonicalize": "npm:canonicalize@5.1.0"
   }
 }
