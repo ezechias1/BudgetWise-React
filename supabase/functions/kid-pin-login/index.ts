@@ -113,15 +113,26 @@ serve(async (req) => {
     // Same answer as a wrong PIN, so the endpoint doesn't reveal which ids exist.
     if (!member?.auth_user_id) return json(origin, 401, { status: "wrong_pin" });
 
+    // Count this try before checking it. The database does this one try at a
+    // time, so many tries sent at once can't all slip past the lock: the 5th
+    // wrong try in a row sets the lock and every try after it is refused.
+    const { data: claimRows, error: claimErr } = await admin.rpc("kid_pin_claim_attempt", {
+      p_member: member.id,
+    });
+    if (claimErr) {
+      console.error("[kid-pin-login] could not count the try", { member: member.id, error: claimErr });
+      return json(origin, 500, { status: "error" });
+    }
+    const claim = Array.isArray(claimRows) ? claimRows[0] : claimRows;
+    if (!claim?.allowed) {
+      return json(origin, 423, { status: "locked", locked_until: claim?.locked_until ?? null });
+    }
+
     const { data: secret } = await admin
       .from("kid_pin_secrets")
-      .select("pin_hmac, locked_until")
+      .select("pin_hmac")
       .eq("member_id", member.id)
       .maybeSingle();
-
-    if (secret?.locked_until && new Date(secret.locked_until) > new Date()) {
-      return json(origin, 423, { status: "locked", locked_until: secret.locked_until });
-    }
 
     const givenHmac = await pinHmac(member.id, pin);
     let ok = false;
@@ -155,20 +166,13 @@ serve(async (req) => {
     }
 
     if (!ok) {
-      const { data: rows, error: rpcErr } = await admin.rpc("kid_pin_record_failure", {
-        p_member: member.id,
-      });
-      if (rpcErr) {
-        console.error("[kid-pin-login] could not record failure", { member: member.id, error: rpcErr });
-        return json(origin, 500, { status: "error" });
-      }
-      const row = Array.isArray(rows) ? rows[0] : rows;
-      if (row?.locked_until && new Date(row.locked_until) > new Date()) {
-        return json(origin, 423, { status: "locked", locked_until: row.locked_until });
+      // This try was already counted above.
+      if (claim.locked_until && new Date(claim.locked_until) > new Date()) {
+        return json(origin, 423, { status: "locked", locked_until: claim.locked_until });
       }
       return json(origin, 401, {
         status: "wrong_pin",
-        attempts_left: 5 - ((row?.failed_count ?? 0) % 5),
+        attempts_left: 5 - ((claim.failed_count ?? 0) % 5),
       });
     }
 

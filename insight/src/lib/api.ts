@@ -33,7 +33,50 @@ export type Person = {
   last_sign_in_at: string | null;
   code_set_up: boolean;
   must_change_password: boolean;
+  name?: string | null;
+  /** Set up their account, waiting for the founder's Confirm. */
+  pending?: boolean;
 };
+
+export type WhoAmI = {
+  staff: boolean;
+  must_change_password: boolean;
+  founder?: boolean;
+  pending?: boolean;
+  /** Passed a second step: authenticator code or the founder's approval. */
+  verified?: boolean;
+  /** This account signs in with the founder's approval instead of a code. */
+  approvals?: boolean;
+  name?: string | null;
+};
+
+/** Calls the partner-access server function. Errors come back as a short code. */
+async function access<T>(action: string, body: Record<string, unknown> = {}): Promise<T> {
+  const { data, error } = await supabase.functions.invoke('insight-partner-access', { body: { action, ...body } });
+  if (error) {
+    let code = 'server';
+    try { code = (await (error as { context?: Response }).context?.json())?.error ?? 'server'; } catch { /* network */ code = 'network'; }
+    throw new Error(code);
+  }
+  return data as T;
+}
+
+/** A random id kept on this browser, so the founder approves a device for 7 days. */
+export function deviceId(): string {
+  const KEY = 'insight-device';
+  let id = localStorage.getItem(KEY);
+  if (!id || !/^[A-Za-z0-9_-]{43}$/.test(id)) {
+    const b = crypto.getRandomValues(new Uint8Array(32));
+    id = btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    localStorage.setItem(KEY, id);
+  }
+  return id;
+}
+
+export type InviteCheck = { state: 'ok'; email: string; has_account: boolean } | { state: 'used' | 'expired' | 'invalid' };
+export type ApprovalCheck =
+  | { state: 'ok'; kind: 'account' | 'signin'; name: string; email: string; device: string; requested_at: string }
+  | { state: 'used' | 'expired' | 'invalid'; decision?: string };
 
 /** Turns any server error into a short, plain sentence. Never shows raw details. */
 function plain(err: unknown, fallback: Key): Error {
@@ -84,7 +127,16 @@ export type PilotPerson = {
 };
 
 export const api = {
-  whoami: () => rpc<{ staff: boolean; must_change_password: boolean }>('insight_whoami', undefined, 'err.load'),
+  whoami: () => rpc<WhoAmI>('insight_whoami', undefined, 'err.load'),
+  invite: (email: string) => access<{ ok: boolean; has_account: boolean }>('invite', { email }),
+  inviteCheck: (token: string) => access<InviteCheck>('invite_check', { token }),
+  inviteAccept: (token: string, name: string, password: string) =>
+    access<{ ok: boolean; email: string }>('invite_accept', { token, name, password }),
+  begin: (again = false) => access<{ state: 'in' | 'waiting' }>('begin', { device: deviceId(), again }),
+  approvalStatus: () => access<{ state: 'none' | 'waiting' | 'approved' | 'declined' | 'expired' }>('status'),
+  approvalCheck: (token: string) => access<ApprovalCheck>('approval_check', { token }),
+  decide: (token: string, decision: 'approved' | 'declined') =>
+    access<{ state: 'approved' | 'declined' | 'used' | 'expired' | 'invalid' }>('decide', { token, decision }),
   passwordChanged: () => rpc<{ ok: boolean }>('insight_password_changed', undefined, 'err.save'),
   stats: () => rpc<Stats>('insight_stats', undefined, 'err.load'),
   findUser: (email: string) => rpc<FoundUser | null>('insight_find_user', { p_email: email }, 'err.load'),
