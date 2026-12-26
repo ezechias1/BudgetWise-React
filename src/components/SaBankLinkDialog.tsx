@@ -142,6 +142,11 @@ export function SaBankLinkDialog({ mode, again, onClose, onLinked }: LinkProps) 
                 ? t('Finish signing in on the {bank} page, then come back here.', { bank: chosen?.name || '' })
                 : t('Your {bank} sign-in page is ready. It opens in a new tab.', { bank: chosen?.name || '' })}
             </p>
+            {bank === 'capitec' && (
+              <p>
+                {t('Capitec shows a code to scan each time. On the bank page you can tick “Skip the QR code next time”, then you only approve in the Capitec app.')}
+              </p>
+            )}
             {MARKET_SWITCH_ENABLED && (
               <p className="sa-link-test">
                 {t('Test copy: this is a pretend bank. Use the login')} <code>user_good</code>

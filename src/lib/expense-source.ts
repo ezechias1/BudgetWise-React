@@ -11,6 +11,9 @@ export const SOURCE_LABELS: Record<ExpenseSource, string> = {
   manual: 'Added by you',
   csv: 'Statement import',
   mono: 'Bank sync',
+  plaid: 'Bank sync',
+  saltedge: 'Bank sync',
+  banklink: 'Bank sync',
   alert: 'Bank alert',
   stokvel: 'Stokvel contribution',
 };
@@ -20,6 +23,9 @@ export const SOURCE_BADGES: Record<ExpenseSource, string> = {
   manual: 'Manual',
   csv: 'CSV',
   mono: 'Bank',
+  plaid: 'Bank',
+  saltedge: 'Bank',
+  banklink: 'Bank',
   alert: 'Alert',
   stokvel: 'Stokvel',
 };

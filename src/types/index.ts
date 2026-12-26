@@ -53,7 +53,7 @@ export type ExpenseSource =
   | 'csv'
   | 'mono'
   | 'alert'
-  | 'stokvel';
+  | 'stokvel' | 'plaid' | 'saltedge' | 'banklink';
 
 export type ExpenseReviewStatus = 'pending' | 'confirmed' | 'dismissed';
 

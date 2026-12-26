@@ -10,7 +10,7 @@ export const SA_LINK_BANKS: { id: SaBankId; name: string; color: string; initial
   { id: 'fnb', name: 'FNB', color: '#009639', initial: 'F' },
   { id: 'standard_bank', name: 'Standard Bank', color: '#0038a8', initial: 'S' },
   { id: 'nedbank', name: 'Nedbank', color: '#006341', initial: 'N' },
-  { id: 'capitec', name: 'Capitec', color: '#c8102e', initial: 'C', note: 'You scan a code with your Capitec app at every update' },
+  { id: 'capitec', name: 'Capitec', color: '#c8102e', initial: 'C', note: 'Use a computer: you scan a code on its screen with your Capitec app' },
 ];
 
 export interface SaBankLink {

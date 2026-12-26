@@ -4927,6 +4927,7 @@ body.light .balance-sub { color: rgba(0,0,0,0.6); }
 
 .bank-card-bottom {
     display: flex;
+    gap: 12px;
     justify-content: space-between;
     align-items: flex-end;
 }

@@ -433,7 +433,9 @@ export default function BankPage() {
           </h1>
           <p className="page-subtitle">
             {BANK_CONNECT_ENABLED
-              ? t('Link your bank for automatic expense tracking')
+              ? isSouthAfrica()
+                ? t('Link your bank, then press Sync to bring in new payments')
+                : t('Link your bank for automatic expense tracking')
               : t('Add an account manually or import a CSV statement — automatic bank links are coming soon')}
           </p>
         </div>
