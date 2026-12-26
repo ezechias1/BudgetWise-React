@@ -26,6 +26,7 @@
 // Secret (set by the owner in Supabase): BANKLINK_TEST_KEY.
 
 import { createClient } from "@supabase/supabase-js";
+import "./buffer.ts";
 import { BanklinkV2, bindHostedUrl } from "@banklink/sdk/v2";
 import { importBankTransactions, type LinkedAcc } from "../_shared/bank-rules.ts";
 import { accountKey, addDays, cents, fromBanklink, keyRows, readRow, saToday } from "./read.ts";
