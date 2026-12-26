@@ -2,7 +2,6 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMode } from '@/contexts/ModeContext';
-import { useParticleBackground } from '@/hooks/useParticleBackground';
 import { PasswordInput } from '@/components/PasswordInput';
 import { InstallAppCard } from '@/components/InstallAppCard';
 import type { Mode } from '@/types';
@@ -57,7 +56,6 @@ export default function AuthPage() {
   } = useAuth();
   const navigate = useNavigate();
   const { setMode } = useMode();
-  const canvasRef = useParticleBackground();
 
   // Task #35: when Supabase fires PASSWORD_RECOVERY after the user clicks the
   // email reset link, force the reset tab. Previously the app bounced them
@@ -255,8 +253,6 @@ export default function AuthPage() {
 
   return (
     <>
-      <canvas id="bgCanvas" ref={canvasRef} />
-
       <div className="auth-container">
         <div className="auth-left">
           <div className="brand">
@@ -290,16 +286,32 @@ export default function AuthPage() {
           </p>
           <div className="features-list">
             {[
-              'Visual spending breakdowns',
-              'Smart savings recommendations',
-              'Multi-currency support',
-              'Real-time exchange rates',
+              'Spending broken down by category',
+              'Savings goals with progress',
+              'Receipt scanner',
+              'Multi-currency with live rates',
             ].map((text) => (
               <div className="feature-item" key={text}>
                 <div className="feature-dot" />
                 <span>{t(text)}</span>
               </div>
             ))}
+          </div>
+          <div className="auth-receipt" aria-hidden="true">
+            <div className="auth-receipt-head">
+              <span>Corner Market</span>
+              <span className="fig">11 Dec 2026</span>
+            </div>
+            <ul>
+              <li><span>Brown bread</span><span className="fig">18.99</span></li>
+              <li><span>Milk 2L</span><span className="fig">32.99</span></li>
+              <li><span>Eggs x18</span><span className="fig">64.99</span></li>
+            </ul>
+            <div className="auth-receipt-total">
+              <span>Total</span>
+              <span className="fig">R116.97</span>
+            </div>
+            <div className="auth-receipt-note">Added to Groceries</div>
           </div>
         </div>
 

@@ -1298,4 +1298,13 @@ export const de: Record<string, string> = {
   "Bank (Beta)": "Bank (Beta)",
   "Canada": "Kanada",
   "Update Budget": "Budget anpassen",
+  "Income this month": "Monatliches Einkommen",
+  "Revenue this month": "Monatsumsatz",
+  "Net profit": "Nettogewinn",
+  "Budget surplus": "Budget-Überschuss",
+  "Saved this month": "Diesen Monat gespart",
+  "My accounts": "Meine Konten",
+  "Recent expenses": "Letzte Ausgaben",
+  "Pro": "Pro",
+  "Soon": "Bald",
 };
