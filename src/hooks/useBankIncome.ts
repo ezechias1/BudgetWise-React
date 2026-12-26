@@ -21,7 +21,7 @@ export function useBankIncome(from: string, to: string): number {
       let q = supabase
         .from('income_entries')
         .select('amount')
-        .in('source', ['plaid', 'saltedge'])
+        .in('source', ['plaid', 'saltedge', 'banklink'])
         .gte('date', from)
         .lt('date', to);
       if (mode !== 'family') q = q.eq('user_id', user.id);

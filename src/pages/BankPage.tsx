@@ -27,6 +27,8 @@ import {
   type LinkedAccount,
 } from '@/hooks/useLinkedAccounts';
 import { LinkBankAccountFlow } from '@/components/LinkBankAccountFlow';
+import { SaBankLinkDialog, SaBankSyncDialog } from '@/components/SaBankLinkDialog';
+import { SA_LINK_BANKS, banklinkIdOf, callBanklink, type SaBankId, type SaBankLink } from '@/lib/banklink';
 
 // ==========================================================================
 // Ported from vanilla dashboard.html (#page-bank, line 1165) and js/app.js
@@ -68,12 +70,11 @@ import { LinkBankAccountFlow } from '@/components/LinkBankAccountFlow';
 // ==========================================================================
 const BANK_CONNECT_LIVE = false;
 
-// Test copy only: the USA and Canada link through Plaid and Germany through
-// Salt Edge, against each provider's free fake banks. South Africa keeps the
-// switch above. Read inside the page, because the country can change.
+// Test copy only: South Africa links through Banklink, the USA and Canada
+// through Plaid and Germany through Salt Edge, against each provider's free
+// pretend banks. The live app keeps the switch above.
 function bankConnectEnabled(): boolean {
-  if (isSouthAfrica()) return BANK_CONNECT_LIVE;
-  return MARKET_SWITCH_ENABLED;
+  return BANK_CONNECT_LIVE || MARKET_SWITCH_ENABLED;
 }
 
 // Which provider fetches an account's transactions.
@@ -115,7 +116,8 @@ function bankInitials(name?: string | null): string {
   return (words.slice(0, 2).map((w) => w[0]).join('') || 'B').toUpperCase();
 }
 
-function providerFor(acc: LinkedAccount): 'plaid' | 'saltedge' | 'stitch' {
+function providerFor(acc: LinkedAccount): 'plaid' | 'saltedge' | 'banklink' | 'stitch' {
+  if (banklinkIdOf(acc.plaid_access_token)) return 'banklink';
   if ((acc.account_id || '').startsWith('se:')) return 'saltedge';
   if ((acc.plaid_access_token || '').startsWith('plaid:')) return 'plaid';
   if (getMarket() === 'US' || getMarket() === 'CA') return 'plaid';
@@ -188,8 +190,39 @@ export default function BankPage() {
     [mode, loadLinkedAccounts]
   );
 
+  // South African banks (Banklink): when each was last updated, and whether
+  // one needs a new sign-in. Also picks up a sign-in finished in another tab.
+  const [saLinks, setSaLinks] = useState<SaBankLink[]>([]);
+  const [saSync, setSaSync] = useState<{ linkId: string; name: string } | null>(null);
+  const [saAgain, setSaAgain] = useState<{ linkId: string; bank: SaBankId } | null>(null);
+  const loadSaLinks = useCallback(async () => {
+    if (!MARKET_SWITCH_ENABLED || !isSouthAfrica()) return;
+    try {
+      let { links } = await callBanklink({ action: 'links' });
+      if (links.some((l: SaBankLink) => l.waiting)) {
+        const picked = await callBanklink({ action: 'status' });
+        if (picked.links?.some((l: { state: string }) => l.state === 'linked')) await loadLinkedAccounts();
+        ({ links } = await callBanklink({ action: 'links' }));
+      }
+      setSaLinks(links);
+    } catch {
+      // The cards still work without the "last updated" line.
+    }
+  }, [loadLinkedAccounts]);
+  useEffect(() => {
+    void loadSaLinks();
+  }, [loadSaLinks]);
+  const refreshSa = useCallback(() => {
+    void loadLinkedAccounts();
+    void callBanklink({ action: 'links' }).then((d) => setSaLinks(d.links), () => {});
+  }, [loadLinkedAccounts]);
+
   const handleSync = async (acc: LinkedAccount) => {
     const provider = providerFor(acc);
+    if (provider === 'banklink') {
+      setSaSync({ linkId: banklinkIdOf(acc.plaid_access_token)!, name: acc.institution_name || t('Bank') });
+      return;
+    }
     if (provider === 'stitch') {
       alert(t("Stitch accounts sync automatically every 15–30 minutes."));
       return;
@@ -263,6 +296,9 @@ export default function BankPage() {
     // no accounts left.
     if (providerFor(acc) === 'plaid') {
       void supabase.functions.invoke('bank-plaid', { body: { action: 'forget' } });
+    }
+    if (providerFor(acc) === 'banklink') {
+      void callBanklink({ action: 'forget' }).then(loadSaLinks, () => {});
     }
     await loadLinkedAccounts();
   };
@@ -408,7 +444,7 @@ export default function BankPage() {
           <LinkBankAccountFlow
             mode={mode}
             isBusinessCard={false}
-            onLinked={loadLinkedAccounts}
+            onLinked={refreshSa}
             country={getMarket()}
             language={getLang()}
             showConnect={BANK_CONNECT_ENABLED}
@@ -453,6 +489,23 @@ export default function BankPage() {
         </div>
       )}
 
+      {saSync && (
+        <SaBankSyncDialog
+          linkId={saSync.linkId}
+          bankName={saSync.name}
+          onClose={() => setSaSync(null)}
+          onSynced={refreshSa}
+          onSignIn={() => {
+            const l = saLinks.find((x) => x.id === saSync.linkId);
+            setSaSync(null);
+            if (l) setSaAgain({ linkId: l.id, bank: l.bank });
+          }}
+        />
+      )}
+      {saAgain && (
+        <SaBankLinkDialog mode={mode} again={saAgain} onClose={() => setSaAgain(null)} onLinked={refreshSa} />
+      )}
+
       {/* Total Balance Banner */}
       {hasAccounts && (
         <div className="bank-balance-banner" id="bankBalanceBanner">
@@ -490,6 +543,7 @@ export default function BankPage() {
             acc.plaid_access_token === 'manual' || (acc.account_id || '').startsWith('manual-');
 
           const isPrimary = acc.is_primary === true;
+          const saLink = saLinks.find((l) => l.id === banklinkIdOf(acc.plaid_access_token));
 
           return (
             <div
@@ -529,6 +583,15 @@ export default function BankPage() {
                 <span className="bank-card-type">{acc.account_subtype}</span>
               </div>
               <div className="bank-card-number">{dots}</div>
+              {saLink && (
+                <div className="bank-card-updated">
+                  {saLink.status === 'needs_login'
+                    ? t('Not updating: your bank needs you to sign in again')
+                    : saLink.last_day
+                      ? t('Updated {day}', { day: formatDay(saLink.last_day) })
+                      : t('Not updated yet')}
+                </div>
+              )}
               <div className="bank-card-bottom">
                 <div>
                   <div className="bank-card-balance-label">
@@ -539,6 +602,11 @@ export default function BankPage() {
                   </div>
                 </div>
                 <div className="bank-card-actions">
+                  {saLink?.status === 'needs_login' && (
+                    <button className="btn-sync" onClick={() => setSaAgain({ linkId: saLink.id, bank: saLink.bank })}>
+                      {t('Sign in again')}
+                    </button>
+                  )}
                   {isManual ? (
                     <button
                       className="btn-update-balance"
@@ -599,7 +667,9 @@ export default function BankPage() {
                 <>
                   <h3>{t("Connect Your Bank Account")}</h3>
                   <p>
-                    {t("Link your bank so your card payments come in by themselves. Available for banks in the USA, Canada and Germany.")}
+                    {isSouthAfrica()
+                      ? t("Link your bank so you don't have to type in your spending. Works with FNB, Standard Bank, Nedbank and Capitec.")
+                      : t("Link your bank so your card payments come in by themselves. Available for banks in the USA, Canada and Germany.")}
                   </p>
                 </>
               ) : (
@@ -637,7 +707,7 @@ export default function BankPage() {
               </p>
             )}
             <div className="bank-providers-strip">
-              {(isSouthAfrica() ? PROVIDER_STRIP : [getMarketInfo().bankProvider]).map((p) => (
+              {(isSouthAfrica() ? (BANK_CONNECT_ENABLED ? SA_LINK_BANKS.map((b) => b.name) : PROVIDER_STRIP) : [getMarketInfo().bankProvider]).map((p) => (
                 <span key={p}>{p}</span>
               ))}
             </div>
@@ -654,8 +724,8 @@ export default function BankPage() {
               <div className="bank-step">
                 <div className="bank-step-num">1</div>
                 <div>
-                  <strong>{t('Choose Region')}</strong>
-                  <p>{t('Select your region to connect with the right banking provider')}</p>
+                  <strong>{isSouthAfrica() ? t('Choose your bank') : t('Choose Region')}</strong>
+                  <p>{isSouthAfrica() ? t('Press Add Account and pick your bank') : t('Select your region to connect with the right banking provider')}</p>
                 </div>
               </div>
               <div className="bank-step">

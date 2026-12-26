@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
 import { useDialogA11y } from '@/hooks/useDialogA11y';
 import type { Mode } from '@/types';
+import { SaBankLinkDialog } from '@/components/SaBankLinkDialog';
 import { MARKET_SWITCH_ENABLED, type MarketCode, type AppLang } from '@/lib/market';
 
 // Extracted from BankPage.tsx so the same "link a bank account" flow can be
@@ -224,6 +225,9 @@ export function LinkBankAccountFlow({
   const [connecting, setConnecting] = useState(false);
   const [showRegionModal, setShowRegionModal] = useState(false);
   const [showSAModal, setShowSAModal] = useState(false);
+  // South Africa on the test copy: straight to the bank list (Banklink).
+  const [showSaLink, setShowSaLink] = useState(false);
+  const useBanklink = MARKET_SWITCH_ENABLED && country === 'ZA' && !isBusinessCard;
   const [regionSearch, setRegionSearch] = useState('');
   const [saSearch, setSaSearch] = useState('');
   const [selectedSABank, setSelectedSABank] = useState<string>('');
@@ -456,7 +460,7 @@ export function LinkBankAccountFlow({
         <button
           type="button"
           className="btn-primary btn-sm"
-          onClick={() => setShowRegionModal(true)}
+          onClick={() => (useBanklink ? setShowSaLink(true) : setShowRegionModal(true))}
           disabled={connecting}
         >
           <svg
@@ -471,6 +475,10 @@ export function LinkBankAccountFlow({
           </svg>
           {connecting ? t("Connecting...") : t("Add Account")}
         </button>
+      )}
+
+      {showSaLink && (
+        <SaBankLinkDialog mode={mode} onClose={() => setShowSaLink(false)} onLinked={onLinked} />
       )}
 
       {/* Region Selector Modal */}

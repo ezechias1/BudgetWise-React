@@ -10094,3 +10094,49 @@ body.light .install-card-close { color: rgba(0, 0, 0, 0.4); }
   display: inline-flex;
   align-items: center;
 }
+
+/* South African bank linking (Banklink) */
+.sa-link-facts {
+  margin: 18px 0;
+  padding-left: 18px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  opacity: 0.75;
+}
+.sa-link-facts li + li {
+  margin-top: 6px;
+}
+.sa-link-open {
+  display: block;
+  margin-top: 14px;
+  text-align: center;
+  text-decoration: none;
+}
+.sa-link-test {
+  padding: 10px 12px;
+  border: 1px dashed currentColor;
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+.sa-link-wait {
+  margin-top: 12px;
+  text-align: center;
+  opacity: 0.7;
+}
+.sa-link-problem {
+  margin-top: 12px;
+  color: #ef4444;
+}
+.sa-link-qr {
+  display: block;
+  width: min(240px, 100%);
+  margin: 12px auto;
+  padding: 10px;
+  background: #fff;
+  border-radius: 8px;
+}
+.bank-card-updated {
+  margin-top: 4px;
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
